@@ -4322,3 +4322,19 @@ body:not(.wide) #sheet:has(>.panel.cmpanel),body:not(.wide) #sheet:has(#epf){bac
 body:not(.wide) #sheet>.panel.cmpanel::before,body:not(.wide) #sheet>.panel:has(#epf)::before{display:none}
 body:not(.wide) #sheet>.panel.cmpanel>.ph-head,body:not(.wide) #sheet>.panel:has(#epf)>.ph-head{padding-top:calc(10px + env(safe-area-inset-top,0px))}
 @media (prefers-reduced-motion:reduce){body:not(.wide) #sheet>.panel.cmpanel,body:not(.wide) #sheet>.panel:has(#epf){animation:none}}
+/* people you may know on the feed, as the app's card */
+.sgcard{margin:0 12px 12px;padding:12px 0 4px;border-radius:20px;background:var(--surface);border:1px solid var(--line);box-shadow:0 2px 0 color-mix(in srgb,var(--line) 70%,transparent)}
+.sghead{display:flex;align-items:center;gap:10px;padding:0 6px 10px 14px}
+.sgi{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(90deg,#0EA5E9,#6366F1)}
+.sgi svg{width:18px;height:18px}
+.sghead h3{flex:1;min-width:0;margin:0;font-size:17px;font-weight:800}
+.sgall{flex:none;padding:8px 10px;border-radius:10px;background:none;color:var(--wine);font-weight:800;font-size:14px}
+.sgrow{padding:2px 12px 10px;gap:10px}
+.sgrow .frsg{flex:none;width:164px}
+.sgrow .frsg .fbph{height:150px}
+.suggest.sgcard{display:block;gap:0;padding:12px 0 4px;border-bottom:1px solid var(--line)}
+.pghead .search.inhead{flex:1;min-width:0;margin:0 14px 0 0;position:relative;display:flex;align-items:center}
+.pghead .search.inhead .sqi{position:absolute;left:12px;display:grid;color:var(--muted);pointer-events:none}
+.pghead .search.inhead .sqi svg{width:20px;height:20px}
+.pghead .search.inhead .field{height:44px;padding:0 14px 0 42px;border-radius:22px;background:var(--sunk);border:1.5px solid transparent;box-shadow:none;font-size:15.5px}
+.pghead .search.inhead .field:focus{border-color:var(--wine);outline:0}

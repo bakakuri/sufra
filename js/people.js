@@ -215,7 +215,8 @@ A.sughide=t=>{const id=t.dataset.u,h=[...sugHidden()].filter(x=>x!==id);h.push(i
    now in a row, then all of them as raised photo cards. Requests: each a card with its two answers; one accepted stays,
    saying you are friends now. People you may know: two to a row, the picture large. */
 const FRS={seg:null,find:'',allOn:false,kin:null,sug:null,acc:new Set()};
-PG.friends={r(){FRS.seg=null;FRS.find='';FRS.allOn=false;FRS.acc=new Set();view.innerHTML=pgHead('მეგობრები',`<button class="ibtn" data-a="page" data-p="map" aria-label="ლაივ რუკა">${ic('locate')}</button><button class="ibtn" data-a="frsearch" aria-label="ხალხის ძებნა">${ic('search')}</button>`)+`<div class="frtop" id="frtop"></div><div id="frb">${skel(3)}</div>`;loadFriendsPage()}};
+A.sugall=()=>{FRS.want=2;go('friends')};
+PG.friends={r(){FRS.seg=FRS.want??null;FRS.want=null;FRS.find='';FRS.allOn=false;FRS.acc=new Set();view.innerHTML=pgHead('მეგობრები',`<button class="ibtn" data-a="page" data-p="map" aria-label="ლაივ რუკა">${ic('locate')}</button><button class="ibtn" data-a="frsearch" aria-label="ხალხის ძებნა">${ic('search')}</button>`)+`<div class="frtop" id="frtop"></div><div id="frb">${skel(3)}</div>`;loadFriendsPage()}};
 A.frsearch=()=>{S.stab='people';openPage('search')};
 async function loadFriendsPage(){await loadFriends();if(!$('#frb'))return;
  const sug=rpc('friend_suggestions',{p_limit:30}).then(r=>{r=r||[];r.forEach(p=>PC.set(p.id,Object.assign(PC.get(p.id)||{},p)));FRS.sug=r}).catch(()=>{FRS.sug=FRS.sug||[]});

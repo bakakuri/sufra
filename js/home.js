@@ -187,7 +187,9 @@ function reelPreview(sec){if(!sec||ECO()||matchMedia('(prefers-reduced-motion: r
 A.reelopen=t=>{CLIP.start=+t.dataset.pid;CLIP.tab='for';go('clips')};
 A.cliptab=t=>{CLIP.tab=t.dataset.t;R.clips()};
 async function loadSuggest(){const el=$('#sugg');if(!el)return;try{const hid=sugHidden();const s=(await rpc('friend_suggestions',{p_limit:12})).filter(p=>!hid.has(p.id));if(!s.length){el.remove();return}s.forEach(p=>PC.set(p.id,Object.assign(PC.get(p.id)||{},p)));
- el.outerHTML=`<section class="suggest" id="suggx"><div class="shead"><h3>შეიძლება იცნობდე</h3><button class="trb" data-a="page" data-p="friends">ყველა</button></div>${fbRow(s,'sug')}</section>`;fbEdges($('#suggx'))}catch(e){el.remove()}}
+ /* as in the app: a card with its title, "ყველას ნახვა" (straight to "იქნებ იცნობ" among the friends) and the people
+    in a row, each with the picture large, how many friends we share, and one button */
+ el.outerHTML=`<section class="suggest sgcard" id="suggx"><div class="sghead"><span class="sgi">${ic('uadd')}</span><h3>შეიძლება იცნობდე</h3><button class="sgall" data-a="sugall">ყველას ნახვა</button></div><div class="fbrow sgrow">${s.map((p,i)=>frSug(p,i)).join('')}</div></section>`;fbEdges($('#suggx'))}catch(e){el.remove()}}
 /* trending tags are shown only in search (not on the feed) */
 
 /* friends' birthdays and name days */
@@ -283,3 +285,5 @@ A.ddel=t=>{const id=+t.dataset.pid;confirmSheet('წაშლა','დრაფ�
 A.dplan=t=>{const id=+t.dataset.pid,pad=n=>String(n).padStart(2,'0'),d=new Date(Date.now()+36e5),v=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
  sheet(head('გამოქვეყნების დრო')+`<div class="ph-body"><label class="fld">როდის<input type="datetime-local" id="dp_w" value="${v}"></label></div><div class="ph-foot"><span class="sp"></span><button class="btn" id="dp_ok">${ic('clock')}დაგეგმვა</button></div>`,'short');
  $('#dp_ok').onclick=async()=>{const w=new Date($('#dp_w').value);if(isNaN(w)||w<Date.now()+3e4){toast('აირჩიე მომავალი დრო');return}try{await q(sb.from('posts').update({draft:false,publish_at:w.toISOString()}).eq('id',id));closeSheet();toast('დაიგეგმა: '+fdate(w));loadDrafts()}catch(e){toast(errMsg(e))}}};
+/* the search field sits in the page's title bar, beside the back arrow, as in the app */
+{const r0=PG.search.r;PG.search.r=function(qs){const out=r0.call(this,qs);const h=$('.pghead h2',view),f=$('#sf',view);if(h&&f){f.classList.add('inhead');f.insertAdjacentHTML('afterbegin',`<span class="sqi" aria-hidden="true">${ic('search')}</span>`);h.replaceWith(f)}return out}}
