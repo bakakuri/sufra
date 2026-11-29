@@ -4,8 +4,9 @@ const INTERESTS=['სწავლა','ლაშქრობა','მოგზ�
 R.date=()=>{
  if(!isAdult()){view.innerHTML=`<div class="view-pad">${empty('გაცნობა მხოლოდ 18+ მომხმარებლებისთვისაა','ეს ნაწილი შენთვის დახურულია. Peera-ს სხვა ფუნქციები ჩვეულებრივ მუშაობს.')}</div>`;return}
  if(!ME.dating){datingSetup();return}
- view.innerHTML=`<div class="seg" role="group" aria-label="გაცნობის რეჟიმი">${[['swipe','სვაიპი'],['likes','მოსწონხარ'],['matches','წყვილები']].map(([k,l])=>`<button data-a="dmode" data-m="${k}" aria-pressed="${S.dmode===k}">${l}${k==='likes'?' <span class="badge" id="lkc" hidden></span>':''}</button>`).join('')}</div><div id="dateb">${skel(1)}</div>
- <div class="dfoot"><button class="trb" data-a="datesettings">${ic('gear')}გაცნობის პროფილი</button></div>`;
+ /* as in the app: the tab's title with the dating profile's gear, then three round buttons (the likes with their number) */
+ view.innerHTML=pgHead('გაცნობა',`<button class="ibtn" data-a="datesettings" aria-label="გაცნობის პროფილი">${ic('gear')}</button>`)+`<div class="dsegs" role="group" aria-label="გაცნობის რეჟიმი">${[['swipe','სვაიპი'],['likes','მოსწონხარ'],['matches','წყვილები']].map(([k,l])=>`<button data-a="dmode" data-m="${k}" aria-pressed="${S.dmode===k}">${l}${k==='likes'?'<em id="lkc" hidden></em>':''}</button>`).join('')}</div><div id="dateb">${skel(1)}</div>`;
+ $('.pghead [data-a="back"]',view)?.remove();$('.pghead',view)?.classList.add('tabhead');
  rpc('likes_me_count').then(n=>{const b=$('#lkc');if(b&&n){b.textContent=n;b.hidden=false}}).catch(()=>{});
  if(S.dmode==='swipe')loadDeck();else if(S.dmode==='likes')loadLikes();else loadMatches()};
 A.dmode=t=>{S.dmode=t.dataset.m;R.date()};

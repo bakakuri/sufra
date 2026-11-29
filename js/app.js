@@ -113,7 +113,10 @@ function mfWire(){const el=MF.el;let sx=0,sp=0,lx=0,lt=0,v=0,moved=0;
  try{const ro=new ResizeObserver(()=>{if(el.isConnected){mfMeasure();mfRender()}else ro.disconnect()});ro.observe(el)}catch(e){}}
 A.mnugo=t=>{const p=t.dataset.p,arg=t.dataset.arg;closeSheet(true);if(p==='admin'){openPage('admin');return}if(R[p]&&!PG[p]){go(p);return}openPage(p,arg)};
 const CREATE=[['cpost','edit','პოსტი','ტექსტი, ფოტო, ჰეშთეგი'],['cnote','book','კონსპექტი','ფოტო, ტექსტი, საგანი'],['clesson','cal','ლექცია ცხრილში','დღე, დრო, აუდიტორია'],['cexam','clock','გამოცდა ან დავალება','ვადით'],['croom','video','სასწავლო ოთახი','ვიდეო-შეხვედრა კურსელებთან'],['cbirja','mic','დისკუსია','ხმოვანი ოთახი თემაზე'],['cphoto','image','ფოტო','ფილტრით და ჭრით'],['cclip','clips','კლიპი','მოკლე ვერტიკალური ვიდეო'],['cpoll','poll','გამოკითხვა','მეგობრების აზრი'],['cstory','story','ისტორია','ქრება 24 საათში'],['cevent','cal','შეხვედრა','ლექცია, ექსკურსია, წვეულება'],['clisting','store','განცხადება','გაყიდე ან გააჩუქე'],['cgroup','users','ჯგუფი','საერთო ინტერესით'],['cpage','mega','არხი ან გვერდი','ბიზნესი და რეკლამა'],['cgchat','msg','ჯგუფური ჩატი','რამდენიმე მეგობართან'],['clive','live','ლაივი','პირდაპირი ეთერი'],['cplace','map','ადგილი','კაფე, ბიბლიოთეკა, სივრცე'],['chelp','help','დახმარების თხოვნა','სისხლი, ცხოველი, მოხალისე'],['cride','pin','მგზავრობა','ადგილები მანქანაში'],['cjob','school','ვაკანსია','მოძებნე თანამშრომელი']];
-A.create=()=>(navMark('create',A.create),sheet(head('შექმნა')+`<div class="createg">${CREATE.filter(x=>createOk(x[0])).map(([a,i,l,s])=>`<button data-a="${a}"><span class="cgi">${ic(i)}</span><b>${l}</b><small>${s}</small></button>`).join('')}</div>`,'short'));
+/* what I can make, as in the app: a post, a photo, a clip, a poll, a story (and a shared album for the staff) */
+const CREATE_APP=['cpost','cphoto','cclip','cpoll','cstory'];
+A.calbum=()=>{closeSheet(true);A.newalbum()};
+A.create=()=>(navMark('create',A.create),sheet(head('შექმნა')+`<div class="createg">${[...CREATE.filter(x=>CREATE_APP.includes(x[0])),...(isStaff()?[['calbum','image','ალბომი','საერთო ფოტოები ერთად']]:[])].filter(x=>createOk(x[0])).map(([a,i,l,s])=>`<button data-a="${a}"><span class="cgi">${ic(i)}</span><b>${l}</b><small>${s}</small></button>`).join('')}</div>`,'short'));
 A.cpost=()=>compose();
 A.croom=()=>{S.rkind='supra';closeSheet();A.newroom()};
 A.cbirja=()=>{S.rkind='birja';closeSheet();A.newroom()};
@@ -163,7 +166,7 @@ async function onNote(n){const r=n.ref||{};if(n.actor)try{await loadProfiles([n.
  const who=n.actor?`${av(n.actor,36)}<span class="grow"><b>${esc(pname(n.actor))}</b>`:kAv(36)+'<span class="grow">';
  if(n.kind==='message'){if(S.openConv===r.conv)return;S.unreadMsgs++;renderBadges();banner(`${who}<span>${esc(r.text||'ახალი შეტყობინება')}</span></span>`,()=>openChat(+r.conv));return}
  if(n.kind==='friend_req'&&n.actor){PENDING_IN.add(n.actor);if(S.page?.id==='friends')rp();else if(!S.page&&S.tab==='friends')R.friends()}else if(n.kind==='friend_ok'&&n.actor){FRIENDS.add(n.actor);PENDING_OUT.delete(n.actor)}else if(n.kind==='verified'){ME.verified=true}
- if(S.page?.id==='notes'&&n.kind!=='message'){NT.rows.unshift({...n,ref:r});ntDraw();store.set(ntSeenKey(),new Date().toISOString())}else{S.unreadNotes++;renderBadges()}
+ if(S.page?.id==='notifs'&&n.kind!=='message'){NT.rows.unshift({...n,ref:r});ntDraw();store.set(ntSeenKey(),new Date().toISOString())}else{S.unreadNotes++;renderBadges()}
  banner(`${who}<span>${esc((NOTE_TXT[n.kind]||(()=>'ახალი შეტყობინება'))(r))}</span></span>`,()=>{const t=document.createElement('button');t.dataset.k=n.kind;t.dataset.r=JSON.stringify(r);t.dataset.u=n.actor||'';t.dataset.g=String(n.id||'');A.note(t)})}
 
 /* presence: last seen */

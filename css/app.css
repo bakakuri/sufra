@@ -4300,3 +4300,25 @@ body:not(.wide) #sheet>.panel:has(.chatb)>.ph-head{padding-top:calc(6px + env(sa
 .cn-line b{font-weight:800;font-size:15px}.cn-line small{margin-top:2px;color:var(--muted);font-size:13.5px;line-height:1.4}
 .cn-take{display:flex;align-items:center;justify-content:center}
 .mnu .mnu-q{flex:none}
+/* a page's switch, as the app's segmented buttons: one outlined pill, the open part filled in gold */
+#view>.seg:not(.flat){gap:0;padding:0;height:40px;background:none;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:12px 12px 6px}
+#view>.seg:not(.flat) button{height:100%;padding:0 8px;border-radius:0;font-size:14px;font-weight:600;color:var(--ink);background:none;box-shadow:none;transition:background .2s,color .2s}
+#view>.seg:not(.flat) button+button{border-left:1px solid var(--line)}
+#view>.seg:not(.flat) button[aria-pressed="true"],#view>.seg:not(.flat) button[aria-selected="true"]{background:var(--gold);color:var(--on-gold,#1A1205);box-shadow:none}
+/* a row of choices, as the app's chips: rounded squares, the chosen one tinted with the accent's line */
+.chipsbar button{border-radius:8px;background:var(--surface);color:var(--ink);font-weight:600}
+.chipsbar button[aria-pressed="true"]{background:var(--wine-soft);color:var(--ink);border-color:var(--wine)}
+/* the clips' two parts at the top left, as in the app: the open one larger and white */
+.clip-top{justify-content:flex-start;gap:0;padding-left:10px}
+.clip-top .cliptab{margin-top:calc(env(safe-area-inset-top,0px) + 12px);padding:6px 8px;border-bottom:0;font-size:16px;font-weight:800;color:rgb(255 255 255/.6);text-shadow:0 1px 6px rgb(0 0 0/.45);transition:color .2s,font-size .2s}
+.clip-top .cliptab.on{font-size:18px;color:#fff}
+.dsegs{display:flex;gap:6px;padding:10px 12px 6px}
+.dsegs button{flex:1;min-width:0;height:38px;padding:0 8px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:14px;white-space:nowrap;transition:background .18s,color .18s}
+.dsegs button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.dsegs em{font-style:normal;padding:1px 6px;border-radius:10px;background:var(--nope);color:#fff;font-weight:800;font-size:12px}
+/* writing a post and editing the profile open over the whole screen on a phone, as pages in the app */
+body:not(.wide) #sheet>.panel.cmpanel,body:not(.wide) #sheet>.panel:has(#epf){max-width:none;height:100%;max-height:none;border-radius:0;animation:chatIn .3s cubic-bezier(.2,.8,.2,1)}
+body:not(.wide) #sheet:has(>.panel.cmpanel),body:not(.wide) #sheet:has(#epf){background:none;-webkit-backdrop-filter:none;backdrop-filter:none;align-items:stretch}
+body:not(.wide) #sheet>.panel.cmpanel::before,body:not(.wide) #sheet>.panel:has(#epf)::before{display:none}
+body:not(.wide) #sheet>.panel.cmpanel>.ph-head,body:not(.wide) #sheet>.panel:has(#epf)>.ph-head{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+@media (prefers-reduced-motion:reduce){body:not(.wide) #sheet>.panel.cmpanel,body:not(.wide) #sheet>.panel:has(#epf){animation:none}}

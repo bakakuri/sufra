@@ -331,14 +331,14 @@ async function ntLoad(older){if(NT.busy)return;NT.busy=true;
   const rows=await q(b);await loadProfiles(rows.map(r=>r.actor));NT.rows=older?[...NT.rows,...rows.filter(r=>!NT.rows.some(x=>x.id===r.id))]:rows;NT.more=rows.length===40;ntDraw()}
  catch(e){const el=$('#nb');if(el&&!NT.rows.length)el.innerHTML=empty('ვერ ჩაიტვირთა',errMsg(e),'<button class="btn" data-a="ntretry">ხელახლა</button>');else toast(errMsg(e))}
  finally{NT.busy=false}}
-PG.notes={r(){view.innerHTML=pgHead('შეტყობინებები',`<button class="ibtn" data-a="ntopts" aria-label="მეტი">${ic('more')}</button>`)
+PG.notifs={r(){view.innerHTML=pgHead('შეტყობინებები',`<button class="ibtn" data-a="ntopts" aria-label="მეტი">${ic('more')}</button>`)
   +`<div class="ntpills" role="group" aria-label="რომელი"><button data-a="ntf" data-f="all" aria-pressed="${NT.f==='all'}">ყველა</button><button data-a="ntf" data-f="un" aria-pressed="${NT.f==='un'}">წაუკითხავი</button></div><div id="nb" class="ntlist">${skel(5)}</div>`;
   /* what is new is what came since the last look; the bell's number goes */
   /* back from what one of them opened: the same list, the same "new" */
   if(NT.rows.length&&Date.now()-NT.at<6e5){ntDraw();return}
   NT.prev=store.get(ntSeenKey(),null)||new Date(Date.now()-864e5).toISOString();store.set(ntSeenKey(),new Date().toISOString());S.unreadNotes=0;renderBadges();
   NT.rows=[];NT.more=true;NT.at=Date.now();ntLoad(false)}};
-function openNotes(){openPage('notes')}
+function openNotes(){openPage('notifs')}
 /* the week in numbers: what others gave, who came, who watched */
 function weekSheet(r){const box=(i,n,l,c)=>`<div class="wkb" style="--c:${c}"><span class="wki">${ic(i)}</span><b>${fmt(+n||0)}</b><small>${l}</small></div>`;
  sheet(head('შენი კვირა')+`<div class="ph-body"><p class="hint">ბოლო 7 დღე</p><div class="wkgrid">${box('heart',r.likes,'მოწონება','#f43f5e')}${box('comment',r.comments,'კომენტარი','#10b981')}${box('users',r.friends,'ახალი მეგობარი','#3b82f6')}${box('eye',r.visits,'პროფილის ნახვა','#8b5cf6')}${box('play',r.views,'კლიპის ნახვა','#f97316')}${box('edit',r.posts,'შენი პოსტი','#0ea5e9')}</div>
@@ -402,7 +402,7 @@ async function countGuests(force){if(!ME||(!force&&Date.now()-GUESTS_AT<60000))r
  try{const{count}=await sb.from('profile_visits').select('visitor',{count:'exact',head:true}).eq('visited',ME.id).gt('visited_at',since);S.newGuests=count||0;renderBadges()}catch(e){}}
 function guestsSeen(){store.set(gseenKey(),new Date().toISOString());S.newGuests=0;renderBadges()}
 A.guests=()=>A.ptsheet({dataset:{k:'guests'}});
-async function countUnread(){countGuests();try{let b=sb.from('notifications').select('id',{count:'exact',head:true}).eq('read',false).neq('kind','message');const seen=store.get(ntSeenKey(),null);if(seen)b=b.gt('created_at',seen);const{count}=await b;S.unreadNotes=S.page?.id==='notes'?0:count||0;const c=await myChats();S.unreadMsgs=c.filter(x=>!mutedNow(x)).reduce((a,x)=>a+(x.unread||0),0);renderBadges()}catch(e){}}
+async function countUnread(){countGuests();try{let b=sb.from('notifications').select('id',{count:'exact',head:true}).eq('read',false).neq('kind','message');const seen=store.get(ntSeenKey(),null);if(seen)b=b.gt('created_at',seen);const{count}=await b;S.unreadNotes=S.page?.id==='notifs'?0:count||0;const c=await myChats();S.unreadMsgs=c.filter(x=>!mutedNow(x)).reduce((a,x)=>a+(x.unread||0),0);renderBadges()}catch(e){}}
 
 /* gifts, block, report */
 /* the same prices as the server's gift_cost; whoever receives a gift gets half */
