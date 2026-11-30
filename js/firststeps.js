@@ -33,16 +33,16 @@ function drawFS(){const w=FSW;if(!w)return;const i=w.step;
  else if(i===1){body=`<div class="fsstep left"><h3>სად სწავლობ ან სწავლობდი?</h3><p class="muted">ასე გიპოვით კლასელებსა და კურსელებს.</p><form class="fsedu" id="eduf"></form></div>`;
   main=`<button class="btn" data-a="fsedu">შენახვა</button>`}
  else if(i===2){body=`<div class="fsstep left"><h3>საიდან ხარ?</h3><p class="muted">ქალაქით და კუთხით მოგძებნიან თანასოფლელები, „ჯგუფებში“ კი შენი კუთხის ჯგუფებს ნახავ.</p>
-  <label class="fld">სად ცხოვრობ<input id="fs_c" list="fscities" maxlength="60" value="${esc(ME.city||'')}" placeholder="მაგ. თბილისი"></label><datalist id="fscities">${CITIES.map(c=>`<option value="${c}">`).join('')}</datalist>
-  <label class="fld">მშობლიური კუთხე<select id="fs_r"><option value="">აირჩიე</option>${REGIONS.map(r=>`<option${ME.home_region===r?' selected':''}>${r}</option>`).join('')}</select></label>
-  <label class="fld">სოფელი ან ქალაქი (არასავალდებულო)<input id="fs_p" maxlength="60" value="${esc(ME.home_place||'')}" placeholder="მაგ. სვირი, ონი, ზესტაფონი"></label></div>`;
+  <div class="fsflds"><label class="aofl"><span>სად ცხოვრობ</span><input id="fs_c" list="fscities" maxlength="60" value="${esc(ME.city||'')}" placeholder=" "></label><datalist id="fscities">${CITIES.map(c=>`<option value="${c}">`).join('')}</datalist>
+  <label class="aofl aosel"><span>მშობლიური კუთხე</span><select id="fs_r"><option value="">აირჩიე</option>${REGIONS.map(r=>`<option${ME.home_region===r?' selected':''}>${r}</option>`).join('')}</select>${ic('chev')}</label>
+  <label class="aofl"><span>სოფელი ან ქალაქი (არასავალდებულო)</span><input id="fs_p" maxlength="60" value="${esc(ME.home_place||'')}" placeholder=" "></label></div></div>`;
   main=`<button class="btn" data-a="fsplace">შენახვა</button>`}
  else if(i===3){body=`<div class="fsstep left"><div class="fsrow"><div class="grow"><h3>დაამატე 5 ადამიანი</h3><p class="muted">მეგობრები, ნათესავები, თანასოფლელები. მათი პოსტები შენს ფიდში გამოჩნდება.</p></div><div class="fscount" aria-live="polite"><b id="fs_n">${Math.min(w.p?.people||0,5)}</b><span>/5</span></div></div><div class="list" id="fs_l">${skel(3)}</div></div>`;
   main=`<button class="btn" data-a="fsnext">შემდეგი</button>`}
  else{body=`<div class="fsstep"><span class="fsph">${ic('edit')}</span><h3>დაწერე პირველი პოსტი</h3><p class="muted">მიესალმე კურსელებს ან გაუზიარე ფოტო. აირჩიე იდეა ან დაწერე შენი.</p><div class="fsideas">${FS_IDEAS().map((x,k)=>`<button class="tchip" data-a="fspost" data-k="${k}">${esc(x)}</button>`).join('')}</div></div>`;
   main=`<button class="btn" data-a="fspost">პოსტის დაწერა</button>`}
  w.redraw=true;
- sheet(head('პირველი ნაბიჯები')+dots+`<div class="ph-body fsbody">${body}</div><div class="ph-foot"><button class="btn ghost" data-a="fsnext">${i===4?'მოგვიანებით':'გამოტოვება'}</button><span class="sp"></span>${main}</div>`,'fspanel',()=>{if(FSW===w&&!w.redraw){FSW=null;loadFirstSteps()}});
+ sheet(lpgHead('პირველი ნაბიჯები')+dots+`<div class="ph-body fsbody">${body}</div><div class="ph-foot fsfoot"><button class="fsskip" data-a="fsnext">${i===4?'მოგვიანებით':'გამოტოვება'}</button>${main}</div>`,'fspanel',()=>{if(FSW===w&&!w.redraw){FSW=null;loadFirstSteps()}});
  w.redraw=false;if(i===3)fsPeople();if(i===1&&typeof eduDraw==='function'){w.edu=w.edu||eduNew();eduDraw(w.edu);const f=$('#eduf');if(f)f.onsubmit=ev=>{ev.preventDefault();A.fsedu($('.fspanel [data-a="fsedu"]')||document.createElement('button'))}}}
 function fsNext(){const w=FSW;if(!w)return;if(w.step>=4){FSW=null;closeSheet();loadFirstSteps();return}w.step++;drawFS()}
 A.fsnext=()=>fsNext();

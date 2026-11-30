@@ -11,23 +11,23 @@ function authErr(e){const m=String(e?.message||e||'');
 /* someone who came by a friend's link is greeted as invited, and starts on the sign-up form */
 const authInvited=()=>!!(store.get('pendinv',null)||store.get('pendjoin',null));
 const AUTHF=[['users','კლასისა და კურსის ჯგუფები: შენები ერთ ადგილას'],['cal','ლექციების ცხრილი, გამოცდები, კონსპექტები'],['msg','ჩატი, ისტორიები, კლიპები'],['dice','ნარდი, ჯოკერი, დომინო მეგობრებთან']];
-function authShell(inner,feats){const el=$('#auth');el.hidden=false;const b=$('#boot');if(b)b.remove();
- el.innerHTML=`<div class="auth-in"><div class="auth-brand"><span class="logo big">${kLogo()}</span><p>კლასელები, კურსელები და მეგობრები ერთ ადგილას.</p></div>${feats&&authInvited()?`<div class="auth-inv" role="note"><span aria-hidden="true">🎁</span><span><b>მეგობარი გიწვევს Peera-ზე</b><small id="auth_gift">დარეგისტრირდი და შენებს აქ ნახავ</small></span></div>`:''}<div class="auth-card">${inner}</div>
- ${feats?`<ul class="auth-feats">${AUTHF.map(([i,t])=>`<li>${ic(i)}<span>${t}</span></li>`).join('')}</ul>`:''}
- <p class="auth-foot"><button class="trb" data-a="rules">საზოგადოების წესები</button><span>·</span><button class="trb" data-a="privacy">კონფიდენციალურობა</button></p></div>`}
+/* the sign-in screens as the app's: the mark and the name in a row, the line under it, then the form straight on the page */
+function authShell(inner,feats,cls=''){const el=$('#auth');el.hidden=false;const b=$('#boot');if(b)b.remove();
+ el.innerHTML=`<div class="auth-in aapp ${cls}">${cls==='aon'?'':`<div class="aapp-brand"><span class="logo">${kLogo()}</span><p>კლასელები, კურსელები და მეგობრები ერთ ადგილას</p></div>`}${feats&&authInvited()?`<div class="auth-inv" role="note"><span aria-hidden="true">🎁</span><span><b>მეგობარი გიწვევს Peera-ზე</b><small id="auth_gift">დარეგისტრირდი და შენებს აქ ნახავ</small></span></div>`:''}<div class="aapp-body">${inner}</div></div>`}
+const aFld=(id,icn,ph,attrs='')=>`<label class="afld">${ic(icn)}<input id="${id}" placeholder="${ph}" aria-label="${ph}" ${attrs}>${id==='a_p'?`<button type="button" class="afeye" data-a="afeye" aria-label="პაროლის ჩვენება">${ic('eye')}</button>`:''}</label>`;
+A.afeye=t=>{const i=$('#a_p');if(!i)return;const on=i.type==='password';i.type=on?'text':'password';t.innerHTML=ic(on?'eyeoff':'eye');t.setAttribute('aria-label',on?'პაროლის დამალვა':'პაროლის ჩვენება')};
 function showAuth(mode='in',user){if(mode==='in'&&!user&&authInvited())mode='up';
  if(mode==='reset'){authShell(`<h2>პაროლის აღდგენა</h2><p class="note">შეიყვანე ელფოსტა და გამოგიგზავნით ბმულს ახალი პაროლისთვის.</p><form class="form0" id="af"><label class="fld">ელფოსტა<input id="a_e" type="email" autocomplete="email" required></label><p class="aerr" id="aerr" role="alert"></p><button class="btn wide">ბმულის გაგზავნა</button></form><button class="trb" data-a="authmode" data-m="in">შესვლაზე დაბრუნება</button>`);
   $('#af').onsubmit=async e=>{e.preventDefault();const b=$('#af button');b.disabled=true;try{const{error}=await sb.auth.resetPasswordForEmail($('#a_e').value.trim(),{redirectTo:location.origin});if(error)throw error;$('#aerr').textContent='ბმული გაიგზავნა. შეამოწმე ფოსტა, სპამის საქაღალდეც.';$('#aerr').classList.add('ok')}catch(x){$('#aerr').textContent=authErr(x)}b.disabled=false};return}
  if(mode==='newpass'){authShell(`<h2>ახალი პაროლი</h2><form class="form0" id="af"><label class="fld">ახალი პაროლი<input id="a_p" type="password" minlength="8" autocomplete="new-password" required></label><p class="aerr" id="aerr" role="alert"></p><button class="btn wide">შენახვა</button></form>`);
   $('#af').onsubmit=async e=>{e.preventDefault();try{const{error}=await sb.auth.updateUser({password:$('#a_p').value});if(error)throw error;toast('პაროლი შეიცვალა');afterLogin()}catch(x){$('#aerr').textContent=authErr(x)}};return}
  const up=mode==='up';
- authShell(`<div class="seg flat" role="tablist"><button data-a="authmode" data-m="in" aria-pressed="${!up}">შესვლა</button><button data-a="authmode" data-m="up" aria-pressed="${up}">რეგისტრაცია</button></div>
- <form class="form0" id="af">${up?'<label class="fld">სახელი და გვარი<input id="a_n" autocomplete="name" maxlength="60" required></label>':''}
- <label class="fld">ელფოსტა<input id="a_e" type="email" autocomplete="email" required></label>
- <label class="fld">პაროლი<input id="a_p" type="password" minlength="8" autocomplete="${up?'new-password':'current-password'}" required></label>
- ${up?'<label class="chk"><input type="checkbox" id="a_ok" required><span>ვეთანხმები <button type="button" class="trb" data-a="rules">წესებს</button> და <button type="button" class="trb" data-a="privacy">კონფიდენციალურობის პოლიტიკას</button>. ვარ 13 წლის ან უფროსი.</span></label>':''}
+ authShell(`<div class="aseg" role="tablist"><button data-a="authmode" data-m="in" aria-pressed="${!up}">შესვლა</button><button data-a="authmode" data-m="up" aria-pressed="${up}">რეგისტრაცია</button></div>
+ <form class="form0 aform" id="af">${up?aFld('a_n','user','სახელი','autocomplete="name" maxlength="60" required'):''}
+ ${aFld('a_e','mail','ელფოსტა','type="email" autocomplete="email" required')}
+ ${aFld('a_p','lock','პაროლი',`type="password" minlength="8" autocomplete="${up?'new-password':'current-password'}" required`)}
  <p class="aerr" id="aerr" role="alert"></p><button class="btn wide">${up?'ანგარიშის შექმნა':'შესვლა'}</button></form>
- ${up?'':'<button class="trb" data-a="authmode" data-m="reset">პაროლი დამავიწყდა</button>'}`,true);
+ ${up?'<p class="aapp-note">რეგისტრაციით ეთანხმები Peera-ს <button type="button" class="trb" data-a="rules">წესებს</button> და <button type="button" class="trb" data-a="privacy">კონფიდენციალურობის პოლიტიკას</button>. 13 წლამდე რეგისტრაცია არ შეიძლება.</p>':'<button class="trb aapp-link" data-a="authmode" data-m="reset">პაროლი დაგავიწყდა?</button>'}`,true);
  if(up&&authInvited()&&typeof invRules==='function')invRules().then(R=>{const g=$('#auth_gift');if(g&&R.welcome)g.textContent=`რეგისტრაციისას ${R.welcome} მონეტა საჩუქრად`}).catch(()=>{});
  $('#af').onsubmit=async e=>{e.preventDefault();const b=$('#af button.btn');b.disabled=true;$('#aerr').textContent='';$('#aerr').classList.remove('ok');
   const email=$('#a_e').value.trim(),password=$('#a_p').value;
@@ -38,13 +38,15 @@ function showAuth(mode='in',user){if(mode==='in'&&!user&&authInvited())mode='up'
 A.authmode=t=>showAuth(t.dataset.m,true);
 function showOnboarding(){
  const max=new Date();max.setFullYear(max.getFullYear()-13);const mx=max.toISOString().slice(0,10);
- authShell(`<h2>მოგესალმები Peera-ზე!</h2><p class="note">რამდენიმე დეტალი და მზად ხარ. დაბადების თარიღი სხვებს არ უჩანთ: საჭიროა ასაკის შესამოწმებლად (გაცნობა მხოლოდ 18+).</p>
- <form class="form0" id="of"><label class="fld">სახელი და გვარი<input id="o_n" maxlength="60" required value="${esc(ME.name||'')}"></label>
- <label class="fld">მომხმარებლის სახელი (არასავალდებულო)<input id="o_u" maxlength="24" pattern="[a-z0-9_.]{3,24}" placeholder="მაგ. nino.beridze" autocapitalize="none" spellcheck="false"></label>
- <label class="fld">დაბადების თარიღი<input id="o_b" type="date" max="${mx}" min="1900-01-01" required></label>
- <label class="fld">ქალაქი<input id="o_c" list="cities" maxlength="60" placeholder="მაგ. თბილისი"></label><datalist id="cities">${CITIES.map(c=>`<option value="${c}">`).join('')}</datalist>
- <p class="aerr" id="aerr" role="alert"></p><button class="btn wide">დაწყება</button></form><button class="trb" data-a="signout">სხვა ანგარიშით შესვლა</button>`);
+ authShell(`<div class="aon-h"><h2>მოგესალმებით Peera-ზე</h2></div><div class="aon-b"><p class="aon-t">რამდენიმე რამ შენზე, რომ მეგობრებმა გიპოვონ.</p>
+ <form class="form0 aonf" id="of"><label class="aofl"><span>სახელი</span><input id="o_n" maxlength="60" required value="${esc(ME.name||'')}" placeholder=" "></label>
+ <label class="aofl"><span>მომხმარებლის სახელი</span><input id="o_u" maxlength="24" pattern="[a-z0-9_.]{3,24}" placeholder=" " autocapitalize="none" spellcheck="false"></label>
+ <label class="aofl aodate"><span>დაბადების თარიღი</span><input id="o_b" type="date" max="${mx}" min="1900-01-01" required>${ic('chev')}</label>
+ <label class="aofl"><span>ქალაქი</span><input id="o_c" list="cities" maxlength="60" placeholder=" "></label><datalist id="cities">${CITIES.map(c=>`<option value="${c}">`).join('')}</datalist>
+ <p class="aon-n">დაბადების თარიღი სხვებს არ უჩანთ: საჭიროა ასაკის შესამოწმებლად (გაცნობა მხოლოდ 18+).</p>
+ <p class="aerr" id="aerr" role="alert"></p><button class="btn wide">დაწყება</button></form><button class="trb aapp-link" data-a="signout">სხვა ანგარიშით შესვლა</button></div>`,false,'aon');
  $('#o_u').oninput=e=>{e.target.value=e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g,'')};
+ {const ob=$('#o_b'),sy=()=>ob.closest('.aofl').classList.toggle('empty',!ob.value);ob.addEventListener('input',sy);ob.addEventListener('change',sy);sy()}
  $('#of').onsubmit=async e=>{e.preventDefault();const b=$('#of button.btn');b.disabled=true;
   try{if(typeof invClaim==='function')await invClaim();await rpc('complete_onboarding',{p_name:$('#o_n').value.trim(),p_birthday:$('#o_b').value,p_username:$('#o_u').value.trim(),p_city:$('#o_c').value.trim()});ME=await rpc('my_profile');store.set('fsw',ME.id);$('#auth').hidden=true;enterApp()}
   catch(x){$('#aerr').textContent=/username|unique/i.test(x.message)?'ეს მომხმარებლის სახელი დაკავებულია':errMsg(x);b.disabled=false}}}

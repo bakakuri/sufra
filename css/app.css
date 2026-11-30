@@ -5003,3 +5003,58 @@ body:not(.wide) #sheet>.panel.fpk{max-width:none;width:100%;height:100%;max-heig
 body:not(.wide) #app:has(#view.is-map) #tabs,body:not(.wide) #app:has(#view.is-map) #fab{display:none}
 body:not(.wide) #view.is-map{padding-bottom:0}
 .lsseg button{white-space:normal;line-height:1.1;font-size:13.5px}
+/* sign in, sign up and the first page as the app's */
+#auth:has(.aapp){background:linear-gradient(180deg,color-mix(in srgb,var(--wine) 7%,var(--bg)),var(--bg) 40%)}
+.auth-in.aapp{max-width:440px;margin:0 auto;padding:0 20px 32px;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:0}
+.aapp-brand{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:24px}
+.aapp-brand .logo{display:inline-flex;align-items:center;gap:8px;font-size:34px}
+.aapp-brand .logo svg,.aapp-brand .logo img{height:42px;width:auto}
+.aapp-brand p{margin:12px 0 0;color:var(--muted);font-size:14.5px;line-height:1.4}
+.aapp-body{display:flex;flex-direction:column}
+.aseg{display:flex;height:46px;padding:4px;border-radius:14px;background:var(--sunk);margin-bottom:16px}
+.aseg button{flex:1;border-radius:11px;background:none;color:var(--muted);font-weight:700;font-size:14.5px}
+.aseg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.08)}
+.aform{display:flex;flex-direction:column;gap:12px}
+.afld{position:relative;display:flex;align-items:center;height:56px;border-radius:14px;background:var(--sunk);padding:0 12px 0 16px;gap:12px}
+.afld>svg{width:20px;height:20px;color:var(--muted);flex:none}
+.afld input{flex:1;min-width:0;height:100%;border:0;background:none;font:inherit;font-size:15.5px;color:var(--ink);outline:none;padding:0}
+.afld:focus-within{box-shadow:inset 0 0 0 2px var(--wine)}
+.afeye{flex:none;width:36px;height:36px;display:grid;place-items:center;background:none;color:var(--muted)}.afeye svg{width:20px;height:20px}
+.aform .btn.wide{height:52px;border-radius:14px;font-size:16px;font-weight:800;margin-top:4px}
+.aform .aerr:empty{display:none}
+.aapp-link{align-self:center;margin-top:16px;color:var(--wine);font-weight:700;font-size:14.5px}
+.aapp-note{margin:14px 0 0;text-align:center;color:var(--muted);font-size:13px;line-height:1.45}.aapp-note .trb{color:var(--wine);font-weight:700}
+/* the first page */
+.auth-in.aapp.aon{justify-content:flex-start;padding:0;max-width:none}
+.aon-h{height:56px;display:flex;align-items:center;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--line)}.aon-h h2{margin:0;font-size:19px;font-weight:800}
+.aon-b{max-width:520px;width:100%;margin:0 auto;padding:16px;display:flex;flex-direction:column}
+.aon-t{margin:0 0 14px;color:var(--muted);font-size:14.5px;line-height:1.45}
+.aonf{display:flex;flex-direction:column;gap:12px}
+.aofl{position:relative;display:block;height:56px;border-radius:14px;background:var(--sunk)}
+.aofl>span{position:absolute;left:16px;top:18px;color:var(--muted);font-size:15.5px;transition:all .15s;pointer-events:none}
+.aofl input{width:100%;height:100%;border:0;background:none;padding:18px 16px 0;font:inherit;font-size:15.5px;color:var(--ink);outline:none;border-radius:14px}
+.aofl:focus-within{box-shadow:inset 0 0 0 2px var(--wine)}
+.aofl:has(input:not(:placeholder-shown))>span,.aofl:focus-within>span,.aofl.aodate>span{top:7px;font-size:11.5px}
+.aofl.aodate>svg{position:absolute;right:14px;top:18px;width:20px;height:20px;color:var(--muted);pointer-events:none}
+.aofl.aodate input::-webkit-calendar-picker-indicator{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.aon-n{margin:0;color:var(--muted);font-size:12.5px;line-height:1.4}
+.aonf .btn.wide{height:52px;border-radius:14px;font-size:16px;font-weight:800}
+.aseg button{display:grid;place-items:center;text-align:center}
+.aofl.aodate.empty input{color:transparent}
+.aofl.aodate.empty::after{content:"აირჩიე";position:absolute;left:16px;top:25px;color:var(--ink);font-size:15.5px;pointer-events:none}
+/* the first steps as the app's page under the Peera bar */
+body:not(.wide) #sheet:has(>.panel.fspanel){top:var(--th);background:none;-webkit-backdrop-filter:none;backdrop-filter:none;align-items:stretch}
+body:not(.wide) #sheet>.panel.fspanel{max-width:none;width:100%;height:100%;max-height:none;border-radius:0;animation:none;background:var(--bg)}
+#sheet>.panel.fspanel::before{display:none}
+.fspanel .fsdots{display:flex;justify-content:center;gap:6px;padding:8px 0 0}
+.fspanel .fsdots i{width:8px;height:8px;border-radius:4px;background:var(--line);transition:width .25s}
+.fspanel .fsdots i.done{background:var(--vine)}.fspanel .fsdots i.on{width:22px;background:var(--wine)}
+.fspanel .fsstep.left h3{font-size:22px;font-weight:900;margin:0 0 4px}
+.fspanel .fsstep .muted{font-size:14.5px;line-height:1.45}
+.fsflds{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.aofl.aosel select{width:100%;height:100%;border:0;background:none;padding:18px 40px 0 16px;font:inherit;font-size:15.5px;color:var(--ink);appearance:none;-webkit-appearance:none;outline:none}
+.aofl.aosel>span{top:7px;font-size:11.5px}
+.aofl.aosel>svg{position:absolute;right:14px;top:18px;width:20px;height:20px;color:var(--muted);pointer-events:none}
+.fsfoot{border-top:0;gap:12px;padding:10px 16px 14px}
+.fsskip{flex:none;padding:0 12px;height:52px;background:none;color:var(--wine);font-weight:700;font-size:15px}
+.fsfoot>.btn{flex:1;height:52px;border-radius:14px;font-size:16px;font-weight:800;justify-content:center}
