@@ -37,10 +37,14 @@ function gamesHome(){view.innerHTML=`<div class="view-pad gh">
   <div class="gh-tx"><b>ონლაინ ნარდი და ჯოკერი</b><small>ითამაშე&nbsp; • &nbsp;გაერთე&nbsp; • &nbsp;დაუკავშირდი</small><button class="gh-pill big" data-a="page" data-p="gnardi">თამაშის დაწყება${ic('arrow')}</button></div></div>
  <div class="gh-two"><button class="gh-card" data-a="page" data-p="gnardi"><span class="gh-cart"><span class="gh-tilt sm">${ghBoard()}</span>${ghDice(5,2)}</span><b>ითამაშე<br>ნარდი</b><span class="gh-pill">დაწყება</span></button>
   <button class="gh-card" data-a="ghjoker"><span class="gh-cart cards">${[['A♠','#1F1612'],['K♥','#C0262D'],['Q♦','#C0262D'],['★','#6D4AE8']].map((x,i)=>ghCard(x[0],x[1],i)).join('')}</span><b>გამოსცადე<br>ჯოკერი</b><span class="gh-pill">დაწყება</span></button></div>
- <button class="gh-friends" data-a="page" data-p="jklobby"><span class="gh-fi">${barIc('friends',true)}</span><span class="grow"><b>დაუკავშირდი მეგობრებს</b><small>ერთად უფრო სახალისოა!</small></span>${ic('chev')}</button></div>`}
+ <button class="gh-friends" data-a="ghfriends"><span class="gh-fi">${barIc('friends',true)}</span><span class="grow"><b>დაუკავშირდი მეგობრებს</b><small>ერთად უფრო სახალისოა!</small></span>${ic('chev')}</button></div>`}
 /* the joker's page, as the app's: the table in a picture, the game in progress to go back to, a new game against the
    computer (quick, full, nines), with people online, the bots' level, the hint and the four-colour deck, the rules */
 A.ghjoker=()=>openPage('gjoker');
+/* "დაუკავშირდი მეგობრებს", as in the app: the Joker page opens and a table for friends is made at once (back from it
+   comes to the Joker page, then to the games) */
+A.ghfriends=()=>{S.gjFr=1;openPage('gjoker')};
+{const d=gjDraw;gjDraw=function(...a){const r=d.apply(this,a);if(S.gjFr&&$('#gjp')){S.gjFr=0;setTimeout(()=>A.jkonew&&A.jkonew(),0)}return r}}
 PG.gjoker={r(){view.innerHTML=pgHead('ჯოკერი')+`<div class="view-pad gjp" id="gjp">${skel(3)}</div>`;glWait(gjDraw,$('#gjp'))}};
 const GJMODES=[['quick','სწრაფი','8 ხელი · 1-დან 8 კარტამდე'],['full','სრული','24 ხელი · ოთხი სექცია, პრემიით'],['nines','ცხრიანები','16 ხელი · ყოველთვის 9 კარტი, ხიშტი −500']];
 const GJLEN={quick:'სწრაფი',full:'სრული',nines:'ცხრიანები'};

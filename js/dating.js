@@ -11,17 +11,18 @@ R.date=()=>{
  if(S.dmode==='swipe')loadDeck();else if(S.dmode==='likes')loadLikes();else loadMatches()};
 A.dmode=t=>{S.dmode=t.dataset.m;R.date()};
 function datingSetup(edit){const p=ME;const sel=new Set(p.interests||[]);
- const html=`${edit?'':'<div class="dintro"><h2>გაიცანი ახალი ადამიანები</h2><p>გაცნობის პროფილი მხოლოდ 18+ მომხმარებლებს უჩანთ, ვინც თავადაც ჩართო გაცნობა. ნებისმიერ დროს შეგიძლია გამორთვა.</p></div>'}
- <form class="form" id="dsf"><div class="fld">მე ვარ<div class="seg flat" data-g="gender">${[['f','ქალი'],['m','კაცი'],['x','სხვა']].map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${p.gender===k}">${l}</button>`).join('')}</div></div>
- <div class="fld">ვეძებ<div class="seg flat" data-g="seeking">${[['f','ქალს'],['m','კაცს'],['all','ყველას']].map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${(p.seeking||'all')===k}">${l}</button>`).join('')}</div></div>
- <label class="fld">ჩემ შესახებ<textarea id="ds_b" maxlength="300" placeholder="რა გიყვარს, რას ეძებ">${esc(p.dating_bio||'')}</textarea></label>
- <div class="fld">ინტერესები (მაქს. 6)<div class="chips pick6">${INTERESTS.map(x=>`<button type="button" data-i="${x}" aria-pressed="${sel.has(x)}">${x}</button>`).join('')}</div></div>
- ${p.avatar_url?'':'<p class="note">რჩევა: დაამატე პროფილის ფოტო, ბარათზე ის გამოჩნდება.</p>'}
+ const html=`${edit?'':'<div class="dintro dhero"><h2>გაიცანი ახალი ადამიანები</h2><p>გაცნობის პროფილი მხოლოდ 18+ მომხმარებლებს უჩანთ, ვინც თავადაც ჩართო გაცნობა. ნებისმიერ დროს შეგიძლია გამორთვა.</p></div>'}
+ <form class="form dsform" id="dsf"><div class="fld"><b class="dlab">მე ვარ</b><div class="dchoice" data-g="gender">${[['f','ქალი'],['m','კაცი'],['x','სხვა']].map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${p.gender===k}">${l}</button>`).join('')}</div></div>
+ <div class="fld"><b class="dlab">ვეძებ</b><div class="dchoice" data-g="seeking">${[['f','ქალს'],['m','კაცს'],['all','ყველას']].map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${(p.seeking||'all')===k}">${l}</button>`).join('')}</div></div>
+ <label class="fld"><b class="dlab">ჩემ შესახებ</b><textarea id="ds_b" maxlength="300" placeholder="რა გიყვარს, რას ეძებ">${esc(p.dating_bio||'')}</textarea><small class="dcount" id="ds_bc">${[...String(p.dating_bio||'')].length}/300</small></label>
+ <div class="fld"><span class="dlabr"><b class="dlab">ინტერესები</b><small id="ds_ic">${sel.size}/6</small></span><div class="chips pick6">${INTERESTS.map(x=>`<button type="button" data-i="${x}" aria-pressed="${sel.has(x)}">${x}</button>`).join('')}</div></div>
+ ${p.avatar_url?'':'<p class="note dtip">რჩევა: დაამატე პროფილის ფოტო, ბარათზე ის გამოჩნდება.</p>'}
  <div class="pbtns"><button class="btn">${edit?'შენახვა':'გაცნობის ჩართვა'}</button>${edit?'<button type="button" class="btn ghost warnbtn" id="ds_off">გაცნობის გამორთვა</button>':''}${p.avatar_url?'':'<button type="button" class="btn ghost" data-a="editprofile">ფოტოს დამატება</button>'}</div></form>`;
- if(edit)sheet(head('გაცნობის პროფილი')+`<div class="ph-body">${html}</div>`);else view.innerHTML=`<div class="view-pad" style="gap:8px">${html}</div>`;
+ if(edit)sheet(head('გაცნობის პროფილი')+`<div class="ph-body">${html}</div>`);else view.innerHTML=pgHead('გაცნობა')+`<div class="view-pad dsetup" style="gap:8px">${html}</div>`;
  const root=edit?$('#sheet'):view,st={gender:p.gender||null,seeking:p.seeking||'all'};
  $$('[data-g]',root).forEach(g=>$$('button',g).forEach(b=>b.onclick=()=>{st[g.dataset.g]=b.dataset.v;$$('button',g).forEach(z=>z.setAttribute('aria-pressed',String(z===b)))}));
- $$('[data-i]',root).forEach(b=>b.onclick=()=>{const v=b.dataset.i;if(sel.has(v))sel.delete(v);else if(sel.size<6)sel.add(v);b.setAttribute('aria-pressed',String(sel.has(v)))});
+ $$('[data-i]',root).forEach(b=>b.onclick=()=>{const v=b.dataset.i;if(sel.has(v))sel.delete(v);else if(sel.size<6)sel.add(v);else toast('მაქსიმუმ 6 ინტერესი');b.setAttribute('aria-pressed',String(sel.has(v)));const ic6=$('#ds_ic',root);if(ic6)ic6.textContent=sel.size+'/6'});
+ const bt=$('#ds_b',root),bc=$('#ds_bc',root);if(bt&&bc)bt.oninput=()=>{bc.textContent=[...bt.value].length+'/300'};
  const off=$('#ds_off',root);if(off)off.onclick=async()=>{try{await q(sb.from('profiles').update({dating:false}).eq('id',ME.id));ME.dating=false;closeSheet();R.date()}catch(e){toast(errMsg(e))}};
  $('#dsf',root).onsubmit=async e=>{e.preventDefault();if(!st.gender){toast('აირჩიე, ვინ ხარ');return}const upd={dating:true,gender:st.gender,seeking:st.seeking,dating_bio:$('#ds_b',root).value.trim(),interests:[...sel]};
   try{await q(sb.from('profiles').update(upd).eq('id',ME.id));Object.assign(ME,upd);if(edit)closeSheet();toast('გაცნობის პროფილი შენახულია');R.date()}catch(x){toast(errMsg(x))}}}

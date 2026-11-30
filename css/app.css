@@ -5138,6 +5138,47 @@ html.eco body::before,html.eco body::after{animation:none}
 #view:has(>.fhead){background:none}
 .fhead{background:var(--glass);-webkit-backdrop-filter:saturate(1.8) blur(18px);backdrop-filter:saturate(1.8) blur(18px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:0 0 24px 24px;margin:0 0 10px;padding-bottom:6px}
 .fhead>.stories,.fhead>.svstrip{background:none;border-bottom:0}
+/* the thin line between the stories and the services (the app has it too) */
+.fhead>.stories{border-bottom:1px solid var(--line)}
 html.eco .fhead{-webkit-backdrop-filter:none;backdrop-filter:none}
 /* on a wide screen the side columns (the menu, the suggestions) are veiled too */
 body.wide .side-l,body.wide .side-r{background:var(--veil)}
+/* a group's month's most active members (as group_pro.dart GroupStars) */
+.gstars{margin:10px 12px;padding:12px 0 10px;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.gstars .gsh{display:flex;align-items:center;gap:6px;padding:0 14px 8px}.gstars .gsh small{color:var(--muted);font-size:12px}
+.gsrow{display:flex;gap:6px;overflow-x:auto;padding:2px 10px;scrollbar-width:none}
+.gsp{flex:none;width:92px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:4px 2px;color:var(--ink);text-align:center}
+.gsp b{font-size:12.5px;max-width:88px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gsp small{font-size:11px;color:var(--muted);max-width:88px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gsav{position:relative;display:inline-grid}.gsav i{position:absolute;right:-2px;bottom:-2px;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;font:900 11px/1 var(--fb,inherit);font-style:normal;color:#fff;background:var(--muted);border:2px solid var(--surface)}
+.gsav i.r1{background:#F59E0B}.gsav i.r2{background:#94A3B8}.gsav i.r3{background:#B45309}
+.glog .row{align-items:flex-start}.glic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center}.glic svg{width:17px;height:17px}
+.glic.c-vine{color:var(--vine);background:color-mix(in srgb,var(--vine) 13%,transparent)}.glic.c-nope{color:#E11D48;background:rgb(225 29 72/.13)}.glic.c-gold{color:var(--gold);background:color-mix(in srgb,var(--gold) 13%,transparent)}.glic.c-accent{color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent)}.glic.c-muted{color:var(--muted);background:var(--sunk)}
+.gbars{display:flex;align-items:flex-end;gap:3px;height:110px;padding:8px 2px;border-bottom:1px solid var(--line)}.gbars i{flex:1;background:var(--accent);border-radius:4px 4px 0 0;min-height:4px}
+.gmmuted{color:var(--gold);font-weight:700}.gmmuted svg{width:12px;height:12px;vertical-align:-2px}.gplus{color:var(--vine);font-size:12px}
+.reasons .vinebtn{color:var(--vine);font-weight:700}.reasons .vinebtn small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+/* a business page: its stars, open now, the week's hours, reviews (as page_pro.dart) */
+.pvmeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px}
+.pvrate{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:0;color:var(--ink);font-size:13px}
+.pstars{display:inline-flex;gap:1px;font-size:14px;line-height:1}.pstars i{font-style:normal;color:color-mix(in srgb,var(--muted) 45%,transparent)}.pstars i.on{color:#F59E0B}.pstars i.half{background:linear-gradient(90deg,#F59E0B 50%,color-mix(in srgb,var(--muted) 45%,transparent) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pstars.lg{font-size:20px}.pstars.sm{font-size:12px}
+.pvopen{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:13px}.pvopen i{width:8px;height:8px;border-radius:50%;background:currentColor}.pvopen.on{color:var(--vine)}.pvopen.off{color:#E11D48}
+.cvab-r.on b{color:var(--vine)}.cvab-r.off b{color:#E11D48}a.cvab-r{color:inherit;text-decoration:none}
+.pvhours{display:grid;gap:2px;padding:4px 14px 10px 52px}.pvhours div{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted)}.pvhours div.today{color:var(--ink);font-weight:800}
+.pvrev{display:flex;gap:16px;align-items:center;margin:12px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.pvrevs{display:flex;flex-direction:column;align-items:center;gap:2px}.pvrevs .big{font-size:34px;font-weight:900;line-height:1}.pvrevs small{color:var(--muted);font-size:12.5px}
+.pvbars{flex:1;display:grid;gap:3px}.pvbars div{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:700}.pvbars i{flex:1;height:7px;border-radius:4px;background:var(--sunk);overflow:hidden}.pvbars u{display:block;height:100%;background:#F59E0B;border-radius:4px}
+.pvrevb{margin:4px 12px 10px}.pvrv{align-items:flex-start}.pvrvb{display:block;margin-top:3px;white-space:pre-wrap}
+.pvpick{display:flex;gap:6px;justify-content:center;padding:6px 0 10px}.pvpick button{font-size:34px;line-height:1;background:none;border:0;color:color-mix(in srgb,var(--muted) 45%,transparent);cursor:pointer}.pvpick button.on{color:#F59E0B}
+.pvpin{margin:10px 0 4px}.pvpinh{display:flex;align-items:center;gap:6px;padding:0 16px 4px;color:var(--gold)}.pvpinh svg{width:16px;height:16px}.pvpinb{margin:-4px 16px 8px}
+.pvnot button.on b{color:var(--accent)}.goldtxt{color:var(--gold)!important;font-weight:700}
+.pehours{display:grid;gap:6px}.peh{display:flex;align-items:center;gap:6px}.pehd{flex:1;display:flex;align-items:center;gap:6px;font-size:14px}.peh input[type=time]{width:96px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);color:var(--ink)}.peh input[type=time]:disabled{opacity:.45}
+/* dating's first screen as the app's: a warm card, then each choice as three tiles (the chosen one dark) */
+.dhero{padding:18px;border-radius:20px;background:linear-gradient(135deg,#FF5F7E,#8B5CF6);color:#fff;margin:0 0 4px}
+.dhero h2{color:#fff;font-size:21px;font-weight:800;margin:0 0 6px}.dhero p{color:rgb(255 255 255/.95);font-size:14px;line-height:1.45;margin:0}
+.dsform .fld{gap:8px}.dsform .dlab{display:block;font-size:15px;font-weight:800;color:var(--ink);margin-top:10px}
+.dchoice{display:flex;gap:8px}.dchoice button{flex:1;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;font-size:15px}
+.dchoice button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.dsform textarea{min-height:84px}.dcount{align-self:flex-end;color:var(--muted);font-size:12px}
+.dlabr{display:flex;align-items:flex-end;justify-content:space-between}.dlabr small{color:var(--muted);font-weight:700}
+.dsform .pick6 button{border:0;background:var(--sunk);font-weight:700;border-radius:20px}.dsform .pick6 button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent,#fff)}
+.dsform .pbtns .btn:first-child{width:100%;height:50px}

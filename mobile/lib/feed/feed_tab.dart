@@ -359,6 +359,8 @@ class FeedTabState extends State<FeedTab> with WidgetsBindingObserver {
                       },
                     ),
                 ]),
+                // the thin line between the stories and the services, as on the site
+                if (!featHidden(context, 'stories')) Divider(key: const ValueKey('feed-head-line'), height: 1, thickness: 1, color: context.pc.line),
                 const ServicesStrip(),
               ]),
             ),

@@ -98,7 +98,21 @@ class Post {
     this.tags = const [],
     this.isClip = false,
     this.topic,
+    this.gifts = const {},
   });
+
+  /// the gifts on each photo ({"photo index": {gift: count}}); changed in place when one is given
+  Map<String, Map<String, int>> gifts;
+
+  /// posts.gifts as it comes: an older flat {gift: count} belongs to the first photo
+  static Map<String, Map<String, int>> giftsOf(Object? g) {
+    if (g is! Map) return {};
+    if (g.values.any((v) => v is num)) return {'0': {for (final e in g.entries) '${e.key}': asInt(e.value)}};
+    return {
+      for (final e in g.entries)
+        if (e.value is Map) '${e.key}': {for (final x in (e.value as Map).entries) '${x.key}': asInt(x.value)},
+    };
+  }
 
   /// a group's topic (rubric) it was posted under
   final String? topic;
@@ -164,6 +178,7 @@ class Post {
       pending: j['pending'] == true,
       tags: j['tags'] is List ? (j['tags'] as List).map((x) => '$x').toList() : const [],
       isClip: j['is_clip'] == true,
+      gifts: giftsOf(j['gifts']),
       topic: '${j['topic'] ?? ''}'.isEmpty ? null : '${j['topic']}',
     );
   }

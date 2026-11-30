@@ -12,9 +12,11 @@ import 'package:url_launcher/url_launcher.dart';
 import '../config.dart';
 import '../data/models.dart';
 import '../data/stores.dart';
+import '../feed/post_card.dart' show openPerson;
 import '../profile/profile.dart';
 import '../ui/format.dart';
 import '../ui/icons.dart';
+import '../ui/net_image.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'badges.dart';
@@ -456,6 +458,126 @@ Future<void> giftSheet(BuildContext context, Profile to) {
           ),
       ]),
     ]),
+  );
+}
+
+// ---------- gifts on photos (coins.js): each photo shows what it got; the dearest gift picks its frame ----------
+
+/// a gift's price
+int giftCost(String e) => giftList.firstWhere((g) => g.$1 == e, orElse: () => ('', '', 0, '')).$3;
+
+/// the frame a photo earns by its dearest gift: 1 a warm glow (500), 2 gold (5 000), 3 diamond (10 000), 4 crown (25 000)
+int giftTier(int top) => top >= 25000 ? 4 : (top >= 10000 ? 3 : (top >= 5000 ? 2 : (top >= 500 ? 1 : 0)));
+const giftTierName = {1: 'თბილი ნათება', 2: 'ოქროს ჩარჩო', 3: 'ბრილიანტის ჩარჩო', 4: 'გვირგვინის ჩარჩო'};
+
+/// the dearest gift on a photo
+int giftTopOf(Post p, int i) => (p.gifts['$i'] ?? const {}).keys.fold(0, (a, k) => giftCost(k) > a ? giftCost(k) : a);
+
+/// a gift given anywhere: every copy of the post repaints its photos
+final giftsTick = ValueNotifier<int>(0);
+
+const _giftCats = [('fl', 'ყვავილები'), ('sw', 'ტკბილი'), ('lv', 'გრძნობები'), ('fe', 'ზეიმი და სწავლა'), ('lx', 'ძვირფასი')];
+
+/// A gift on someone's photo: the photo, the gifts by kind (the ones I cannot afford faint), the frame it would earn.
+Future<void> photoGiftSheet(BuildContext context, Post p, int idx) {
+  final app = context.app, coins = context.me.coins, m = p.media[idx], who = (p.ap?.name ?? '').split(' ').first, now = giftTier(giftTopOf(p, idx));
+  return _sheet(
+    context,
+    tall: true,
+    (s) => ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(12, 0, 12, 16), children: [
+      _head(s, 'საჩუქარი ფოტოს'),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
+        child: Row(children: [
+          ClipRRect(borderRadius: BorderRadius.circular(10), child: SizedBox(width: 54, height: 54, child: PImage(m.mid))),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('${p.media.length > 1 ? '${idx + 1}-ე ფოტო · ' : ''}$who', style: const TextStyle(fontWeight: FontWeight.w800)),
+              Text('საჩუქარი ამ ფოტოზე გამოჩნდება. $who ნახევარს მიიღებს მონეტებად. ბალანსი: ${grouped(coins)}', style: TextStyle(color: s.pc.muted, fontSize: 12.5)),
+            ]),
+          ),
+        ]),
+      ),
+      for (final (k, l) in _giftCats) ...[
+        Padding(padding: const EdgeInsets.fromLTRB(8, 10, 8, 8), child: Text(l, style: const TextStyle(fontWeight: FontWeight.w800))),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final g in giftList)
+            if (g.$4 == k)
+              Semantics(
+                label: '${g.$2}, ${g.$3} მონეტა',
+                button: true,
+                excludeSemantics: true,
+                child: _GiftTile(
+                  key: ValueKey('pgift-${g.$1}'),
+                  emoji: g.$1,
+                  label: g.$2,
+                  price: g.$3,
+                  poor: g.$3 > coins,
+                  onTap: () async {
+                    try {
+                      final r = await app.api.postGift(p.id, g.$1, idx);
+                      p.gifts = r.gifts;
+                      giftsTick.value++;
+                      if (s.mounted) Navigator.of(s).pop();
+                      app.refreshMe?.call();
+                      final t = giftTier(g.$3);
+                      if (context.mounted) toast(context, t > now ? '${g.$1} გაიჩუქა · ფოტოს ახლა აქვს ${giftTierName[t]}' : '${g.$1} გაიჩუქა');
+                    } catch (e) {
+                      if (!s.mounted) return;
+                      if ('$e'.contains('not_enough')) {
+                        toast(s, 'მონეტები არ გყოფნის');
+                        openPage(context, const CoinsScreen(), full: true);
+                      } else {
+                        toast(s, errText(e));
+                      }
+                    }
+                  },
+                ),
+              ),
+        ]),
+      ],
+    ]),
+  );
+}
+
+/// Who gave what on a post's photos (one photo, or all); its author also sees what they got.
+Future<void> photoGiftsList(BuildContext context, Post p, {int? only}) {
+  final app = context.app, mine = p.author == context.me.id;
+  return _sheet(
+    context,
+    (s) => FutureBuilder<List<Map<String, dynamic>>>(
+      future: app.api.postGifts(p.id).then((r) async {
+        final l = [for (final x in r) if (only == null || asInt(x['i']) == only) x];
+        await app.people.ensure([for (final x in l) '${x['u']}']);
+        return l;
+      }),
+      builder: (s, snap) {
+        final l = snap.data;
+        if (l == null) return const Padding(padding: EdgeInsets.all(28), child: Center(child: CircularProgressIndicator()));
+        final sum = l.fold<int>(0, (a, x) => a + asInt(x['c']));
+        return ListView(shrinkWrap: true, padding: const EdgeInsets.only(bottom: 12), children: [
+          _head(s, mine ? 'შენი ფოტოს საჩუქრები' : 'ფოტოს საჩუქრები'),
+          if (l.isEmpty)
+            const Empty(icon: 'gift', title: 'საჩუქრები ჯერ არ არის')
+          else ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
+              child: Text('${p.media.length > 1 && only != null ? '${only + 1}-ე ფოტო · ' : ''}${l.length} საჩუქარი · ${grouped(sum)} მონეტის${mine ? ' · შენ მიიღე ${grouped(sum ~/ 2)}' : ''}',
+                  style: TextStyle(color: s.pc.muted, fontSize: 13)),
+            ),
+            for (final x in l)
+              ListTile(
+                leading: Avatar(p: app.people['${x['u']}'] ?? Profile(id: '${x['u']}', name: '…'), size: 36),
+                title: Text(app.people['${x['u']}']?.name ?? '…', style: const TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text(ago(asTime(x['at'])), style: TextStyle(color: s.pc.muted, fontSize: 12.5)),
+                trailing: Text('${x['e']}', style: const TextStyle(fontSize: 24)),
+                onTap: () => openPerson(context, app.people['${x['u']}'] ?? Profile(id: '${x['u']}', name: '…')),
+              ),
+          ],
+        ]);
+      },
+    ),
   );
 }
 

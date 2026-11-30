@@ -930,6 +930,26 @@ class FakeApi implements PeeraApi {
   }
 
   @override
+  Future<({int coins, Map<String, Map<String, int>> gifts})> postGift(int postId, String emoji, int idx) async {
+    calls.add('pgift $postId $emoji $idx');
+    final p = _posts.firstWhere((x) => x.id == postId);
+    final g = {for (final e in p.gifts.entries) e.key: {...e.value}};
+    (g['$idx'] ??= {})[emoji] = (g['$idx']![emoji] ?? 0) + 1;
+    return (coins: 12000, gifts: g);
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> postGifts(int postId) async => [
+        {'u': mariam.id, 'e': '🌹', 'c': 100, 'i': 0, 'at': DateTime.now().subtract(const Duration(minutes: 5)).toIso8601String()},
+      ];
+
+  @override
+  Future<int> createAd(int postId, int budget) async {
+    calls.add('ad $postId $budget');
+    return 12450 - budget;
+  }
+
+  @override
   Future<void> report(String type, String id, String reason) async => calls.add('report $type $id $reason');
 
   @override

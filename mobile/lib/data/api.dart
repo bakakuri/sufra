@@ -269,6 +269,15 @@ abstract class PeeraApi {
   Future<List<GiftGot>> giftsGot();
   Future<int> sendGift(String uid, String emoji);
 
+  /// a gift on someone's photo (its index in the post): my balance after, and the post's gifts now
+  Future<({int coins, Map<String, Map<String, int>> gifts})> postGift(int postId, String emoji, int idx);
+
+  /// who gave what on a post's photos: {u, e, c, i, at}
+  Future<List<Map<String, dynamic>>> postGifts(int postId);
+
+  /// a post shown to others as an ad for the coins given (the admin approves it first)
+  Future<int> createAd(int postId, int budget);
+
   Future<void> report(String type, String id, String reason);
 
   /// blocking also ends a friendship
@@ -861,7 +870,7 @@ class SupaApi implements PeeraApi {
   String get myId => sb.auth.currentUser?.id ?? '';
 
   static const _who = 'id,name,surname,username,avatar_url,hue,verified';
-  static const postSel = 'id,author,body,media,poll,tags,group_id,page_id,is_clip,hidden,created_at,link,edited_at,repost_of,pending,topic,'
+  static const postSel = 'id,author,body,media,poll,tags,group_id,page_id,is_clip,hidden,created_at,link,edited_at,repost_of,pending,topic,gifts,'
       'ap:profiles!posts_author_fkey($_who),page:pages!posts_page_id_fkey(id,name,hue,avatar_url,verified,kind),'
       'grp:groups!posts_group_id_fkey(id,name),pl:places!posts_place_id_fkey(id,name,kind,city)';
   static const commentSel = 'id,post_id,body,media,created_at,author,parent_id,reply_to,likes,profiles!comments_author_fkey($_who)';
@@ -1599,6 +1608,20 @@ class SupaApi implements PeeraApi {
 
   @override
   Future<int> sendGift(String uid, String emoji) async => asInt(await sb.rpc('send_gift', params: {'p_to': uid, 'p_emoji': emoji}));
+
+  @override
+  Future<({int coins, Map<String, Map<String, int>> gifts})> postGift(int postId, String emoji, int idx) async {
+    final r = await sb.rpc('post_gift', params: {'p_post': postId, 'p_emoji': emoji, 'p_idx': idx});
+    final m = r is Map ? r : const {};
+    return (coins: asInt(m['coins']), gifts: Post.giftsOf(m['gifts']));
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> postGifts(int postId) async =>
+      [for (final r in (await sb.rpc('post_gifts', params: {'p_post': postId}) as List? ?? const [])) Map<String, dynamic>.from(r as Map)];
+
+  @override
+  Future<int> createAd(int postId, int budget) async => asInt(await sb.rpc('create_ad', params: {'p_post': postId, 'p_budget': budget}));
 
   @override
   Future<void> report(String type, String id, String reason) =>

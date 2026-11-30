@@ -251,6 +251,8 @@ class _Head extends StatelessWidget {
           }, danger: true),
       ],
       SheetItem('globe', 'საიტზე გახსნა', () => launchUrl(Uri.parse(link), mode: LaunchMode.inAppBrowserView)),
+      // my page's post shown to others as an ad, for coins (the admin approves it first; refused, the coins come back)
+      if (mine && post.pageId != null) SheetItem('mega', 'რეკლამის გაშვება', () => adSheet(context, post)),
       if (mine)
         SheetItem('trash', 'პოსტის წაშლა', () async {
           final yes = await confirm(context, title: 'წაიშალოს პოსტი?', text: 'აღარ გამოჩნდება არც შენთან, არც სხვებთან.', yes: 'წაშლა', danger: true);
@@ -440,6 +442,70 @@ class _GalleryState extends State<_Gallery> with SingleTickerProviderStateMixin 
         start: at > 0 ? at : 0, comments: context.app.posts.of(widget.post.id).comments, onComments: () => showCommentsSheet(context, widget.post));
   }
 
+  static const _frame = {1: (Color(0xFFFFB04A), 2.0), 2: (Color(0xFFE0A100), 3.0), 3: (Color(0xFF6E7BFF), 4.0), 4: (Color(0xFFE08A00), 5.0)};
+
+  Widget _gifts(BuildContext context) {
+    final p = widget.post, m = p.media[at.clamp(0, p.media.length - 1)];
+    if (m.isVideo || featHidden(context, 'gifts')) return const SizedBox.shrink();
+    final g = p.gifts['$at'] ?? const <String, int>{};
+    final ks = [for (final k in g.keys) if ((g[k] ?? 0) > 0) k]..sort((a, b) => giftCost(b) - giftCost(a));
+    final tier = giftTier(giftTopOf(p, at)), f = _frame[tier], mine = p.author == context.me.id;
+    return Stack(fit: StackFit.expand, children: [
+      if (f != null) IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(border: Border.all(color: f.$1, width: f.$2)))),
+      if (tier == 4) const Positioned(top: 8, left: 10, child: IgnorePointer(child: Text('👑', style: TextStyle(fontSize: 26)))),
+      if (ks.isNotEmpty)
+        Positioned(
+          left: 10,
+          bottom: 10,
+          child: GestureDetector(
+            key: ValueKey('pgchip-${p.id}'),
+            onTap: () => photoGiftsList(context, p, only: at),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(8, 4, 10, 4),
+              decoration: BoxDecoration(color: const Color(0x8C0E0A12), borderRadius: BorderRadius.circular(999)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                for (final k in ks.take(3))
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: Text.rich(TextSpan(children: [
+                      TextSpan(text: k, style: const TextStyle(fontSize: 15)),
+                      if ((g[k] ?? 0) > 1) TextSpan(text: '${g[k]}', style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800)),
+                    ])),
+                  ),
+                if (ks.length > 3)
+                  Text('+${ks.skip(3).fold<int>(0, (a, k) => a + (g[k] ?? 0))}', style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800)),
+              ]),
+            ),
+          ),
+        ),
+      if (!mine)
+        Positioned(
+          right: 10,
+          bottom: 10,
+          child: Semantics(
+            label: 'საჩუქრის ჩუქება',
+            button: true,
+            child: GestureDetector(
+              key: ValueKey('pgbox-${p.id}'),
+              onTap: () => photoGiftSheet(context, p, at),
+              child: Container(
+                width: 38,
+                height: 38,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: const Color(0x800E0A12),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xB3FFD166), width: 1.5),
+                  boxShadow: const [BoxShadow(color: Color(0x38000000), blurRadius: 10, offset: Offset(0, 2))],
+                ),
+                child: const Text('🎁', style: TextStyle(fontSize: 19)),
+              ),
+            ),
+          ),
+        ),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.pc, media = widget.post.media, n = media.length;
@@ -482,6 +548,8 @@ class _GalleryState extends State<_Gallery> with SingleTickerProviderStateMixin 
               );
             },
           ),
+          // the gifts on the photo on screen: its frame, what it got (opens who gave it), and a gift for it
+          ValueListenableBuilder<int>(valueListenable: giftsTick, builder: (context, _, __) => _gifts(context)),
           if (n > 1)
             Positioned(
               top: 10,
@@ -957,5 +1025,42 @@ class _Grades extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+/// My page's post shown to others as an ad, for coins (the admin approves it first; refused, the coins come back).
+Future<void> adSheet(BuildContext context, Post post) async {
+  final app = context.app, budget = TextEditingController(text: '100');
+  final ok = await showModalBottomSheet<bool>(
+    context: context,
+    useRootNavigator: true,
+    showDragHandle: true,
+    isScrollControlled: true,
+    backgroundColor: context.pc.surface,
+    builder: (s) => Padding(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 16 + MediaQuery.viewInsetsOf(s).bottom),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Text('რეკლამის გაშვება', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 8),
+        const Text('პოსტი გამოჩნდება სხვების ფიდში „რეკლამის“ ნიშნით. თითო ნახვა 1 მონეტა ღირს. მოდერატორი შეამოწმებს გაშვებამდე, უარყოფის შემთხვევაში მონეტები დაგიბრუნდება.'),
+        const SizedBox(height: 12),
+        TextField(key: const ValueKey('ad-budget'), controller: budget, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'ბიუჯეტი (მონეტა)')),
+        const SizedBox(height: 6),
+        Text('ბალანსი: ${grouped(context.me.coins)}', style: TextStyle(color: s.pc.muted)),
+        const SizedBox(height: 14),
+        FilledButton(key: const ValueKey('ad-go'), onPressed: () => Navigator.of(s).pop(true), style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)), child: const Text('გაშვება')),
+      ]),
+    ),
+  );
+  final b = int.tryParse(budget.text.trim()) ?? 0;
+  budget.dispose();
+  if (ok != true || !context.mounted) return;
+  if (b < 10) {
+    toast(context, 'მინიმუმ 10 მონეტა');
+    return;
+  }
+  if (await attempt(context, () => app.api.createAd(post.id, b)) && context.mounted) {
+    app.refreshMe?.call();
+    toast(context, 'რეკლამა გაიგზავნა განსახილველად');
   }
 }
