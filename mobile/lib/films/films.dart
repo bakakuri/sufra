@@ -29,6 +29,9 @@ const filmAges = ['0+', '6+', '12+', '16+', '18+'];
 
 typedef Film = Map<String, dynamic>;
 
+/// a gold star inside a line of text
+WidgetSpan _star(double size) => WidgetSpan(alignment: PlaceholderAlignment.middle, child: Icon(Icons.star_rounded, size: size, color: const Color(0xFFF59E0B)));
+
 int _i(Object? v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}') ?? 0;
 double _d(Object? v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}') ?? 0;
 List<String> genresOf(Film f) => [for (final g in (f['genres'] as List? ?? const [])) '$g'];
@@ -238,7 +241,11 @@ class _FilmsScreenState extends State<FilmsScreen> {
                 child: TextField(
                   key: const ValueKey('film-q'),
                   onChanged: (v) => setState(() => q = v),
-                  decoration: InputDecoration(hintText: 'მოძებნე ფილმი, რეჟისორი, მსახიობი', prefixIcon: PIcon('search', size: 18, color: c.muted)),
+                  decoration: InputDecoration(
+                    hintText: 'მოძებნე ფილმი, რეჟისორი, მსახიობი',
+                    prefixIcon: Padding(padding: const EdgeInsets.all(13), child: PIcon('search', size: 18, color: c.muted)),
+                    prefixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                  ),
                 ),
               ),
               SizedBox(
@@ -318,7 +325,10 @@ class _Hero extends StatelessWidget {
           const SizedBox(height: 6),
           Text('${f['title']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900, height: 1.12)),
           const SizedBox(height: 4),
-          Text('${filmMeta(f)}${_i(f['ratings']) > 0 ? ' · ★ ${_d(f['rating']).toStringAsFixed(1)}' : ''}', style: const TextStyle(color: Color(0xD9FFFFFF), fontSize: 13)),
+          Text.rich(TextSpan(style: const TextStyle(color: Color(0xD9FFFFFF), fontSize: 13), children: [
+            TextSpan(text: filmMeta(f)),
+            if (_i(f['ratings']) > 0) ...[const TextSpan(text: ' · '), _star(14), TextSpan(text: ' ${_d(f['rating']).toStringAsFixed(1)}')],
+          ])),
           if ('${f['description'] ?? ''}'.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -423,8 +433,10 @@ class _Card extends StatelessWidget {
           ),
         const SizedBox(height: 5),
         Text('${f['title']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
-        Text([if (_i(f['year']) > 0) '${f['year']}', if (_i(f['ratings']) > 0) '★ ${_d(f['rating']).toStringAsFixed(1)}'].join(' · '),
-            style: TextStyle(color: c.muted, fontSize: 12)),
+        Text.rich(TextSpan(style: TextStyle(color: c.muted, fontSize: 12), children: [
+          if (_i(f['year']) > 0) TextSpan(text: '${f['year']}'),
+          if (_i(f['ratings']) > 0) ...[if (_i(f['year']) > 0) const TextSpan(text: ' · '), _star(12), TextSpan(text: ' ${_d(f['rating']).toStringAsFixed(1)}')],
+        ])),
       ]),
     );
   }
@@ -520,8 +532,10 @@ class _FilmScreenState extends State<FilmScreen> {
                         if (_i(f['ratings']) > 0)
                           Padding(
                             padding: const EdgeInsets.only(top: 6),
-                            child: Text('★ ${_d(f['rating']).toStringAsFixed(1)} · ${f['ratings']} შეფასება',
-                                style: const TextStyle(color: Color(0xFFF59E0B), fontWeight: FontWeight.w800)),
+                            child: Text.rich(TextSpan(style: const TextStyle(color: Color(0xFFF59E0B), fontWeight: FontWeight.w800), children: [
+                              _star(16),
+                              TextSpan(text: ' ${_d(f['rating']).toStringAsFixed(1)} · ${f['ratings']} შეფასება'),
+                            ])),
                           ),
                       ]),
                     ),
@@ -592,7 +606,7 @@ class _FilmScreenState extends State<FilmScreen> {
                     onTap: () => _rate(i == mine ? 0 : i),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 2),
-                      child: Text('★', style: TextStyle(fontSize: 28, color: i <= mine ? const Color(0xFFF59E0B) : c.muted.withValues(alpha: .45))),
+                      child: Icon(Icons.star_rounded, size: 32, color: i <= mine ? const Color(0xFFF59E0B) : c.muted.withValues(alpha: .45)),
                     ),
                   ),
               ]),
