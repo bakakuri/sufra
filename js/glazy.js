@@ -37,7 +37,7 @@ function gamesHome(){view.innerHTML=`<div class="view-pad gh">
   <div class="gh-tx"><b>ონლაინ ნარდი და ჯოკერი</b><small>ითამაშე&nbsp; • &nbsp;გაერთე&nbsp; • &nbsp;დაუკავშირდი</small><button class="gh-pill big" data-a="page" data-p="gnardi">თამაშის დაწყება${ic('arrow')}</button></div></div>
  <div class="gh-two"><button class="gh-card" data-a="page" data-p="gnardi"><span class="gh-cart"><span class="gh-tilt sm">${ghBoard()}</span>${ghDice(5,2)}</span><b>ითამაშე<br>ნარდი</b><span class="gh-pill">დაწყება</span></button>
   <button class="gh-card" data-a="ghjoker"><span class="gh-cart cards">${[['A♠','#1F1612'],['K♥','#C0262D'],['Q♦','#C0262D'],['★','#6D4AE8']].map((x,i)=>ghCard(x[0],x[1],i)).join('')}</span><b>გამოსცადე<br>ჯოკერი</b><span class="gh-pill">დაწყება</span></button></div>
- <button class="gh-friends" data-a="ghfriends"><span class="gh-fi">${barIc('friends',true)}</span><span class="grow"><b>დაუკავშირდი მეგობრებს</b><small>ერთად უფრო სახალისოა!</small></span>${ic('chev')}</button></div>`}
+ <button class="gh-friends" data-a="ghfriends"><span class="gh-fi">${barIc('friends',true)}</span><span class="grow"><b>დაუკავშირდი მეგობრებს</b><small>ერთად უფრო სახალისოა!</small></span>${ic('chev')}</button></div>`;gHomeOff()}
 /* the joker's page, as the app's: the table in a picture, the game in progress to go back to, a new game against the
    computer (quick, full, nines), with people online, the bots' level, the hint and the four-colour deck, the rules */
 A.ghjoker=()=>openPage('gjoker');
@@ -95,3 +95,9 @@ function gOpenHub(){if(GLZ.ready&&typeof gHub==='function'){gHub();return}glLoad
 {const sg=startGame;startGame=function(...a){if(typeof GAMES_ON!=='undefined'&&!GAMES_ON.has(a[0])){toast('ეს თამაში აღარ არის. ითამაშე ნარდი ან ჯოკერი');go('games');return}if(!GLZ.ready){glWait(()=>startGame(...a));return}return sg.apply(this,a)}}
 /* a page of theirs: a game table, the casino, the admin panel */
 {const op=openPage;openPage=function(id,...a){if(typeof SITE_OFF!=='undefined'&&SITE_OFF.has(id)){go(/^(shop|cups?)/.test(id)?'home':'games');return}if(!PG[id]&&GLZ_PG.includes(id)){if(id==='admin'){glAdmin().then(()=>openPage(id,...a)).catch(()=>toast('ვერ ჩაიტვირთა. შეამოწმე ინტერნეტი'));return}if(!GLZ.ready){glWait(()=>openPage(id,...a));return}}return op.call(this,id,...a)}}
+
+/* a game switched off by the admin leaves the games tab: nardi takes the big card and its tile with it, Joker its tile and
+   the friends' banner */
+function gHomeOff(){if(typeof gOff!=='function')return;const rm=sel=>$$(sel,view).forEach(x=>x.remove());
+ if(gOff('nardi'))rm('.gh-hero,.gh-card[data-p="gnardi"]');if(gOff('joker'))rm('.gh-card[data-a="ghjoker"],.gh-friends');
+ if(gOff('nardi')&&gOff('joker')){const v=$('.gh',view);if(v)v.insertAdjacentHTML('beforeend',empty('თამაშები დროებით გამორთულია','მალე დაბრუნდება.'))}}

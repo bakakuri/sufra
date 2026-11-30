@@ -75,6 +75,8 @@ const siteFeatures = [
 const contentKinds = [
   ('post', 'პოსტები', 'posts', 'id,author,body,media,hidden,created_at', 'author', 'body', true),
   ('comment', 'კომენტარები', 'comments', 'id,author,body,post_id,hidden,created_at', 'author', 'body', true),
+  ('page', 'არხები და გვერდები', 'pages', 'id,owner,name,category,avatar_url,created_at', 'owner', 'name', false),
+  ('pagereview', 'არხის შეფასებები', 'page_reviews', 'id,page_id,author,rating,body,created_at', 'author', 'body', false),
   ('story', 'ისტორიები', 'stories', 'id,author,media_url,media_type,created_at,expires_at', 'author', null, false),
   ('group', 'ჯგუფები', 'groups', 'id,owner,name,description,avatar_url,created_at', 'owner', 'name', false),
   ('event', 'ღონისძიებები', 'events', 'id,host,title,starts_at,created_at', 'host', 'title', false),
@@ -92,7 +94,7 @@ const contentKinds = [
 
 const _delTable = {
   'post': 'posts', 'comment': 'comments', 'listing': 'listings', 'story': 'stories', 'event': 'events', 'place': 'places', //
-  'review': 'place_reviews', 'toast': 'toasts', 'help': 'help_requests',
+  'review': 'place_reviews', 'toast': 'toasts', 'help': 'help_requests', 'page': 'pages', 'pagereview': 'page_reviews',
 };
 
 String? _img(Map<String, dynamic> x) {
@@ -1739,6 +1741,9 @@ class _SiteState extends State<_Site> {
       link.text = '${b['link'] ?? ''}';
       cta.text = '${b['cta'] ?? ''}';
       off = {if (f is Map && f['off'] is List) for (final x in f['off'] as List) '$x'};
+      games = m['games'] is Map ? Map<String, dynamic>.from(m['games'] as Map) : <String, dynamic>{};
+      final gl = m['games_lock'];
+      gLock = gl is Map && gl['on'] != false && gl.isNotEmpty;
       loaded = true;
     });
   }
@@ -1757,6 +1762,43 @@ class _SiteState extends State<_Site> {
     if (await attempt(context, () => app.api.setAppSetting('banner', v)) && mounted) {
       toast(context, on ? 'ბანერი ჩანს ყველასთვის' : 'ბანერი გამოირთო');
       app.home.load(force: true);
+    }
+  }
+
+  Map<String, dynamic> games = {};
+  bool gLock = false;
+
+  /// a game on or off (app_settings.games.off, as the site's admin → თამაშები); the site's other games keep their state
+  Future<void> _game(String id, String label, bool on) async {
+    final app = context.app, was = Map<String, dynamic>.from(games);
+    final offG = {for (final x in (games['off'] as List? ?? const [])) '$x'};
+    on ? offG.remove(id) : offG.add(id);
+    setState(() => games = {...games, 'off': [...offG]});
+    try {
+      await app.api.setAppSetting('games', games);
+      if (!mounted) return;
+      toast(context, '$label: ${on ? 'ჩართულია' : 'გამორთულია ყველასთვის'}');
+      app.home.load(force: true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => games = was);
+      toast(context, errText(e));
+    }
+  }
+
+  /// the games open to everyone, or to the admin alone
+  Future<void> _lock(bool open) async {
+    final app = context.app;
+    setState(() => gLock = !open);
+    try {
+      await app.api.setAppSetting('games_lock', {'on': !open});
+      if (!mounted) return;
+      toast(context, open ? 'თამაშები ყველასთვის გაიხსნა' : 'თამაშები ისევ მხოლოდ შენთვისაა');
+      app.home.load(force: true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => gLock = open);
+      toast(context, errText(e));
     }
   }
 
@@ -1850,6 +1892,19 @@ class _SiteState extends State<_Site> {
               return SwitchListTile(key: ValueKey('feat-$k'), contentPadding: EdgeInsets.zero, value: !off.contains(k), onChanged: (v) => _feature(k, i.title, v), title: Text(i.title));
             }),
       ],
+      const SizedBox(height: 18),
+      const Text('თამაშები', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 4),
+      Text('იგივე, რაც საიტზე: გამორთული თამაში ყველგან ქრება.', style: TextStyle(color: c.muted, fontSize: 13)),
+      SwitchListTile(key: const ValueKey('game-lock'), contentPadding: EdgeInsets.zero, value: !gLock, onChanged: _lock, title: const Text('თამაშები ყველასთვის ღიაა')),
+      for (final (id, l) in const [('nardi', 'ნარდი'), ('joker', 'ჯოკერი')])
+        SwitchListTile(
+          key: ValueKey('game-$id'),
+          contentPadding: EdgeInsets.zero,
+          value: !(games['off'] as List? ?? const []).contains(id),
+          onChanged: (v) => _game(id, l, v),
+          title: Text(l),
+        ),
       const SizedBox(height: 18),
       const Text('მთლიანი განყოფილებები', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
       const SizedBox(height: 4),

@@ -13,7 +13,8 @@ const GG_OF={},GG_N={};GGROUPS.forEach(([k,,gs])=>gs.forEach(([id,n])=>{GG_OF[id
 /* the casino games the server switches too (app_settings casino.games); the shared aviator goes with the aviator */
 const GG_CS={slot:['slot'],fleece:['fleece'],batumi:['batumi'],roulette:['roulette'],bj:['bj'],aviator:['aviator','avl'],mines:['mines'],plinko:['plinko']};
 const gSet=()=>{const A=typeof APPSET!=='undefined'&&APPSET||{},g=A.games||{};return{lock:A.games_lock?A.games_lock.on!==false:true,off:new Set(g.off||[]),goff:new Set(g.goff||[])}};
-const gAdm=()=>!!(typeof ME!=='undefined'&&ME&&ME.role==='admin');
+/* the admin sees switched-off games only with "show what is switched off" (promo.js featPrev), like everything else */
+const gAdm=()=>!!(typeof ME!=='undefined'&&ME&&ME.role==='admin')&&(typeof featPrev!=='function'||featPrev());
 const gLocked=()=>!gAdm()&&gSet().lock;
 const gGroupOff=k=>{if(gAdm())return false;const s=gSet();return s.lock||s.goff.has(k)};
 const gOff=id=>{if(gAdm())return false;const s=gSet();return s.lock||s.goff.has(GG_OF[id])||s.off.has(id)};

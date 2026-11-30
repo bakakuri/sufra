@@ -9,6 +9,7 @@ import '../joker/joker_tab.dart';
 import '../nardi/nardi_tab.dart';
 import '../ui/icons.dart';
 import '../ui/theme.dart';
+import '../ui/widgets.dart';
 
 class GamesTab extends StatelessWidget {
   const GamesTab({super.key});
@@ -27,31 +28,27 @@ class GamesTab extends StatelessWidget {
           const Text('თამაშები', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900)),
         ]),
         const SizedBox(height: 14),
-        _Hero(onPlay: () => _nardi(context)),
-        const SizedBox(height: 14),
-        IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Expanded(
-              child: _GameCard(
-                key: const ValueKey('games-nardi'),
-                title: 'ითამაშე\nნარდი',
-                art: const _NardiArt(),
-                onTap: () => _nardi(context),
+        // a game the admin switched off leaves the tab (nardi takes the big card with it, Joker the friends' banner)
+        ListenableBuilder(
+          listenable: Listenable.merge([context.app.home, adminPreview]),
+          builder: (context, _) {
+            final nardi = !gameHidden(context, 'nardi'), joker = !gameHidden(context, 'joker');
+            if (!nardi && !joker) return const Empty(icon: 'games', title: 'თამაშები დროებით გამორთულია', text: 'მალე დაბრუნდება.');
+            final nCard = _GameCard(key: const ValueKey('games-nardi'), title: 'ითამაშე\nნარდი', art: const _NardiArt(), onTap: () => _nardi(context));
+            final jCard = _GameCard(key: const ValueKey('games-joker'), title: 'გამოსცადე\nჯოკერი', art: const _CardsArt(), onTap: () => _joker(context));
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (nardi) ...[_Hero(onPlay: () => _nardi(context)), const SizedBox(height: 14)],
+              IntrinsicHeight(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  if (nardi) Expanded(child: nCard),
+                  if (nardi && joker) const SizedBox(width: 12),
+                  if (joker) Expanded(child: jCard),
+                ]),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _GameCard(
-                key: const ValueKey('games-joker'),
-                title: 'გამოსცადე\nჯოკერი',
-                art: const _CardsArt(),
-                onTap: () => _joker(context),
-              ),
-            ),
-          ]),
+              if (joker) ...[const SizedBox(height: 14), _FriendsBanner(onTap: () => _joker(context, friends: true))],
+            ]);
+          },
         ),
-        const SizedBox(height: 14),
-        _FriendsBanner(onTap: () => _joker(context, friends: true)),
       ]),
     );
   }

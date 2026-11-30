@@ -484,6 +484,13 @@ bool featHidden(BuildContext context, String? key) {
   return !(context.me.role == 'admin' && adminPreview.value);
 }
 
+/// a game switched off by the admin (Joker, nardi), or all of them while the games are the admin's alone
+bool gameHidden(BuildContext context, String game) {
+  final h = context.app.home;
+  if (context.me.role == 'admin' && adminPreview.value) return false;
+  return h.gamesLocked && context.me.role != 'admin' || h.gamesOff.contains(game);
+}
+
 /// the study rooms, the discussions, the live (one switch each)
 bool roomKindOk(BuildContext context, String? kind) => !featHidden(context, 'p:rooms:${kind ?? 'supra'}');
 
@@ -545,6 +552,10 @@ class HomeState extends ChangeNotifier {
   final PeeraApi api;
   Map<String, dynamic>? banner;
   Set<String> off = {};
+
+  /// the games the admin switched off (app_settings.games.off, the site's glock.js) and whether only the admin plays
+  Set<String> gamesOff = {};
+  bool gamesLocked = false;
   final counts = ValueNotifier<Map<String, int>>(const {});
   DateTime? _settingsAt, _countsAt;
 
@@ -556,6 +567,9 @@ class HomeState extends ChangeNotifier {
         final b = m['banner'], f = m['features'];
         banner = b is Map ? Map<String, dynamic>.from(b) : null;
         off = {if (f is Map && f['off'] is List) for (final x in f['off'] as List) '$x'};
+        final g = m['games'], gl = m['games_lock'];
+        gamesOff = {if (g is Map && g['off'] is List) for (final x in g['off'] as List) '$x'};
+        gamesLocked = gl is Map && gl['on'] != false && gl.isNotEmpty;
         _settingsAt = now;
         notifyListeners();
       } catch (_) {}

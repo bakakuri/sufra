@@ -8,6 +8,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../home/services.dart' show openService;
 import '../config.dart';
 import '../data/api.dart';
 import '../data/models.dart';
@@ -356,6 +357,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
         ]),
+        // the site's settings have the admin panel too (for the staff)
+        if (me.role == 'admin' || me.role == 'moderator')
+          SGroup(children: [
+            SRow(
+              key: const ValueKey('set-admin'),
+              icon: 'shield',
+              color: c.gold,
+              title: 'ადმინ პანელი',
+              sub: 'საჩივრები, ვერიფიკაცია, რეკლამა',
+              onTap: () => openService(context, 'admin'),
+            ),
+          ]),
         SGroup(title: 'აპი', children: [
           ListenableBuilder(
             listenable: context.app.updates,
