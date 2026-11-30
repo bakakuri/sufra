@@ -101,6 +101,36 @@ class PeeraColors extends ThemeExtension<PeeraColors> {
   }
 }
 
+/// The background picture of every page, as on the site: purple and gold waves at the top and the bottom, soft bubbles
+/// at the sides, on the page colour; in the dark it shows faintly.
+class PeeraBackdrop extends StatelessWidget {
+  const PeeraBackdrop({super.key, required this.child});
+  final Widget child;
+  static const picture = AssetImage('assets/bg/peera-bg.webp');
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.pc, dark = Theme.of(context).brightness == Brightness.dark;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.bg,
+        image: DecorationImage(image: picture, fit: BoxFit.fill, opacity: dark ? .55 : 1),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// a page's usual way in and out, with the background picture under the page
+class _OnBackdrop extends PageTransitionsBuilder {
+  const _OnBackdrop(this.base);
+  final PageTransitionsBuilder base;
+
+  @override
+  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) =>
+      base.buildTransitions<T>(route, context, animation, secondaryAnimation, PeeraBackdrop(child: child));
+}
+
 extension PeeraTheme on BuildContext {
   PeeraColors get pc => Theme.of(this).extension<PeeraColors>()!;
 }
@@ -132,8 +162,13 @@ ThemeData peeraTheme(Brightness b) {
     colorScheme: scheme,
     fontFamily: fontBody,
     fontFamilyFallback: fontFallback,
-    scaffoldBackgroundColor: c.bg,
+    // the pages are see-through: each one stands on the background picture (PeeraBackdrop, put under every page by
+    // the page transitions below)
+    scaffoldBackgroundColor: Colors.transparent,
     extensions: [c],
+    pageTransitionsTheme: PageTransitionsTheme(builders: {
+      for (final e in const PageTransitionsTheme().builders.entries) e.key: _OnBackdrop(e.value),
+    }),
   );
   final r = BorderRadius.circular(14);
   return base.copyWith(

@@ -5102,3 +5102,11 @@ body:not(.wide) #sheet>.panel.fspanel{max-width:none;width:100%;height:100%;max-
 .dbtns .round.no{border:3px solid rgb(244 63 94/.35);color:#F43F5E}
 .dbtns .round.sup{border:3px solid rgb(59 130 246/.35);color:#3B82F6}
 .dbtns .round.yes{border:3px solid rgb(16 185 129/.35);color:#10B981}.dbtns .round.yes svg{fill:currentColor}
+/* the page's background picture, as the app's: purple and gold waves at the top and bottom, soft bubbles at the sides;
+   in the dark it shows faintly through the dark colour */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(/icons/bg.webp) center/100% 100% no-repeat}
+:root[data-theme="dark"] body::before{opacity:.55}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body::before{opacity:.55}}
+#app{background:none}
+body.wide::before{background-size:auto 100%}
+body.wide .kuhub .kutile{aspect-ratio:auto;min-height:100px}
