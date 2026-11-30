@@ -5113,6 +5113,8 @@ body.wide .kuhub .kutile{aspect-ratio:auto;min-height:100px}
 /* where a post is from and what it is, as on Facebook */
 .pwn .pwarr{display:inline-grid;color:var(--muted)}.pwn .pwarr svg{width:14px;height:14px}
 .pwn .pgrp b{font-weight:800}
+/* "▸ the group" stays whole: on the name's line, or on its own below it */
+.pwn .pwg{display:inline-flex;align-items:center;gap:3px;min-width:0;max-width:100%}.pwn .pwg .pgrp{min-width:0;overflow:hidden}.pwn .pwg .pgrp b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pwtime .pwk{display:inline;padding:0;background:none;border:0;color:var(--wine);font:inherit;font-weight:700;cursor:pointer}
 .pwtime .pwk:hover{text-decoration:underline}
 

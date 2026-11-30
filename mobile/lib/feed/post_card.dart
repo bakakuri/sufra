@@ -284,19 +284,21 @@ class _Head extends StatelessWidget {
             onTap: () => openPerson(context, who),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               // where it is from: "name ▸ the group" (the group's name opens it)
-              Row(children: [
-                Flexible(child: NameLine(who, size: 15)),
-                if (post.groupName != null) ...[
-                  Padding(padding: const EdgeInsets.symmetric(horizontal: 3), child: PIcon('chev', size: 14, color: c.muted)),
-                  Flexible(
-                    child: GestureDetector(
-                      key: ValueKey('gname-${post.id}'),
-                      onTap: post.groupId == null ? null : () => openPage(context, GroupScreen(id: post.groupId!), full: true),
-                      child: Text(post.groupName!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.ink, fontWeight: FontWeight.w800, fontSize: 15)),
+              // when both do not fit, "▸ the group" goes onto a line of its own, whole
+              Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, runSpacing: 2, children: [
+                NameLine(who, size: 15),
+                if (post.groupName != null)
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    Padding(padding: const EdgeInsets.only(right: 3), child: PIcon('chev', size: 14, color: c.muted)),
+                    Flexible(
+                      child: GestureDetector(
+                        key: ValueKey('gname-${post.id}'),
+                        onTap: post.groupId == null ? null : () => openPage(context, GroupScreen(id: post.groupId!), full: true),
+                        child: Text(post.groupName!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.ink, fontWeight: FontWeight.w800, fontSize: 15)),
+                      ),
                     ),
-                  ),
-                ],
-                for (final t in tags) Padding(padding: const EdgeInsets.only(left: 6), child: t),
+                  ]),
+                ...tags,
               ]),
               const SizedBox(height: 2),
               // what it is: a photo, a clip, a note (the word opens the notes), a poll…
