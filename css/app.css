@@ -4795,3 +4795,80 @@ input.tgl:checked::after{top:4px;left:4px;width:24px;height:24px;background:#fff
 body:not(.wide) #layer>.panel>.ph-head.lpg{padding-top:calc(8px + env(safe-area-inset-top,0px))}
 .stc textarea.field{padding:14px 16px;border-radius:14px}
 .stc #st_pf .field{border-radius:14px;padding:0 16px;height:50px}
+/* the chat as the app's: runs of one person's messages read as one shape, the time inside the bubble, their avatar at
+   the end of a run, a quiet line with the day between */
+#cb .mrow{margin:1.5px 0}#cb .mrow.re{margin-bottom:5px}
+#cb .mrow:not(.me) .mav{flex:none;width:36px;margin:0;padding:0;background:none;border:0;display:flex;align-items:flex-end;visibility:hidden}
+#cb .mrow.re:not(.me) .mav{visibility:visible}
+#cb .mrow{gap:0}#cb .mcol{max-width:76%}
+#cb .mrow:not(.rs) .mname{display:none}#cb .mname{font-size:12.5px;padding-left:12px;margin-bottom:1px}
+#cb .bubble{border-radius:20px;padding:8px 13px 6px;font-size:15px;line-height:1.35;max-width:100%}
+#cb .mrow:not(.me):not(.rs) .bubble{border-top-left-radius:5px}#cb .mrow:not(.me):not(.re) .bubble{border-bottom-left-radius:5px}
+#cb .mrow.me:not(.rs) .bubble{border-top-right-radius:5px}#cb .mrow.me:not(.re) .bubble{border-bottom-right-radius:5px}
+#cb .bubble.me:not(.del):not(.img){background:linear-gradient(135deg,color-mix(in srgb,var(--wine) 65%,#8B5CF6),var(--wine));box-shadow:0 3px 10px color-mix(in srgb,var(--wine) 22%,transparent)}
+.mtin{display:block;text-align:right;margin-top:2px;font-size:11px;line-height:1.2;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bubble.me .mtin{color:color-mix(in srgb,var(--on-accent) 75%,transparent)}
+.mtin .mttl svg{width:11px;height:11px;vertical-align:-1px}
+#cb .bubble.img{position:relative;padding:0;background:none;border-radius:20px}
+#cb .bubble.img img{max-width:240px;border-radius:inherit}
+#cb .bubble.img .mtin{position:absolute;right:8px;bottom:8px;margin:0;padding:2px 7px;border-radius:10px;background:rgb(0 0 0/.45);color:#fff}
+#cb .mtime{padding:3px 4px 0;font-size:11px}
+.dsep{text-align:center;padding:16px 0 10px;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.3px}
+/* a voice message */
+#cb .bubble.vmsg{padding:8px 13px 6px}
+.vnote{display:flex;align-items:center;gap:10px}
+.vnp{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--wine);color:var(--on-accent);padding:0 0 0 2px}
+.vnp svg{width:18px;height:18px}
+.bubble.me .vnp{background:var(--on-accent);color:var(--wine)}
+.vnw{display:flex;flex-direction:column;gap:2px}
+.vnb{display:flex;align-items:center;width:132px;height:24px}
+.vnb i{flex:1;margin:0 1.5px;border-radius:2px;background:color-mix(in srgb,var(--muted) 35%,transparent)}
+.vnb i.on{background:var(--ink)}
+.bubble.me .vnb i{background:color-mix(in srgb,var(--on-accent) 40%,transparent)}.bubble.me .vnb i.on{background:var(--on-accent)}
+.vnt{font-size:12px;color:color-mix(in srgb,var(--ink) 85%,transparent);font-variant-numeric:tabular-nums}
+.bubble.me .vnt{color:color-mix(in srgb,var(--on-accent) 85%,transparent)}
+.vmsg .vnote,.vmsg .vnote span{opacity:1}
+
+/* the chat's backdrop as the app's: a faint accent glow from the top right, a faint pink one from the bottom left */
+#sheet .panel:has(.chatb) #cb,#cb.chatb{background:radial-gradient(130% 100% at 105% 0%,color-mix(in srgb,var(--wine) 8%,transparent),transparent 70%),radial-gradient(120% 90% at -10% 100%,rgb(236 72 153/.05),transparent 70%),var(--bg)}
+/* menus in sheets as the app's lists: a title without a close button on a phone, rows with an icon and a word */
+body:not(.wide) .panel.short>.ph-head{border-bottom:0;padding:0 20px 8px}
+body:not(.wide) .panel.short>.ph-head>h2{font-size:18px;font-weight:800}
+body:not(.wide) .panel.short>.ph-head>[data-a="close"]{display:none}
+.reasons{gap:0;padding:0 0 10px}
+.reasons button{min-height:56px;padding:0 24px;border-radius:0;background:none;color:var(--ink);font-size:15.5px;font-weight:600;gap:16px}
+.reasons button svg,.reasons button>svg{width:24px;height:24px;margin:0;color:var(--ink)}
+.reasons button.warnbtn,.reasons button.warnbtn>svg{color:var(--nope,#e5484d)}
+.reasons button:active,.reasons button:hover{background:var(--sunk)}
+.reasons button[aria-pressed="true"]{color:var(--wine)}.reasons button[aria-pressed="true"]>svg{color:var(--wine)}
+/* the message menu */
+.panel:has(.mmenu) .mqr{justify-content:flex-start;gap:4px;padding:8px 12px 6px;overflow-x:auto;scrollbar-width:none}
+.panel:has(.mmenu) .mqr::-webkit-scrollbar{display:none}
+.panel:has(.mmenu) .mqr button{flex:none;width:46px;height:46px;font-size:24px;background:var(--sunk)}
+.panel:has(.mmenu) .mqr button.on{background:var(--wine-soft);box-shadow:none}
+.panel:has(.mmenu) .mqr .mqx svg{width:20px;height:20px;color:var(--muted)}
+.panel:has(.mmenu)>.reasons{padding-top:6px}
+/* replying: a line over the writing field, as the app's */
+.chatfoot .replybar{border-radius:0;background:none;border-left:0;border-bottom:1px solid var(--line);margin:-10px -16px 8px;padding:8px 8px 8px 16px}
+.replybar .grow b{font-weight:800}
+/* the friends picker as a page under the Peera bar on a phone */
+body:not(.wide) #sheet:has(>.panel.fpk){top:var(--th);background:none;-webkit-backdrop-filter:none;backdrop-filter:none;align-items:stretch}
+body:not(.wide) #sheet>.panel.fpk{max-width:none;width:100%;height:100%;max-height:none;border-radius:0;animation:none;background:var(--bg)}
+#sheet>.panel.fpk::before{display:none}
+.fpkb{padding:12px 0 24px;gap:0}
+.fpkb>#gct{flex:none;min-height:0;max-height:52px;margin:0 16px 8px;height:52px;border-radius:14px;padding:0 16px}
+.fpkr{display:flex;align-items:center;gap:16px;min-height:56px;padding:4px 24px 4px 16px;cursor:pointer}
+.fpkr b{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fpkr input{width:20px;height:20px;accent-color:var(--wine);flex:none;margin:0}
+.fpkr:active{background:var(--sunk)}
+/* the voice recording line */
+.chatfoot.recording>.chrow{display:none}
+.recbar{display:flex;align-items:center;gap:0;min-height:56px;padding:0 0 0 0}
+.recbar .recx{color:var(--nope,#e5484d)}.recbar .recx svg{width:22px;height:22px}
+.recd{flex:none;width:22px;height:22px;display:grid;place-items:center;margin-left:6px}
+.recd i{width:calc(10px + 12px*var(--l,0));height:calc(10px + 12px*var(--l,0));border-radius:50%;background:var(--nope,#e5484d);transition:width .2s,height .2s}
+.rect{margin-left:10px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.recl{flex:1;min-width:0;margin-left:10px;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.recl.low{color:var(--nope,#e5484d)}
+.recs{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--wine);color:var(--on-accent);padding:0 0 0 2px}.recs svg{width:21px;height:21px}
+/* the sheets' handle as the app's: a short dark bar */
+.sheet .panel::before{background:color-mix(in srgb,var(--ink) 80%,transparent)}
