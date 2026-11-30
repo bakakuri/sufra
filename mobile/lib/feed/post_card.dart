@@ -44,6 +44,8 @@ class PostCard extends StatelessWidget {
         listenable: postOverrides,
         builder: (context, _) {
           final o = postOverrides;
+          // a post of a switched-off section (its group, its channel, a clip, a poll, a note) is not shown anywhere
+          if (postHidden(context, post) || (post.original != null && postHidden(context, post.original!))) return const SizedBox.shrink();
           if (!inPostScreen && (o.hidden.contains(post.id) || (post.original != null && post.plainRepost && o.hidden.contains(post.original!.id)))) {
             return const SizedBox.shrink();
           }

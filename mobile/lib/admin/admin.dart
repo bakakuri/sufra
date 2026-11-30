@@ -17,6 +17,7 @@ import '../community/sport.dart';
 import '../data/models.dart';
 import '../data/stores.dart';
 import '../feed/compose_screen.dart';
+import '../home/services_menu.dart' show serviceGroups;
 import '../feed/photo_viewer.dart';
 import '../feed/post_card.dart';
 import '../feed/comments_sheet.dart';
@@ -1822,9 +1823,37 @@ class _SiteState extends State<_Site> {
         child: FilledButton.icon(key: const ValueKey('bn-save'), style: FilledButton.styleFrom(minimumSize: const Size(0, 44)), onPressed: _saveBanner, icon: PIcon('check', size: 16, color: c.onAccent), label: const Text('ბანერის შენახვა')),
       ),
       const SizedBox(height: 18),
-      const Text('განყოფილებები', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+      const Text('სერვისები სათითაოდ', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
       const SizedBox(height: 4),
-      Text('გამორთული განყოფილება მომხმარებლებს მენიუდან ქრება. შენ, როგორც ადმინისტრატორი, ყველაფერს მაინც ხედავ.', style: TextStyle(color: c.muted, fontSize: 13)),
+      Text('გამორთული სერვისი ყველასთვის სრულიად ქრება: მენიუდან, სერვისების ზოლიდან, ძებნიდან, ფიდიდან, პროფილიდან და ყველა ბმულიდან. ჩართვისთანავე ყველგან ბრუნდება.',
+          style: TextStyle(color: c.muted, fontSize: 13)),
+      ValueListenableBuilder<bool>(
+        valueListenable: adminPreview,
+        builder: (_, v, __) => SwitchListTile(
+          key: const ValueKey('feat-preview'),
+          contentPadding: EdgeInsets.zero,
+          value: v,
+          onChanged: (x) {
+            setAdminPreview(x);
+            toast(context, x ? 'გამორთულებს ახლა შენ ხედავ' : 'გამორთულები შენთვისაც დაიმალა');
+          },
+          title: const Text('გამორთულების ნახვა (მხოლოდ შენთვის)'),
+          subtitle: const Text('შესამოწმებლად: გამორთულს მხოლოდ შენ დაინახავ'),
+        ),
+      ),
+      for (final g in serviceGroups) ...[
+        Padding(padding: const EdgeInsets.only(top: 10, bottom: 2), child: Text(g.title, style: TextStyle(color: c.muted, fontWeight: FontWeight.w800))),
+        for (final i in g.items)
+          if (i.page != 'friends' && i.page != 'settings')
+            Builder(builder: (_) {
+              final k = i.page == 'rooms' ? 'p:rooms:${i.kind ?? 'supra'}' : 'p:${i.page}';
+              return SwitchListTile(key: ValueKey('feat-$k'), contentPadding: EdgeInsets.zero, value: !off.contains(k), onChanged: (v) => _feature(k, i.title, v), title: Text(i.title));
+            }),
+      ],
+      const SizedBox(height: 18),
+      const Text('მთლიანი განყოფილებები', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 4),
+      Text('განყოფილება მთლიანად, ყველა მისი გვერდით, ღილაკით და პოსტით (მაგ. ჯგუფების პოსტები ფიდიდანაც ქრება).', style: TextStyle(color: c.muted, fontSize: 13)),
       for (final (k, l) in siteFeatures)
         SwitchListTile(key: ValueKey('feat-$k'), contentPadding: EdgeInsets.zero, value: !off.contains(k), onChanged: (v) => _feature(k, l, v), title: Text(l)),
     ]);

@@ -42,6 +42,8 @@ class PeeraTabBar extends StatelessWidget {
         height: 60,
         child: Row(children: [
           for (var i = 0; i < tabs.length; i++)
+            // a tab the admin switched off is not on the bar
+            if (!featHidden(context, const {'clips': 'clips', 'date': 'date', 'joker': 'games'}[tabs[i].id]))
             Expanded(
               child: KeyedSubtree(
                 key: ValueKey('tab-${tabs[i].id}'),

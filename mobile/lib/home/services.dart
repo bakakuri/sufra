@@ -77,25 +77,10 @@ const nativeServices = {
   'jobs', 'job', 'jobnew', 'myjobs', 'cv', 'rooms', 'room', 'admin',
 };
 
-/// the sections the admin can switch off (promo.js FEATS) that each page belongs to
-const _featOf = {
-  'rooms': 'rooms', 'places': 'places', 'sport': 'sport', 'help': 'help', 'rides': 'rides', 'jobs': 'jobs', 'market': 'market', //
-  'events': 'events', 'albums': 'albums', 'groups': 'groups', 'pages': 'pages', 'tree': 'tree', 'namedays': 'namedays', 'map': 'map',
-  'calendar': 'calendar', 'study': 'study', 'schedule': 'study', 'exams': 'study', 'notes': 'study', 'classmates': 'study', 'tips': 'study',
-  'tour': 'tour', 'place': 'places', 'placenew': 'places', 'helpnew': 'help', 'helpreq': 'help', 'ride': 'rides', 'ridenew': 'rides', //
-  'fixture': 'sport', 'job': 'jobs', 'jobnew': 'jobs', 'myjobs': 'jobs', 'cv': 'jobs', 'room': 'rooms',
-};
-
-/// whether a page is on (the admin sees everything, so a switched-off one can be checked)
-bool pageOk(BuildContext context, String page) {
-  if (context.me.role == 'admin') return true;
-  final f = _featOf[page];
-  return f == null || !context.app.home.off.contains(f);
-}
-
 /// a service opened: here when the app has it, otherwise on the site
 Future<void> openService(BuildContext context, String k, {String? arg}) async {
   final app = context.app, me = context.me;
+  if (!pageOk(context, k, kind: k == 'rooms' ? arg : null)) return;
   switch (k) {
     case 'classmates':
       await openPage(context, me.edu.isEmpty ? const EduScreen() : const ClassmatesScreen(), full: true);
@@ -336,7 +321,7 @@ class _ServicesStripState extends State<ServicesStrip> with SingleTickerProvider
   @override
   Widget build(BuildContext context) {
     final c = context.pc, app = context.app;
-    final items = [for (final s in stripServices) if (pageOk(context, s.$1)) s];
+    final items = [for (final s in stripServices) if (pageOk(context, s.$1, kind: s.$1 == 'rooms' ? 'supra' : null)) s];
     final n = items.length;
     if (n == 0) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -435,9 +420,7 @@ Future<void> createMenu(BuildContext context, {required Future<void> Function({b
     // a shared album: the staff only make them
     if (isStaff(context)) ('calbum', 'image', 'ალბომი', 'საერთო ფოტოები ერთად', () => albumForm(context)),
   ];
-  final off = context.app.home.off;
   const feat = {'cclip': 'clips', 'cpoll': 'polls', 'cstory': 'stories', 'calbum': 'albums'};
-  final admin = context.me.role == 'admin';
   return showModalBottomSheet<void>(
     context: context,
     useRootNavigator: true,
@@ -460,7 +443,7 @@ Future<void> createMenu(BuildContext context, {required Future<void> Function({b
               childAspectRatio: 2.0,
               children: [
                 for (final x in items)
-                  if (admin || feat[x.$1] == null || !off.contains(feat[x.$1]))
+                  if (!featHidden(context, feat[x.$1]))
                     Material(
                       color: c.sunk,
                       borderRadius: BorderRadius.circular(16),

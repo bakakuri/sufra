@@ -578,7 +578,7 @@ class _MemoriesCardState extends State<MemoriesCard> {
 
   Future<void> _load() async {
     final app = context.app;
-    if (app.home.off.contains('memories') && context.me.role != 'admin') return;
+    if (featHidden(context, 'memories')) return;
     try {
       final i = await app.api.myMemories();
       if (i.isEmpty) return;

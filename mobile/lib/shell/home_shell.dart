@@ -90,6 +90,10 @@ class HomeShellState extends State<HomeShell> {
     // and stands over every page opened over the whole app
     topBarOver = (page) => WithTopBar(child: page);
     app.banner.addListener(_showBanner);
+    // a tab the admin switches off leaves the bar (and the app goes home from it)
+    loadAdminPreview();
+    app.home.addListener(_tabGuard);
+    adminPreview.addListener(_tabGuard);
     app.calls.addListener(_callChanged);
     // the games' lobby: challenges come in anywhere in the app; a "yes" to mine opens the table
     app.nardi
@@ -233,6 +237,8 @@ class HomeShellState extends State<HomeShell> {
 
   @override
   void dispose() {
+    app.home.removeListener(_tabGuard);
+    adminPreview.removeListener(_tabGuard);
     _updateT?.cancel();
     ErrorReporter.send = null;
     _life?.dispose();
@@ -276,7 +282,24 @@ class HomeShellState extends State<HomeShell> {
     _banner = null;
   }
 
+  /// a tab switched off by the admin (the clips, dating, the games)
+  bool _tabOff(String id) {
+    final k = const {'clips': 'clips', 'date': 'date', 'joker': 'games'}[id];
+    return k != null && app.home.off.contains(k) && !(widget.me.role == 'admin' && adminPreview.value);
+  }
+
+  void _tabGuard() {
+    if (!mounted) return;
+    if (_tabOff(tabs[index].id)) {
+      setState(() => index = 0);
+      app.tab.value = 0;
+    } else {
+      setState(() {});
+    }
+  }
+
   void select(int i) {
+    if (_tabOff(tabs[i].id)) return;
     if (i == index) {
       // tapping the open tab again goes to its first screen, and the feed to its top
       final nav = _navs[i].currentState;

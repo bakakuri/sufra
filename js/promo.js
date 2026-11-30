@@ -7,27 +7,56 @@ const CREATE_FEAT={croom:'rooms',cbirja:'rooms',clive:'rooms',cevent:'events',cl
 let APPSET={banner:null,features:{off:[]}};
 const featOff=k=>!!k&&(APPSET.features.off||[]).includes(k);
 const isAdm=()=>!!ME&&ME.role==='admin';
+/* switched off means gone for everyone, the admin too; only "show what is switched off" in the admin panel brings it back
+   for the admin alone, to check it before switching it on */
+const featPrev=()=>isAdm()&&!!store.get('admprev',false);
+const hid=k=>featOff(k)&&!featPrev();
+/* each service on its own: 'p:<page>' ('p:rooms:<kind>' for the study rooms, the discussions, the live) */
+const roomKindOk=k=>!hid('p:rooms:'+(k||'supra'));
 /* the admin still sees everything, so a switched-off section can be checked before it comes back */
 /* what the app does not have is not on the site either, for everyone (the casino, the other games, the coin shop, cups) */
 const SITE_OFF=new Set(['shop','shopapply','shopedit','shopitem','cups','cup','corrs','dmtable','lotable','aviator','bj','mines','plinko','roulette','slot','fleece','batumi','career','replay','gkind']);
 const GAMES_ON=new Set(['nardi','joker']);
-const pageOk=p=>!SITE_OFF.has(p)&&(isAdm()||!featOff(FEAT_OF[p]));
-const tabOk=t=>isAdm()||!featOff(t);
-const createOk=a=>isAdm()||!featOff(CREATE_FEAT[a]);
+const pageOk=p=>!SITE_OFF.has(p)&&!hid(FEAT_OF[p])&&!hid('p:'+p)&&(p!=='rooms'&&p!=='room'||RKINDS_ALL.some(roomKindOk));
+const RKINDS_ALL=['supra','birja','live'];
+/* a menu item: its page, and for the rooms its kind */
+const itemOk=i=>pageOk(i[0])&&(i[0]!=='rooms'||roomKindOk(i[4]));
+const tabOk=t=>!hid(t);
+/* what "create" makes, and the page it opens */
+const CREATE_PAGE={croom:'rooms',cbirja:'rooms',clive:'rooms',cevent:'evnew',clisting:'mknew',cgroup:'groups',cpage:'pages',cplace:'placenew',chelp:'helpnew',cride:'ridenew',cjob:'jobnew',cnote:'notes',clesson:'schedule',cexam:'exams'};
+const CREATE_KIND={croom:'supra',cbirja:'birja',clive:'live'};
+const createOk=a=>!hid(CREATE_FEAT[a])&&(!CREATE_PAGE[a]||pageOk(CREATE_PAGE[a]))&&(!CREATE_KIND[a]||roomKindOk(CREATE_KIND[a]));
 async function loadAppSettings(){try{const rows=await q(sb.from('app_settings').select('key,value'));const m=Object.fromEntries(rows.map(r=>[r.key,r.value]));APPSET={banner:m.banner||null,features:Object.assign({off:[]},m.features||{}),games_lock:m.games_lock||null,games:m.games||null}}catch(e){}applyAppSettings()}
-function applyAppSettings(){try{renderTabs();renderSide();moveInd(S.tab);markSide()}catch(e){}if(!S.page&&S.tab&&!tabOk(S.tab))go('home');drawBanner();if(typeof gCtlApply==='function')gCtlApply()}
+function applyAppSettings(){featCss();try{renderTabs();renderSide();moveInd(S.tab);markSide()}catch(e){}if(!S.page&&S.tab&&!tabOk(S.tab))go('home');else if(S.page&&!pageOk(S.page.id))go('home');drawBanner();if(typeof gCtlApply==='function')gCtlApply()}
+/* every way into a switched-off section or page disappears everywhere: its links, buttons, rows and cards (one style sheet
+   built from the switches), and the posts that belong to it leave the feeds (postHidden) */
+const FEAT_ACTS={album:['album','evalbum'],event:['ev'],evnew:['cevent','gevent'],group:['group','snjoin'],helpnew:['chelp'],jobnew:['cjob'],listing:['mitem'],mknew:['clisting'],pagev:['pagev'],placenew:['cplace','ppnew'],ridenew:['cride'],room:['joincall','gcall'],surname:['surname'],tree:['tree'],verify:['cngo'],jktable:['jkopen','jkquick'],jklobby:['jklobby'],jktop:['jktop'],tour:['tourreg','tourplay']};
+const SEC_ACTS={stories:['addstory','cstory','story','storycam'],gifts:['gift','pgift','pgifts'],polls:['cpoll'],clips:['cclip'],gchat:['newgroupchat','cgchat','gchat'],calendar:['remopen'],date:[],games:[],memories:[]};
+const SEC_CSS={stories:'#stories,.stories,.stadd',gifts:'.pgbox',memories:'#memo',clips:'.cliprow,.clipsrow,[data-tab="clips"],[data-tab2="clips"]',date:'[data-tab="date"],[data-tab2="date"]',games:'[data-tab="games"],[data-tab2="games"]'};
+function featCss(){const sel=[],pages=new Set([...Object.keys(FEAT_OF),...(APPSET.features.off||[]).filter(k=>/^p:[a-z]+$/.test(k)).map(k=>k.slice(2))]);
+ for(const p of pages)if(!pageOk(p)){sel.push(`[data-a="page"][data-p="${p}"]`,`[data-p2="${p}"]`,`[data-tab2="${p}"]`,`[data-svc="${p}"]`);(FEAT_ACTS[p]||[]).forEach(a=>sel.push(`[data-a="${a}"]`))}
+ for(const k in SEC_ACTS)if(hid(k)){SEC_ACTS[k].forEach(a=>sel.push(`[data-a="${a}"]`));if(SEC_CSS[k])sel.push(SEC_CSS[k])}
+ for(const[a,k]of Object.entries(CREATE_FEAT))if(!createOk(a))sel.push(`[data-a="${a}"]`);
+ for(const k of RKINDS_ALL)if(!roomKindOk(k))sel.push(`[data-a="rkind"][data-k="${k}"]`);
+ if(!pageOk('pagev'))sel.push('[data-a="stab"][data-k="pages"]');if(!pageOk('group'))sel.push('[data-a="stab"][data-k="groups"]');
+ let st=document.getElementById('featcss');if(!st){st=document.createElement('style');st.id='featcss';document.head.appendChild(st)}
+ st.textContent=sel.length?sel.join(',')+'{display:none!important}':''}
+/* a post that belongs to a switched-off section (its group, its channel, a clip, a poll, a note or a tip) is not shown */
+const postHidden=p=>!!p&&(p.grp&&!pageOk('group')||p.page&&!pageOk('pagev')||(p.is_clip&&hid('clips'))||(p.poll&&hid('polls'))||((p.tags||[]).includes('კონსპექტი')&&!pageOk('notes'))||((p.tags||[]).includes('რჩევა')&&!pageOk('tips')));
 const offView=label=>empty('დროებით გამორთულია',`„${esc(label)}“ ადმინისტრაციამ დროებით გამორთო. მალე დაბრუნდება.`,'<button class="btn" data-a="home">მთავარზე</button>');
 /* each page and tab of a section says it is off; run again once the files after this one have made their pages (js/app.js) */
 function featWrap(){for(const[k,label,pgs]of FEATS){
- for(const id of pgs){const pg=PG[id];if(!pg||pg._fw)continue;const r=pg.r;pg._fw=1;pg.r=function(arg){if(!pageOk(id)){view.innerHTML=pgHead(esc(label))+offView(label);return}return r.call(this,arg)}}
- if(['clips','date','games','study'].includes(k)&&R[k]&&!R[k]._fw){const r=R[k];R[k]=function(...a){if(!tabOk(k)){view.className='';view.innerHTML=`<div class="view-pad">${offView(label)}</div>`;return}return r.apply(this,a)};R[k]._fw=1}}}
+ for(const id of pgs){const pg=PG[id];if(!pg||pg._fw)continue;const r=pg.r;pg._fw=1;pg.r=function(arg){if(!pageOk(id)){view.innerHTML='';setTimeout(()=>go('home'));return}return r.call(this,arg)}}
+ if(['clips','date','games','study'].includes(k)&&R[k]&&!R[k]._fw){const r=R[k];R[k]=function(...a){if(!tabOk(k)){view.className='';view.innerHTML='';setTimeout(()=>go('home'));return}return r.apply(this,a)};R[k]._fw=1}}
+ /* a page switched off on its own ('p:<page>'), whatever section it is in */
+ for(const id of Object.keys(PG)){const pg=PG[id];if(!pg||pg._fp)continue;const r=pg.r;pg._fp=1;pg.r=function(arg){if(!pageOk(id)){view.innerHTML='';setTimeout(()=>go('home'));return}return r.call(this,arg)}}}
 featWrap();
 
 /* sections that are not pages of their own: what opens them says it is off, and their place on the home page stays empty */
 {const offA=(k,l)=>{const label=(FEATS.find(f=>f[0]===k)||[])[1]||l;toast(`„${label}“ დროებით გამორთულია`)};
- for(const[a,k]of[['addstory','stories'],['cstory','stories'],['story','stories'],['gift','gifts'],['newgroupchat','gchat'],['remopen','calendar']]){const f=A[a];if(f)A[a]=function(...x){if(!isAdm()&&featOff(k)){offA(k);return}return f.apply(this,x)}}
- if(typeof loadStories==='function'){const ls=loadStories;loadStories=async function(...x){if(!isAdm()&&featOff('stories')){const el=$('#stories');if(el)el.innerHTML='';if(typeof remStory==='function')remStory();return}return ls.apply(this,x)}}
- if(typeof loadMemories==='function'){const lm=loadMemories;loadMemories=function(...x){if(!isAdm()&&featOff('memories'))return;return lm.apply(this,x)}}}
+ for(const[a,k]of[['addstory','stories'],['cstory','stories'],['story','stories'],['gift','gifts'],['pgift','gifts'],['newgroupchat','gchat'],['remopen','calendar']]){const f=A[a];if(f)A[a]=function(...x){if(hid(k))return;return f.apply(this,x)}}
+ if(typeof loadStories==='function'){const ls=loadStories;loadStories=async function(...x){if(hid('stories')){const el=$('#stories');if(el)el.innerHTML='';if(typeof remStory==='function')remStory();return}return ls.apply(this,x)}}
+ if(typeof loadMemories==='function'){const lm=loadMemories;loadMemories=function(...x){if(hid('memories'))return;return lm.apply(this,x)}}}
 /* a banner on top of the home page; closing it hides that text only */
 const hashStr=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return String(h>>>0)};
 function drawBanner(){const el=$('#annc');if(!el)return;const b=APPSET.banner;const key=b&&b.on&&b.text?'bn'+hashStr(b.text+(b.link||'')):'';let hid=false;try{hid=!!key&&localStorage.getItem('annc')===key}catch(e){}

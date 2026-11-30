@@ -60,7 +60,7 @@ function quoteHTML(o,still){if(!o)return `<div class="qcard gone">${ic('repost')
  const tag=still?'div':'button';
  return `<${tag} class="qcard"${still?'':` data-a="qopen" data-pid="${o.id}" aria-label="${esc(u.name)}-ის პოსტის გახსნა"`}>${m?`<span class="qimg">${m.type==='video'?(mPoster(m)?`<img src="${esc(mPoster(m))}" alt="" loading="lazy">`:'')+`<i>${ic('clips')}</i>`:`<img src="${esc(mSm(m))}" alt="" loading="lazy">`}</span>`:''}<span class="qtx"><span class="qwho">${o.page?avAny({n:o.page.name,h:o.page.hue},22):av(u,22)}<b>${esc(u.name)}</b><small>${ago(o.created_at)}</small></span>${o.body?`<span class="qb">${esc(String(o.body).slice(0,220))}</span>`:o.poll?`<span class="qb">📊 ${esc(o.poll.q||'')}</span>`:''}</span></${tag}>`}
 A.qopen=t=>{const id=+t.dataset.pid;if(POSTS.has(id))openPV(id);else openPage("post",id)};
-function postHTML(p){if(p.repost_of&&!String(p.body||'').trim()){const o=POSTS.get(p.repost_of);if(!o)return '';const ru=p.ap||prof(p.author);
+function postHTML(p){if(typeof postHidden==='function'&&postHidden(p))return '';if(p.repost_of&&!String(p.body||'').trim()){const o=POSTS.get(p.repost_of);if(!o)return '';const ru=p.ap||prof(p.author);
   return `<div class="rpw" data-rid="${p.id}" data-orig="${o.id}"><div class="rphead">${ic('repost')}<button class="pname" data-a="user" data-u="${ru.id}">${esc(ru.id===ME.id?'შენ':ru.name)}</button><span>${ru.id===ME.id?'გააზიარე':'გააზიარა'} · ${ago(p.created_at)}</span>${ru.id===ME.id?`<button class="ibtn sm" data-a="unrepost" data-rid="${p.id}" data-pid="${o.id}" aria-label="რეპოსტის გაუქმება">${ic('x')}</button>`:''}</div>${postHTML(o)}</div>`}
  const s=STAT.get(p.id)||blankStat(p.id),u=p.ap||prof(p.author),pg=p.page,media=pmedia(p);
  const cls=`post${p.hidden?' is-hidden':''}`;

@@ -84,7 +84,7 @@ List<SvcGroup> menuGroups(BuildContext context) {
   final staff = context.me.role == 'admin' || context.me.role == 'moderator';
   return [
     for (final g in serviceGroups)
-      if ([for (final i in g.items) if (pageOk(context, i.page)) i] case final items when items.isNotEmpty || (g.id == 'mine' && staff))
+      if ([for (final i in g.items) if (pageOk(context, i.page, kind: i.page == 'rooms' ? (i.kind ?? 'supra') : null)) i] case final items when items.isNotEmpty || (g.id == 'mine' && staff))
         SvcGroup(g.id, g.icon, g.title, g.about, g.colors, [...items, if (g.id == 'mine' && staff) _admin], art: g.art),
   ];
 }

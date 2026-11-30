@@ -447,10 +447,82 @@ extension AppScopeX on BuildContext {
   Profile get me => AppScope.of(this).me;
 }
 
+/// ---- what the admin switched off (app_settings.features.off, the same list as the site's promo.js) ----
+/// A switched-off section or page is gone for everyone, the admin too: from the menus, the strip, the tabs, search, the
+/// feed and every link, and it does not open. Only "show what is switched off" in the admin panel brings it back, for
+/// the admin alone, to check it before switching it on. A page can be switched off on its own ('p:<page>'; the rooms by
+/// kind, 'p:rooms:<kind>').
+final adminPreview = ValueNotifier<bool>(false);
+
+Future<void> loadAdminPreview() async {
+  try {
+    adminPreview.value = (await SharedPreferences.getInstance()).getBool('admin.preview') ?? false;
+  } catch (_) {}
+}
+
+Future<void> setAdminPreview(bool on) async {
+  adminPreview.value = on;
+  try {
+    await (await SharedPreferences.getInstance()).setBool('admin.preview', on);
+  } catch (_) {}
+}
+
+/// the section each page belongs to (promo.js FEATS)
+const featOfPage = {
+  'rooms': 'rooms', 'room': 'rooms', 'places': 'places', 'place': 'places', 'placenew': 'places', 'sport': 'sport', 'fixture': 'sport', //
+  'help': 'help', 'helpnew': 'help', 'helpreq': 'help', 'rides': 'rides', 'ride': 'rides', 'ridenew': 'rides', 'jobs': 'jobs', 'job': 'jobs',
+  'jobnew': 'jobs', 'myjobs': 'jobs', 'cv': 'jobs', 'market': 'market', 'mknew': 'market', 'listing': 'market', 'events': 'events',
+  'event': 'events', 'evnew': 'events', 'albums': 'albums', 'album': 'albums', 'groups': 'groups', 'group': 'groups', 'pages': 'pages',
+  'pagev': 'pages', 'tree': 'tree', 'surname': 'tree', 'namedays': 'namedays', 'map': 'map', 'calendar': 'calendar', 'study': 'study',
+  'schedule': 'study', 'exams': 'study', 'notes': 'study', 'classmates': 'study', 'tips': 'study', 'edu': 'study', 'storyarch': 'stories',
+  'memories': 'memories', 'tour': 'games', 'jktable': 'games',
+};
+
+/// whether a section or a single page's switch hides it from this person
+bool featHidden(BuildContext context, String? key) {
+  if (key == null || !context.app.home.off.contains(key)) return false;
+  return !(context.me.role == 'admin' && adminPreview.value);
+}
+
+/// the study rooms, the discussions, the live (one switch each)
+bool roomKindOk(BuildContext context, String? kind) => !featHidden(context, 'p:rooms:${kind ?? 'supra'}');
+
+/// whether a page is there for this person (its section and its own switch)
+bool pageOk(BuildContext context, String page, {String? kind}) {
+  if (featHidden(context, featOfPage[page]) || featHidden(context, 'p:$page')) return false;
+  if (page == 'rooms' || page == 'room') return kind != null ? roomKindOk(context, kind) : ['supra', 'birja', 'live'].any((k) => roomKindOk(context, k));
+  return true;
+}
+
+/// a post of a switched-off section leaves every feed: its group's, its channel's, a clip, a poll, a note, a tip
+bool postHidden(BuildContext context, Post p) =>
+    (p.groupName != null && !pageOk(context, 'group')) ||
+    (p.byPage && !pageOk(context, 'pagev')) ||
+    (p.isClip && featHidden(context, 'clips')) ||
+    (p.poll != null && featHidden(context, 'polls')) ||
+    (p.tags.contains('კონსპექტი') && !pageOk(context, 'notes')) ||
+    (p.tags.contains('რჩევა') && !pageOk(context, 'tips'));
+
+/// the page each screen is (a switched-off one does not open, however it was reached)
+const _screenPage = {
+  'GroupScreen': 'group', 'GroupsScreen': 'groups', 'PageScreen': 'pagev', 'PagesScreen': 'pages', 'EventScreen': 'event', //
+  'EventsScreen': 'events', 'EventFormScreen': 'evnew', 'ListingScreen': 'listing', 'MarketScreen': 'market', 'ListingFormScreen': 'mknew',
+  'PlaceScreen': 'place', 'PlacesScreen': 'places', 'PlaceFormScreen': 'placenew', 'RideScreen': 'ride', 'RidesScreen': 'rides',
+  'RideFormScreen': 'ridenew', 'JobScreen': 'job', 'JobsScreen': 'jobs', 'JobFormScreen': 'jobnew', 'MyJobsScreen': 'myjobs',
+  'CvEditScreen': 'cv', 'HelpScreen': 'help', 'HelpNewScreen': 'helpnew', 'HelpRequestScreen': 'helpreq', 'SportScreen': 'sport',
+  'FixtureScreen': 'fixture', 'RoomsScreen': 'rooms', 'RoomScreen': 'room', 'AlbumsScreen': 'albums', 'AlbumScreen': 'album',
+  'TreeScreen': 'tree', 'SurnameScreen': 'surname', 'NamedaysScreen': 'namedays', 'LiveMapScreen': 'map', 'CalendarScreen': 'calendar',
+  'StudyScreen': 'study', 'ScheduleScreen': 'schedule', 'ExamsScreen': 'exams', 'ClassmatesScreen': 'classmates', 'EduScreen': 'edu',
+  'SavedScreen': 'saved', 'StoryArchiveScreen': 'storyarch', 'DraftsScreen': 'drafts', 'CoinsScreen': 'coins', 'VerifyScreen': 'verify',
+  'MemoriesScreen': 'memories',
+};
+
 /// Opens a screen one step deeper. Inside the tab (its bar stays) or, with [full], over the whole app — a
 /// conversation, a post with its comments, writing a post. The back button closes exactly that one screen.
 Future<T?> openPage<T>(BuildContext context, Widget page, {bool full = false, bool bare = false}) {
   final s = AppScope.of(context);
+  final id = _screenPage[page.runtimeType.toString()];
+  if (id != null && !pageOk(context, id)) return Future.value();
   return Navigator.of(context, rootNavigator: full).push<T>(
     MaterialPageRoute(
       builder: (_) => AppScope(

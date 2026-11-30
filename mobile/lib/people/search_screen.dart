@@ -192,13 +192,13 @@ class _SearchScreenState extends State<SearchScreen> {
           body.add(PersonRow(key: ValueKey('sp-${p.id}'), p: p, onTap: () => openPage(context, PersonScreen(uid: p.id, initial: p))));
         }
       }
-      if (f.pages.isNotEmpty) {
+      if (f.pages.isNotEmpty && pageOk(context, 'pagev')) {
         body.add(_sec('გვერდები და არხები'));
         for (final g in f.pages) {
           body.add(_box(g, group: false));
         }
       }
-      if (f.groups.isNotEmpty) {
+      if (f.groups.isNotEmpty && pageOk(context, 'group')) {
         body.add(_sec('ჯგუფები'));
         for (final g in f.groups) {
           body.add(_box(g, group: true));
@@ -239,6 +239,7 @@ class _SearchScreenState extends State<SearchScreen> {
             height: 48,
             child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(12, 4, 12, 8), children: [
               for (final (k, l) in tabs)
+                if (!(k == 'pages' && !pageOk(context, 'pagev')) && !(k == 'groups' && !pageOk(context, 'group')))
                 Padding(
                   padding: const EdgeInsets.only(right: 6),
                   child: ChoiceChip(

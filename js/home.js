@@ -37,7 +37,7 @@ async function svcCounts(){const el=$('#svtrack');if(!el)return;
    with seven or more it goes round and round. Until it is touched it turns by itself, slowly, while it is on screen */
 const CF={p:0,items:[],slots:[],raf:0,drag:null,moved:0,el:null,W:150,first:104,S:34,h:4,loop:true,auto:0,cnt:{},snapT:0};
 const cfMod=(k,n)=>((k%n)+n)%n;
-function cfInit(){const el=$('#svtrack');if(!el)return;CF.el=el;CF.items=SHORT.filter(x=>pageOk(x[0]));const n=CF.items.length;
+function cfInit(){const el=$('#svtrack');if(!el)return;CF.el=el;CF.items=SHORT.filter(x=>pageOk(x[0])&&(x[0]!=='rooms'||roomKindOk()));const n=CF.items.length;
  CF.loop=n>=7;CF.h=CF.loop?Math.min(4,Math.floor((n-1)/2)):4;if(!CF.loop)CF.p=Math.max(0,Math.min(n-1,Math.round(CF.p)));else CF.p=Math.round(CF.p);
  cancelAnimationFrame(CF.raf);el.innerHTML='';CF.slots=[];
  for(let i=0;i<9;i++){const b=document.createElement('button');b.type='button';b.className='svcard';b.hidden=true;el.appendChild(b);CF.slots.push({el:b,k:null})}
@@ -204,7 +204,7 @@ const remRow=e=>`<div class="rrow">${av(e.p,40)}<div class="grow"><span class="w
    and a touch opens them with a greeting and a gift at hand; the days coming up are in the calendar, a tap further */
 const REMC={at:0,u:null};
 async function remList(){if(!FRIENDS.size)return[];if(!REMC.u||Date.now()-REMC.at>6e5){REMC.u=await upcoming(0);REMC.at=Date.now()}return REMC.u}
-async function remStory(){const el=$('#stories');if(!el||typeof featOff==='function'&&!isAdm()&&featOff('calendar'))return;let u=[];try{u=await remList()}catch(e){}const S0=$('#stories');if(!S0||!u.length)return;
+async function remStory(){const el=$('#stories');if(!el||typeof hid==='function'&&hid('calendar'))return;let u=[];try{u=await remList()}catch(e){}const S0=$('#stories');if(!S0||!u.length)return;
  $$('.remst',S0).forEach(x=>x.remove());const e=u[0],today=u.filter(x=>x.n===0).length;
  const fn=String(e.p.name||'').split(' ')[0],tag=today?'დღეს':e.n===1?'ხვალ':e.n+' დღეში';
  const b=`<button class="story remst" data-a="remopen" role="listitem" aria-label="არ დაგავიწყდეს: ${u.length} მილოცვა, ${esc(e.p.name)} ${whenTxt(e.n)}"><span class="ring rem${today?' now':''}">${av(e.p,58)}<i class="lvtag remtag">${tag}</i>${u.length>1?`<i class="remb">+${u.length-1}</i>`:''}</span><span>${e.kind==='b'?'🎂':'🕯'} ${esc(fn)}</span></button>`;

@@ -153,13 +153,12 @@ class FeedTabState extends State<FeedTab> with WidgetsBindingObserver {
   Future<void> _extras({bool force = false}) async {
     final app = context.app;
     app.home.load(force: force);
-    final off = app.home.off, admin = context.me.role == 'admin';
     // friends' days stand in the stories on the day itself, not before it (the days coming up are in the calendar)
     upcomingDays(context, 0).then((d) {
-      if (mounted && (admin || !app.home.off.contains('calendar'))) setState(() => remind = d);
+      if (mounted && !featHidden(context, 'calendar')) setState(() => remind = d);
     }, onError: (_) {});
     loadPromos(context).then((r) {
-      if (mounted && (admin || !off.contains('stories'))) {
+      if (mounted && !featHidden(context, 'stories')) {
         setState(() {
           promoStories = r.$2;
           seenPromos = r.$3;
@@ -348,7 +347,7 @@ class FeedTabState extends State<FeedTab> with WidgetsBindingObserver {
             child: GlassBand(
               key: const ValueKey('feed-head'),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                StoriesBar(extra: [
+                if (!featHidden(context, 'stories')) StoriesBar(extra: [
                   if (remind.isNotEmpty) ReminderRing(days: remind, onTap: () => remindersSheet(context, remind)),
                   for (final p in promoStories)
                     PromoRing(

@@ -75,6 +75,26 @@ void main() {
     expect(find.byKey(const ValueKey('banner-go')), findsNothing);
   });
 
+  testWidgets('what the admin switched off is gone everywhere: the tab, the menu, the strip, one kind of room', (t) async {
+    phone(t);
+    final api = FakeApi()
+      ..settings = {
+        'features': {
+          'off': ['clips', 'groups', 'p:notes', 'p:rooms:live'],
+        },
+      };
+    await shell(t, api: api);
+    expect(find.byKey(const ValueKey('tab-clips')), findsNothing);
+    expect(find.byKey(const ValueKey('tab-friends')), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('services')));
+    await settle(t);
+    expect(find.byKey(const ValueKey('menu-notes'), skipOffstage: false), findsNothing);
+    expect(find.byKey(const ValueKey('menu-groups'), skipOffstage: false), findsNothing);
+    expect(find.byKey(const ValueKey('menu-rooms-live'), skipOffstage: false), findsNothing);
+    expect(find.byKey(const ValueKey('menu-schedule'), skipOffstage: false), findsOneWidget);
+    expect(find.byKey(const ValueKey('menu-rooms'), skipOffstage: false), findsOneWidget);
+  });
+
   testWidgets("friends' days in the stories: the ring, a greeting from the sheet, the calendar; back one step at a time", (t) async {
     phone(t);
     final now = DateTime.now();
