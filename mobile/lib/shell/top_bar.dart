@@ -79,7 +79,8 @@ class WithTopBar extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) => Material(
-        color: context.pc.bg,
+        // see-through: the page stands on the background picture (PeeraBackdrop)
+        type: MaterialType.transparency,
         child: Column(children: [
           const PeeraTopBar(),
           Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: child)),
