@@ -178,6 +178,7 @@ class _FilmsScreenState extends State<FilmsScreen> {
             padding: const EdgeInsets.only(right: 4),
             child: FilledButton.icon(
               key: const ValueKey('film-new'),
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 14)),
               onPressed: () async {
                 await openPage(context, const FilmFormScreen(), full: true);
                 if (mounted) setState(() {});
@@ -891,7 +892,7 @@ class _FilmFormScreenState extends State<FilmFormScreen> {
       appBar: peeraBar(context, title: widget.film == null ? 'ახალი ფილმი' : 'ფილმის რედაქტირება', actions: [
         Padding(
           padding: const EdgeInsets.only(right: 4),
-          child: FilledButton(key: const ValueKey('ff-save'), onPressed: busy ? null : _save, child: Text(widget.film == null ? 'დამატება' : 'შენახვა')),
+          child: FilledButton(key: const ValueKey('ff-save'), style: FilledButton.styleFrom(minimumSize: const Size(0, 38)), onPressed: busy ? null : _save, child: Text(widget.film == null ? 'დამატება' : 'შენახვა')),
         ),
       ]),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 32), children: [
