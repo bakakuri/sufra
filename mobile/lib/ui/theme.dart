@@ -232,8 +232,12 @@ class _OnBackdrop extends PageTransitionsBuilder {
   final PageTransitionsBuilder base;
 
   @override
-  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) =>
-      base.buildTransitions<T>(route, context, animation, secondaryAnimation, PeeraBackdrop(child: child));
+  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+    // a page inside a tab sits on the picture the whole screen already shows (behind the top bar and the tabs too); a
+    // picture of its own, squeezed between the bars, started under the top bar and cut the picture's top off
+    final nested = route.navigator != null && route.navigator != Navigator.maybeOf(context, rootNavigator: true);
+    return base.buildTransitions<T>(route, context, animation, secondaryAnimation, nested ? child : PeeraBackdrop(child: child));
+  }
 }
 
 extension PeeraTheme on BuildContext {
@@ -269,7 +273,8 @@ ThemeData peeraTheme(Brightness b) {
     fontFamilyFallback: fontFallback,
     // the pages are see-through: each one stands on the background picture (PeeraBackdrop, put under every page by
     // the page transitions below)
-    scaffoldBackgroundColor: Colors.transparent,
+    // every screen lays a see-through veil over the picture, so nothing stands on the bare picture; the feed keeps it clear
+    scaffoldBackgroundColor: veilOf(c),
     extensions: [c],
     pageTransitionsTheme: PageTransitionsTheme(builders: {
       for (final e in const PageTransitionsTheme().builders.entries) e.key: _OnBackdrop(e.value),
@@ -337,16 +342,54 @@ ThemeData peeraTheme(Brightness b) {
 
 /// The site's frosted glass for bars (--glass: the surface at 74 %, blurred 18 px behind): the background picture shows
 /// through, so a bar never cuts it off with a solid strip. In eco mode only the see-through colour stays, as on the site.
+/// The blur sits behind the child and never clips it, so what stands out of a bar (the tabs' round chat button) stays whole.
 class Glass extends StatelessWidget {
-  const Glass({super.key, required this.child});
+  const Glass({super.key, required this.child, this.radius = BorderRadius.zero});
   final Widget child;
+  final BorderRadius radius;
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
-        valueListenable: ecoMode,
-        builder: (_, eco, ch) => eco ? ch! : ClipRect(child: BackdropFilter(filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18), child: ch)),
-        child: child,
-      );
+  Widget build(BuildContext context) => Stack(fit: StackFit.passthrough, clipBehavior: Clip.none, children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: ValueListenableBuilder<bool>(
+              valueListenable: ecoMode,
+              builder: (_, eco, __) => eco
+                  ? const SizedBox.shrink()
+                  : ClipRRect(
+                      borderRadius: radius,
+                      child: BackdropFilter(filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18), child: const SizedBox.expand()),
+                    ),
+            ),
+          ),
+        ),
+        child,
+      ]);
 }
 
 /// the colour of the site's glass bars
 Color glassOf(PeeraColors c) => c.surface.withValues(alpha: .74);
+
+/// the see-through veil every screen lays over the background picture (the site's --veil)
+Color veilOf(PeeraColors c) => c.bg.withValues(alpha: .6);
+
+/// A full-width pane of glass under the top bar, rounded below (the feed's stories and services; the site's .fhead).
+class GlassBand extends StatelessWidget {
+  const GlassBand({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.pc;
+    const r = BorderRadius.vertical(bottom: Radius.circular(24));
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Glass(
+        radius: r,
+        child: Container(
+          padding: const EdgeInsets.only(bottom: 6),
+          decoration: BoxDecoration(color: glassOf(c), borderRadius: r, border: Border(bottom: BorderSide(color: c.line.withValues(alpha: .6)))),
+          child: child,
+        ),
+      ),
+    );
+  }
+}

@@ -5129,3 +5129,15 @@ body::after{content:"";position:fixed;left:0;right:0;top:0;height:200vh;z-index:
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body::after{opacity:.35}}
 @media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
 html.eco body::before,html.eco body::after{animation:none}
+
+/* nothing stands on the bare background picture: every screen lays a see-through veil over it (between the top bar and
+   the tabs, as in the app); the feed keeps the picture clear between its cards, and its stories and services sit on one
+   pane of glass under the top bar, rounded below */
+:root{--veil:color-mix(in srgb,var(--bg) 60%,transparent)}
+#view{background:var(--veil);background-clip:content-box}
+#view:has(>.fhead){background:none}
+.fhead{background:var(--glass);-webkit-backdrop-filter:saturate(1.8) blur(18px);backdrop-filter:saturate(1.8) blur(18px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:0 0 24px 24px;margin:0 0 10px;padding-bottom:6px}
+.fhead>.stories,.fhead>.svstrip{background:none;border-bottom:0}
+html.eco .fhead{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* on a wide screen the side columns (the menu, the suggestions) are veiled too */
+body.wide .side-l,body.wide .side-r{background:var(--veil)}

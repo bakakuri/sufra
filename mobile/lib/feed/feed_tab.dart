@@ -330,6 +330,8 @@ class FeedTabState extends State<FeedTab> with WidgetsBindingObserver {
     final empty = !loading && items.isEmpty;
     // the bar with the logo, search, notifications and the rest stands over every tab (the shell's top bar)
     return Scaffold(
+      // the feed shows the background picture clear, between its cards
+      backgroundColor: Colors.transparent,
       // making anything starts here: the round "+" stays in its place over the feed while it scrolls (only on the feed),
       // and steps aside while something is being typed
       floatingActionButton: AnimatedScale(
@@ -341,21 +343,27 @@ class FeedTabState extends State<FeedTab> with WidgetsBindingObserver {
         onRefresh: _refresh,
         child: CustomScrollView(controller: scroll, physics: const AlwaysScrollableScrollPhysics(), slivers: [
           const SliverToBoxAdapter(child: HomeBanner()),
+          // the stories and the services on one pane of glass, so they do not stand on the bare picture
           SliverToBoxAdapter(
-            child: StoriesBar(extra: [
-              if (remind.isNotEmpty) ReminderRing(days: remind, onTap: () => remindersSheet(context, remind)),
-              for (final p in promoStories)
-                PromoRing(
-                  p: p,
-                  seen: seenPromos.contains(p.id),
-                  onTap: () async {
-                    await openPromoStory(context, p);
-                    if (mounted) setState(() => seenPromos = {...seenPromos, p.id});
-                  },
-                ),
-            ]),
+            child: GlassBand(
+              key: const ValueKey('feed-head'),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                StoriesBar(extra: [
+                  if (remind.isNotEmpty) ReminderRing(days: remind, onTap: () => remindersSheet(context, remind)),
+                  for (final p in promoStories)
+                    PromoRing(
+                      p: p,
+                      seen: seenPromos.contains(p.id),
+                      onTap: () async {
+                        await openPromoStory(context, p);
+                        if (mounted) setState(() => seenPromos = {...seenPromos, p.id});
+                      },
+                    ),
+                ]),
+                const ServicesStrip(),
+              ]),
+            ),
           ),
-          const SliverToBoxAdapter(child: ServicesStrip()),
           SliverToBoxAdapter(child: FirstStepsCard(key: _steps, onWrite: (t) => _write(text: t))),
           SliverToBoxAdapter(child: MemoriesCard(onShare: (t) => _write(text: t))),
           SliverToBoxAdapter(

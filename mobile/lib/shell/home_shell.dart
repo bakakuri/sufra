@@ -374,6 +374,8 @@ class HomeShellState extends State<HomeShell> {
         },
         child: Scaffold(
           key: _scaffold,
+          // the picture runs behind the top bar and the tabs; each tab's screen lays its own veil
+          backgroundColor: Colors.transparent,
           body: Column(children: [
             // the site's bar over every tab and every page in it
             const PeeraTopBar(inShell: true),
