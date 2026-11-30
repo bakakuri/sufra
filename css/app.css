@@ -4872,3 +4872,110 @@ body:not(.wide) #sheet>.panel.fpk{max-width:none;width:100%;height:100%;max-heig
 .recs{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--wine);color:var(--on-accent);padding:0 0 0 2px}.recs svg{width:21px;height:21px}
 /* the sheets' handle as the app's: a short dark bar */
 .sheet .panel::before{background:color-mix(in srgb,var(--ink) 80%,transparent)}
+/* a group's and a page's head as the app's (CoverHead) */
+.cvh{position:relative;padding-bottom:0}
+.cvh-c{position:relative;height:clamp(128px,40vw,220px);overflow:hidden;background:linear-gradient(135deg,hsl(var(--h) 55% 50%),hsl(calc(var(--h) + 40) 60% 32%))}
+.cvh-c>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:cvz .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes cvz{from{transform:scale(1.08)}to{transform:none}}
+.cvh-w{position:absolute;inset:0;width:100%;height:100%}
+.cvh-sh{position:absolute;left:0;right:0;bottom:0;height:60px;background:linear-gradient(transparent,rgb(0 0 0/.22));pointer-events:none}
+.cvh-e{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:rgb(0 0 0/.45);color:#fff;font-weight:700;font-size:13px}.cvh-e svg{width:16px;height:16px}
+.cvh-p{position:relative;display:block;margin:-46px 0 0 16px;padding:4px;width:92px;height:92px;border-radius:27.6px;background:var(--surface);box-shadow:0 5px 14px rgb(0 0 0/.18);animation:cvp .65s cubic-bezier(.3,1.6,.5,1)}
+@keyframes cvp{from{transform:scale(.6)}to{transform:none}}
+.cvh-b{display:grid;place-items:center;width:84px;height:84px;border-radius:21.8px;overflow:hidden;background:hsl(var(--h) 50% 45%);color:#fff;font-weight:800;font-size:35px}
+.cvh-b img{width:100%;height:100%;object-fit:cover}
+.cvh-t{padding:8px 16px 0}
+.cvh-t h1{margin:0;font-size:22px;font-weight:900;line-height:1.2;display:flex;align-items:center;gap:5px}
+.cvh-t h1 .vb{width:18px;height:18px}
+.cvh-s{margin-top:3px;color:var(--muted);font-size:13.5px}
+.cvh-d{padding:8px 16px 0}.cvh-d .txt{margin:0}
+.cvrules{margin:10px 12px 8px;border-radius:12px}
+.cvrules>summary{display:flex;align-items:center;gap:14px;min-height:48px;padding:0 4px;cursor:pointer;list-style:none}
+.cvrules>summary::-webkit-details-marker{display:none}
+.cvrules>summary>svg:first-child{width:18px;height:18px;color:var(--muted)}.cvrules>summary b{flex:1;font-weight:700;font-size:15px}
+.cvrules>summary>svg:last-child{width:20px;height:20px;color:var(--muted);transition:transform .2s}.cvrules[open]>summary>svg:last-child{transform:rotate(180deg)}
+.cvrules>div{padding:0 16px 12px;line-height:1.45}
+.cvbtns{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 12px}
+.cvbtns .btn.cvb{height:42px;padding:0 16px;border-radius:21px;display:inline-flex;align-items:center;gap:6px;font-weight:700;min-width:0;max-width:100%}
+.cvbtns .btn.cvb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cvbtns .btn.cvb svg{width:17px;height:17px;flex:none}
+.cvbtns .btn.ghost.cvb{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.cvbtns .btn.vine.cvb{background:var(--vine);color:#fff}
+.cvbtns .btn.cvb .badge{position:static;margin-left:2px;min-width:18px;height:18px;padding:0 6px;border-radius:9px;background:var(--nope,#e5484d);color:#fff;font-size:11.5px;font-weight:800;display:inline-grid;place-items:center}
+/* the slide tabs */
+.stabs{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);height:44px;margin:4px 12px 6px;border-radius:14px;background:var(--sunk)}
+.stabs-m{position:absolute;top:3px;bottom:3px;left:calc(3px + var(--i)*(100% / var(--n)));width:calc(100% / var(--n) - 6px);border-radius:11px;background:var(--surface);box-shadow:0 1px 3px rgb(0 0 0/.08);transition:left .32s cubic-bezier(.3,1.4,.5,1)}
+.stabs button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;padding:0 6px;background:none;color:var(--muted);font-size:13.5px;font-weight:600}
+.stabs button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stabs button svg{width:16px;height:16px;flex:none}
+.stabs button[aria-selected="true"]{color:var(--ink);font-weight:800}.stabs button[aria-selected="true"] svg{color:var(--wine)}
+@media (max-width:440px){.stabs.n3 button svg{display:none}}
+.cvwide{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 24px);height:44px;margin:2px 12px 6px;border-radius:22px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-weight:700}.cvwide svg{width:17px;height:17px;color:var(--wine)}
+/* the about card */
+.cvab{margin:4px 12px 12px;padding:6px 0;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.cvab-d{padding:8px 16px 8px;line-height:1.45}.cvab-d>b{display:block;font-weight:800;margin-bottom:4px}.cvab-d .txt{margin:0}
+.cvab-r{display:flex;align-items:flex-start;gap:12px;padding:9px 16px}
+.cvab-r>span:first-child{flex:none;width:33px;height:33px;border-radius:10px;display:grid;place-items:center;background:var(--wine-soft);color:var(--wine)}.cvab-r>span:first-child svg{width:17px;height:17px}
+.cvab-r .grow{display:flex;flex-direction:column;min-width:0}.cvab-r b{font-weight:700}.cvab-r small{color:var(--muted);font-size:12.5px}
+/* an event's head as the app's: the colour and the date in a box */
+.evhero2{height:120px;padding:16px;display:flex;align-items:flex-end;background:linear-gradient(90deg,hsl(var(--h) 55% 50%),hsl(calc(var(--h) + 40) 50% 30%))}
+.evdb{width:54px;height:58px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:hsl(var(--h) 50% 45%);color:#fff}
+.evdb b{font-size:22px;font-weight:900;line-height:1}.evdb span{font-size:12px;font-weight:700}
+.evbody>h1{font-size:22px;font-weight:800}
+.evbody .kv{display:grid;grid-template-columns:18px 1fr;gap:6px 8px;align-items:start}
+.evbody .kv>svg{width:18px;height:18px;color:var(--muted);margin-top:1px}
+
+/* the app's segmented buttons (going / maybe / can't): outlined, the chosen one filled gold */
+.seg.flat.evseg{display:flex;height:40px;padding:0;gap:0;border:1px solid var(--line);border-radius:20px;background:none;overflow:hidden}
+.seg.flat.evseg button{flex:1;min-width:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font-weight:600;font-size:14px}
+.seg.flat.evseg button+button{border-left:1px solid var(--line)}
+.seg.flat.evseg button[aria-pressed="true"]{background:#E08A00;color:#1A1205}
+#view>.pghead>.ibtn+.ibtn{margin-left:-4px}
+#view>.pghead>h2+.ibtn{margin-left:auto}
+/* a match's head as the app's: on the soft accent, dark words, the accent "vs" */
+.fxhero{margin:8px 12px;background:var(--wine-soft);color:var(--ink);box-shadow:none}
+.fxhero .eyebrow{color:var(--muted)}
+.fxhero .fxcrest{box-shadow:0 4px 12px -4px rgb(0 0 0/.3)}
+.fxhero .fxvs,.fxhero .vs{color:var(--wine)}
+/* a ride's head as the app's: the soft accent card, the route joined by a line with a dot at each end */
+.ridehero{margin:8px 12px;padding:16px;border-radius:18px;background:var(--wine-soft)}
+.rroute i{height:2.5px;margin:0 6px;background:var(--wine)}
+.rroute i::after{right:-5px;top:-3.25px;width:9px;height:9px;border:0;border-radius:50%;background:var(--wine)}
+.rroute i::before{content:"";position:absolute;left:-5px;top:-3.25px;width:9px;height:9px;border-radius:50%;background:var(--wine)}
+.rroute.big{font-size:21px;font-weight:900}
+.ridehero .kv{color:var(--muted);font-size:13.5px}
+.fxhero .fxscore{color:var(--wine)}
+.fxhero #fxbd .ptag,.fxhero #fxbd>*{background:none;color:var(--wine);font-weight:700;box-shadow:none}
+.fxpred{margin:8px 0 0;padding:0 16px;background:none;border:0;box-shadow:none}
+/* a page's title keeps to one line, as the app's */
+#view>.pghead>h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* a place's buttons as the app's: 42 high, outlined, the first filled */
+.plpro .pbtns{gap:8px}
+.plpro .pbtns .btn.sm{height:42px;padding:0 16px;border-radius:21px;font-size:14px;font-weight:700;gap:6px}
+.plpro .pbtns .btn.sm svg{width:17px;height:17px}
+.plpro .pbtns .btn.sm.ghost{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+/* a listing's page */
+.lsb{padding:14px 16px 4px}
+.lsb h1{margin:0;font-size:20px;font-weight:800}
+.lsp{display:block;margin-top:4px;color:var(--wine);font-size:18px;font-weight:900}
+.lss{margin:4px 0 8px;color:var(--muted);font-size:13px}
+.lsb .txt{margin:0 0 10px}
+.lsseller{display:flex;align-items:center;gap:12px;width:100%;padding:8px 0;background:none;text-align:left}
+.lsseller .grow{display:flex;flex-direction:column;min-width:0}.lsseller b{font-weight:800;display:flex;align-items:center;gap:4px}.lsseller small{color:var(--muted);font-size:12.5px}
+.lsnote{margin:8px 0 0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,#E08A00 12%,var(--surface));color:var(--ink);font-size:13.5px;line-height:1.45}
+/* forms as the app's: the button in the head, filled fields that say what they are, small labels only on choices */
+.form.appf{gap:10px;padding:16px}
+.form.appf .fld{font-size:0;gap:0}
+.form.appf .fld>*{font-size:15px}
+.form.appf .fld input,.form.appf .fld textarea,.form.appf .fld select{min-height:52px;border-radius:14px;padding:0 16px;border:0;background:var(--sunk)}
+.form.appf .fld textarea{padding:14px 16px;min-height:64px}
+.form.appf .fld.flt{position:relative}
+.form.appf .fld.flt>span{position:absolute;left:16px;top:6px;font-size:11.5px;color:var(--muted);z-index:1;pointer-events:none}
+.form.appf .fld.flt>input,.form.appf .fld.flt>select{padding-top:16px}
+.form.appf .fld.shown{font-size:15px}.form.appf .fldt{display:block;margin:6px 0 6px;font-weight:800;font-size:15px}
+.form.appf .frow{gap:10px}
+.form.appf input[type="date"],.form.appf input[type="time"]{text-align:center}
+.pnkinds{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 4px}
+.pnkinds button{height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:600}
+.pnkinds button[aria-pressed="true"]{background:var(--wine-soft);border-color:var(--wine)}
+#view>.pghead .lpgok{flex:none;height:40px;padding:0 16px;border-radius:20px;font-weight:700;margin-left:auto}
