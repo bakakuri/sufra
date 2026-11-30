@@ -443,10 +443,11 @@ async function loadStories(){const el=$('#stories');if(!el)return;try{const rows
  el.innerHTML=`<button class="story" data-a="addstory" role="listitem"><span class="ring seen">${av('me',58)}<i>+</i></span><span>შენი ისტორია</span></button>`+lives.map(r=>`<button class="story" data-a="page" data-p="room" data-arg="${r.id}" role="listitem" aria-label="ლაივი: ${esc(r.title)}"><span class="ring live">${av(r.host,58)}<i class="lvtag">LIVE</i></span><span>${esc(String(pname(r.host)).split(' ')[0])}</span></button>`).join('')+STORIES.map((s,i)=>s.a===ME.id?'':s.promo?promoRing(s,i):`<button class="story" data-a="story" data-i="${i}" role="listitem"><span class="ring${s.seen?' seen':''}${s.close&&!s.seen?' close':''}">${av(s.a,58)}</span><span>${esc(String(pname(s.a)).split(' ')[0])}</span></button>`).join('');
  if(mine){const f=el.firstElementChild;f.dataset.a='story';f.dataset.i=STORIES.indexOf(mine);$('.ring',f).classList.toggle('seen',mine.seen)}}catch(e){el.innerHTML=`<button class="story" data-a="addstory" role="listitem"><span class="ring seen">${av('me',58)}<i>+</i></span><span>შენი ისტორია</span></button>`}
  if(typeof remStory==='function')remStory()}
-A.addstory=async()=>{S.storyAud=S.storyAud||'all';sheet(head('ახალი ისტორია')+`<div class="seg flat" role="group" aria-label="ვინ ნახავს" style="margin:12px 16px 0"><button data-a="staud" data-v="all" aria-pressed="${S.storyAud==='all'}">ყველა</button><button data-a="staud" data-v="close" aria-pressed="${S.storyAud==='close'}">${ic('star')}ახლო მეგობრები</button></div><div class="reasons"><button data-a="storyimg">${ic('image')} ფოტო</button><button data-a="storyvid">${ic('clips')} ვიდეო (მაქს. 50 მბ)</button><button data-a="storytext">${ic('poll')} ტექსტი ან გამოკითხვა</button></div><p class="note" style="padding:0 16px 16px">ისტორია 24 საათის შემდეგ ავტომატურად ქრება.</p>`,'short')};
-async function postStory(blob,type,extra){try{toast('იტვირთება…');const url=await uploadBlob(blob,type==='video'?extOf(blob):'jpg');await q(sb.from('stories').insert(Object.assign({author:ME.id,media_url:url,media_type:type,audience:S.storyAud==='close'?'close':'all'},extra||{})));closeSheet();toast('ისტორია გამოქვეყნდა');loadStories()}catch(e){toast(errMsg(e))}}
+A.addstory=async()=>{S.storyAud=S.storyAud||'all';sheet(`<div class="stadd"><h2>ახალი ისტორია</h2><div class="staud" role="group" aria-label="ვინ ნახავს"><button data-a="staud" data-v="all" aria-pressed="${S.storyAud==='all'}">ყველა</button><button data-a="staud" data-v="close" aria-pressed="${S.storyAud==='close'}">${ic('star')}ახლო მეგობრები</button></div><div class="stadl"><button data-a="storyimg">${ic('image')}ფოტო გალერეიდან</button><button data-a="storycam">${ic('camera')}გადაღება</button><button data-a="storyvid">${ic('clips')}ვიდეო (მაქს. 50 მბ)</button><button data-a="storytext">${ic('poll')}ტექსტი ან გამოკითხვა</button></div><p>ისტორია 24 საათის შემდეგ ავტომატურად ქრება.</p></div>`,'short')};
+async function postStory(blob,type,extra){try{toast('იტვირთება…');const url=await uploadBlob(blob,type==='video'?extOf(blob):'jpg');await q(sb.from('stories').insert(Object.assign({author:ME.id,media_url:url,media_type:type,audience:S.storyAud==='close'?'close':'all'},extra||{})));closeSheet();toast('ისტორია გამოქვეყნდა');loadStories();return true}catch(e){toast(errMsg(e));return false}}
 A.staud=t=>{S.storyAud=t.dataset.v;$$('[data-a="staud"]').forEach(b=>b.setAttribute('aria-pressed',String(b===t)))};
 A.storyimg=async()=>{const b=await pickImage({ratios:['916','orig'],ratio:'916',max:1440,title:'ისტორიის ფოტო'});if(b)storyCompose(b,'image')};
+A.storycam=async()=>{const b=await pickImage({capture:'environment',ratios:['916','orig'],ratio:'916',max:1440,title:'ისტორიის ფოტო'});if(b)storyCompose(b,'image')};
 A.storyvid=async()=>{const v=await pickVideo({title:'ისტორიის ვიდეო'});if(v)storyCompose(v,'video')};
 let SV=null;
 A.story=t=>openStory(+t.dataset.i,0);
@@ -457,12 +458,12 @@ function openStory(i,f,src){if(src)SVSRC=src;const s=SVL()[i];if(!s){closeStory(
  if(!hl&&!pr)sb.from('story_views').upsert({story_id:st.id,user_id:ME.id},{onConflict:'story_id,user_id'}).then(()=>{});
  el.innerHTML=`<div class="sv-in">${st.media_type==='video'?`<video id="svv" src="${esc(st.media_url)}" playsinline autoplay></video>`:`<img src="${esc(st.media_url)}" alt="">`}<div class="sv-shade"></div>
  <div class="sv-bars">${s.list.map((_,k)=>`<span><i class="${k<f?'done':k===f?'run':''}"${k===f&&st.media_type==='video'?' style="animation:none"':''}></i></span>`).join('')}</div>
- <div class="sv-head">${pr&&typeof promoAv==='function'?promoAv(pr,34):av(u,34)}<b>${esc(hl?s.title:u.name)}</b><span>${pr?'რეკლამა':hl?fdate(st.created_at):ago(st.created_at)}</span><span class="sp"></span><button class="ibtn" data-a="svpause" id="svpz" aria-label="გაჩერება">${ic('pause')}</button>${pr?'':hl?(mine?`<button class="ibtn" data-a="hlrmitem" data-id="${st.hid}" aria-label="რჩეულიდან ამოღება">${ic('trash')}</button>`:''):mine?`<button class="ibtn" data-a="storyviews" data-id="${st.id}" aria-label="ვინ ნახა">${ic('eye')}</button><button class="ibtn" data-a="sthl" data-id="${st.id}" aria-label="რჩეულებში დამატება">${ic('star')}</button><button class="ibtn" data-a="delstory" data-id="${st.id}" aria-label="წაშლა">${ic('trash')}</button>`:`<button class="ibtn" data-a="report" data-type="story" data-id="${st.id}" aria-label="საჩივარი">${ic('flag')}</button>`}<button class="ibtn" data-a="svclose" aria-label="დახურვა">${ic('x')}</button></div>
+ <div class="sv-head">${pr&&typeof promoAv==='function'?promoAv(pr,36):hl?av(u,36):avR(u,36)}<b>${esc(hl?s.title:u.name)}</b>${pr||hl?'':vb(s.a)}<span>${pr?'რეკლამა':hl?fdate(st.created_at):ago(st.created_at)}</span><span class="sp"></span>${pr?'':hl?(mine?`<button class="ibtn" data-a="hlrmitem" data-id="${st.hid}" aria-label="რჩეულიდან ამოღება">${ic('trash')}</button>`:''):mine?`<button class="ibtn" data-a="storyviews" data-id="${st.id}" aria-label="ვინ ნახა">${ic('eye')}</button><button class="ibtn" data-a="sthl" data-id="${st.id}" aria-label="რჩეულებში დამატება">${ic('star')}</button><button class="ibtn" data-a="delstory" data-id="${st.id}" aria-label="წაშლა">${ic('trash')}</button>`:`<button class="ibtn" data-a="report" data-type="story" data-id="${st.id}" aria-label="საჩივარი">${ic('flag')}</button>`}<button class="ibtn" data-a="svclose" aria-label="დახურვა">${ic('x')}</button></div>
  <button class="sv-prev" data-a="svprev" aria-label="წინა"></button><button class="sv-next" data-a="svnext" aria-label="შემდეგი"></button>
  ${pr&&(pr.title||pr.body)?`<div class="sv-cap">${pr.title?`<b>${esc(pr.title)}</b>`:''}${pr.body?`<span>${esc(pr.body)}</span>`:''}</div>`:''}${pr&&pr.link?`<button class="sv-post sv-cta" data-a="promogo" data-id="${pr.id}"${s.preview?' data-prev="1"':''}>${esc(pr.cta||'გაიგე მეტი')}${ic('back')}</button>`:''}
  ${st.post_id?`<button class="sv-post" data-a="svpost" data-pid="${st.post_id}">${ic('image')}პოსტის ნახვა</button>`:''}
  ${!hl&&st.poll&&Array.isArray(st.poll.opts)?`<div class="svpoll" id="svpoll" data-id="${st.id}">${pollStoryHTML(st,null,mine)}</div>`:''}${stickersHTML(st,mine,hl)}
- ${mine||hl||pr?'':`<div class="sv-rx" role="group" aria-label="რეაქცია ისტორიაზე">${SV_RX.map(e=>`<button data-a="svreact" data-id="${st.id}" data-e="${e}" aria-label="${e}">${rg(e)}</button>`).join('')}<button class="svrx-x" data-a="svreactx" data-id="${st.id}" aria-label="სხვა რეაქცია">${ic('plus')}</button></div><form class="sv-foot"><input class="field" id="svin" placeholder="უპასუხე…" aria-label="პასუხი ისტორიაზე" autocomplete="off"><button class="ibtn" aria-label="გაგზავნა">${ic('send')}</button></form>`}</div>`;
+ ${mine||hl||pr?'':`<div class="sv-rx" role="group" aria-label="რეაქცია ისტორიაზე">${SV_RX.map(e=>`<button data-a="svreact" data-id="${st.id}" data-e="${e}" aria-label="${e}">${rg(e)}</button>`).join('')}</div><form class="sv-foot"><input class="field" id="svin" placeholder="უპასუხე ${esc(u.name||'')}-ს…" aria-label="პასუხი ისტორიაზე" autocomplete="off"><button class="ibtn" aria-label="გაგზავნა">${ic('send')}</button></form>`}</div>`;
  if(el.hidden){el.hidden=false;navOpen('story')}const v=$('#svv');SV.left=st.poll?9000:5000;SV.why=new Set();SV.paused=false;el.classList.remove('paused','holding');
  if(v){v.onended=()=>stepStory(1);v.onloadedmetadata=()=>{const bar=$('.sv-bars i.run',el);if(bar){bar.style.animation=`fill ${v.duration||8}s linear forwards`;if(SV&&SV.paused)bar.style.animationPlayState='paused'}}}else{SV.at=Date.now();SV.t=setTimeout(()=>stepStory(1),SV.left)}
  if(st.poll&&!hl){const bar=$('.sv-bars i.run',el);if(bar&&!v)bar.style.animationDuration='9s';rpc('story_poll',{p_story:st.id}).then(r=>{const b=$('#svpoll');if(b&&+b.dataset.id===st.id&&r)b.innerHTML=pollStoryHTML(st,r,mine)}).catch(()=>{})}
@@ -477,7 +478,7 @@ function svPause(why){if(!SV)return;SV.why=SV.why||new Set();SV.why.add(why);if(
  const v=$('#svv');if(v)try{v.pause()}catch(e){}const b=svBar();if(b)b.style.animationPlayState='paused';svPauseUI()}
 function svResume(why){if(!SV||!SV.why)return;SV.why.delete(why);if(!SV.paused||SV.why.size)return;SV.paused=false;
  const v=$('#svv');if(v)v.play().catch(()=>{});else{SV.at=Date.now();clearTimeout(SV.t);SV.t=setTimeout(()=>stepStory(1),SV.left)}const b=svBar();if(b)b.style.animationPlayState='running';svPauseUI()}
-function svPauseUI(){const b=$('#svpz'),el=$('#story');if(!b||!SV)return;const user=SV.why.has('user');b.innerHTML=ic(user?'play':'pause');b.setAttribute('aria-label',user?'გაგრძელება':'გაჩერება');el.classList.toggle('paused',!!SV.paused)}
+function svPauseUI(){const b=$('#svpz'),el=$('#story');if(!SV||!el)return;if(b){const user=SV.why.has('user');b.innerHTML=ic(user?'play':'pause');b.setAttribute('aria-label',user?'გაგრძელება':'გაჩერება')}el.classList.toggle('paused',!!SV.paused)}
 A.svpause=()=>{if(!SV)return;if(SV.why&&SV.why.has('user'))svResume('user');else svPause('user')};
 document.addEventListener('visibilitychange',()=>{if(!SV)return;if(document.hidden)svPause('hidden');else svResume('hidden')});
 /* press and hold anywhere on the picture: the story waits and the buttons step aside */
@@ -497,11 +498,14 @@ function stickersHTML(st,mine,hl){const L=Array.isArray(st.stickers)?st.stickers
 A.svuser=t=>{const u=t.dataset.u;closeStory();openPage('user',u)};
 setInterval(()=>{$$('#story .stkc').forEach(e=>{e.textContent=countTxt(e.dataset.at)})},30000);
 /* the last step before a story goes out: stickers are placed on it with a finger */
-function storyCompose(blob,type,extra){const C={st:[]},url=URL.createObjectURL(blob);
- layer(lhead('ისტორია')+`<div class="ph-body scmp"><div class="scbox" id="scbox">${type==='video'?`<video src="${url}" muted autoplay loop playsinline></video>`:`<img src="${url}" alt="">`}<div class="sclay" id="sclay"></div></div>
+const lpgHead=(t,btn)=>`<div class="ph-head lpg"><button class="ibtn" data-a="back" aria-label="უკან">${ic('back')}</button><h2>${t}</h2><span class="sp"></span>${btn||''}</div>`;
+const stPollPrev=p=>`<b>${esc(p.q||'გამოკითხვა')}</b>${(p.opts||[]).map(o=>`<span>${esc(o||'…')}</span>`).join('')}`;
+function storyCompose(blob,type,extra,back){const C={st:[]},url=URL.createObjectURL(blob);
+ layer(lpgHead('ისტორია',`<button class="btn lpgok" id="sc_ok">${ic('send')}გამოქვეყნება</button>`)+`<div class="ph-body scmp"><div class="scbox" id="scbox">${type==='video'?`<video src="${url}" muted autoplay loop playsinline></video>`:`<img src="${url}" alt="">`}${extra&&extra.poll?`<div class="scpoll">${stPollPrev(extra.poll)}</div>`:''}<div class="sclay" id="sclay"></div></div>
   <div class="sctools" role="group" aria-label="სტიკერები"><button type="button" data-st="mention">${ic('user')}მონიშვნა</button><button type="button" data-st="place">${ic('pin')}ადგილი</button><button type="button" data-st="count">${ic('timer')}უკუთვლა</button><button type="button" data-st="ask">${ic('help')}კითხვა</button></div>
-  <div id="scp"></div><p class="note">სტიკერი თითით გადაიტანე. მოსაშორებლად დააჭირე ×-ს.</p></div>
-  <div class="ph-foot"><span class="sp"></span><button class="btn" id="sc_ok">${ic('send')}გამოქვეყნება</button></div>`,()=>setTimeout(()=>URL.revokeObjectURL(url),4000));
+  <div id="scp"></div><p class="note">სტიკერი თითით გადაიტანე. მოსაშორებლად დააჭირე ×-ს.</p></div>`,()=>{setTimeout(()=>URL.revokeObjectURL(url),4000);if(!C.done&&back)setTimeout(back,0)});
+ /* back from here goes one step: to the text page it came from, if it came from one */
+ const fit=()=>{const b=$('#scbox');if(b)b.style.setProperty('--k',b.clientWidth/390)};fit();setTimeout(fit,60);
  const lay=$('#sclay'),box=$('#scbox'),pan=$('#scp');
  const draw=()=>{lay.innerHTML=C.st.map((x,i)=>`<div class="sst sst-${x.t}" data-i="${i}" style="${stkPos(x)}">${stickerInner(x,true)}<button type="button" class="stkx" data-rm="${i}" aria-label="მოშორება">${ic('x')}</button></div>`).join('')};
  const add=x=>{if(C.st.length>=6){toast('მაქსიმუმ 6 სტიკერი');return}x.x=.5;x.y=Math.min(.82,.28+C.st.length*.12);C.st.push(x);pan.innerHTML='';draw()};
@@ -519,7 +523,7 @@ function storyCompose(blob,type,extra){const C={st:[]},url=URL.createObjectURL(b
    pan.innerHTML=`<form class="scpan"><input class="field" id="sct" maxlength="40" placeholder="მაგ. ჩვენი ქორწილი"><div class="row2"><input class="field" id="scd" type="datetime-local" value="${loc}"><button class="btn sm">დამატება</button></div></form>`;
    $('form',pan).onsubmit=e=>{e.preventDefault();const ti=$('#sct').value.trim(),dv=$('#scd').value;if(!ti){toast('დაწერე, რას ითვლი');return}const at=new Date(dv);if(!(at>new Date())){toast('აირჩიე მომავალი დრო');return}add({t:'count',title:ti,at:at.toISOString()})};$('#sct').focus()}
   else if(t==='ask'){pan.innerHTML=`<form class="scpan row2"><input class="field" id="sca" maxlength="60" value="მკითხე რამე"><button class="btn sm">დამატება</button></form>`;$('form',pan).onsubmit=e=>{e.preventDefault();add({t:'ask',q:$('#sca').value.trim()||'მკითხე რამე'})};$('#sca').select()}});
- $('#sc_ok').onclick=async()=>{const b=$('#sc_ok');b.disabled=true;const ex=Object.assign({},extra||{});if(C.st.length)ex.stickers=C.st;await postStory(blob,type,ex);closeLayer()}}
+ $('#sc_ok').onclick=async()=>{const b=$('#sc_ok');b.disabled=true;const ex=Object.assign({},extra||{});if(C.st.length)ex.stickers=C.st;C.done=true;const ok=await postStory(blob,type,ex);if(ok===false){C.done=false;b.disabled=false;return}closeLayer()}}
 /* an answer or an emoji goes to the author's chat together with the story's picture */
 async function storyToChat(author,storyId,body,act){const c=await rpc('start_dm',{other:author});await q(sb.from('messages').insert({conv_id:c,sender:ME.id,body,kind:'text',media:{story:storyId,act}}));return c}
 function stepStory(d){if(!SV)return;const L=SVL();let i=SV.i,f=SV.f+d;if(f>=L[i].list.length){i++;f=0}else if(f<0){i--;if(i<0){i=0;f=0}else f=L[i].list.length-1}openStory(i,f)}
@@ -634,23 +638,25 @@ async function loadClose(){const el=$('#clb');if(!el)return;try{await loadFriend
 
 /* a story made of text on a colour, optionally with a poll (2 to 4 answers) */
 const STG=[['#A8164A','#5B0B2A'],['#2C7A55','#0F3D2A'],['#C98A12','#7A4A05'],['#3E5BD8','#1B2A70'],['#7A3FC2','#341565'],['#1D1724','#4A3A56']];
-A.storytext=()=>{const T={g:0,poll:false,opts:['კი','არა']};
- layer(lhead('ტექსტი ან გამოკითხვა')+`<div class="ph-body stc"><div class="stprev" id="stp"><span id="stpt">დაწერე რამე…</span></div>
-  <textarea class="field" id="st_t" rows="3" maxlength="200" placeholder="ტექსტი ისტორიისთვის" aria-label="ტექსტი"></textarea>
-  <div class="stgs" role="group" aria-label="ფერი">${STG.map((g,i)=>`<button type="button" data-g="${i}" style="--a:${g[0]};--b:${g[1]}" aria-label="ფერი ${i+1}" aria-pressed="${!i}"></button>`).join('')}</div>
-  <label class="chk"><input type="checkbox" id="st_p"><span>გამოკითხვის დამატება</span></label><div id="st_pf" hidden></div></div>
-  <div class="ph-foot">${emoBtnHTML('st_t')}<span class="sp"></span><button class="btn" id="st_ok">შემდეგი</button></div>`);
- const ta=$('#st_t'),pv=$('#stp'),pt=$('#stpt');
- const paint=()=>{const g=STG[T.g];pv.style.background=`linear-gradient(160deg,${g[0]},${g[1]})`;pt.textContent=ta.value.trim()||(T.poll?'':'დაწერე რამე…')};
+/* a text story, as the app's page: the words on a colour (a poll under them if wanted) as it will look, the six
+   colours, the text, the poll switch; "შემდეგი" goes to the stickers and back from there comes here again */
+A.storytext=()=>storyText();
+function storyText(T){T=T||{g:0,poll:false,q:'',text:'',opts:['კი','არა']};
+ layer(lpgHead('ტექსტი ან გამოკითხვა','<button class="btn lpgok" id="st_ok">შემდეგი</button>')+`<div class="ph-body stc"><div class="stprev" id="stp"><span id="stpt"></span><div class="stppoll" id="stpp" hidden></div></div>
+  <div class="stgs" role="group" aria-label="ფერი">${STG.map((g,i)=>`<button type="button" data-g="${i}" style="--a:${g[0]};--b:${g[1]}" aria-label="ფერი ${i+1}" aria-pressed="${i===T.g}"></button>`).join('')}</div>
+  <textarea class="field" id="st_t" rows="2" maxlength="300" placeholder="რას დაწერ?" aria-label="ტექსტი">${esc(T.text)}</textarea>
+  <label class="stsw"><b>გამოკითხვის დამატება</b><input type="checkbox" class="tgl" id="st_p"${T.poll?' checked':''}></label><div id="st_pf" hidden></div></div>`);
+ const ta=$('#st_t'),pv=$('#stp'),pt=$('#stpt'),pp=$('#stpp');
+ const paint=()=>{const g=STG[T.g];T.text=ta.value;pv.style.background=`linear-gradient(135deg,${g[0]},${g[1]})`;pt.textContent=ta.value.trim()||(T.poll?'':'დაწერე რამე…');pt.hidden=!pt.textContent;pp.hidden=!T.poll;if(T.poll)pp.innerHTML=stPollPrev({q:T.q.trim(),opts:T.opts.map(x=>x.trim())})};
  const pollUI=()=>{const f=$('#st_pf');f.hidden=!T.poll;if(!T.poll){f.innerHTML='';paint();return}
-  f.innerHTML=`<input class="field sq" id="st_q" maxlength="90" placeholder="კითხვა (მაგ. ხინკალი თუ მწვადი?)">${T.opts.map((o,i)=>`<div class="prow"><input class="field sq" data-o="${i}" maxlength="30" value="${esc(o)}" placeholder="პასუხი ${i+1}">${i>1?`<button type="button" class="ibtn sm" data-or="${i}" aria-label="წაშლა">${ic('x')}</button>`:''}</div>`).join('')}${T.opts.length<4?'<button type="button" class="btn sm ghost" id="st_add">პასუხის დამატება</button>':''}`;
-  $$('[data-o]',f).forEach(i=>i.oninput=()=>{T.opts[+i.dataset.o]=i.value});$$('[data-or]',f).forEach(b=>b.onclick=()=>{T.opts.splice(+b.dataset.or,1);pollUI()});const ad=$('#st_add');if(ad)ad.onclick=()=>{T.opts.push('');pollUI()};paint()};
+  f.innerHTML=`<input class="field" id="st_q" maxlength="80" placeholder="კითხვა (არასავალდებულო)" value="${esc(T.q)}">${T.opts.map((o,i)=>`<div class="prow"><input class="field" data-o="${i}" maxlength="30" value="${esc(o)}" placeholder="პასუხი ${i+1}">${i>1?`<button type="button" class="ibtn sm" data-or="${i}" aria-label="წაშლა">${ic('x')}</button>`:''}</div>`).join('')}${T.opts.length<4?`<button type="button" class="stadd1" id="st_add">${ic('plus')}პასუხის დამატება</button>`:''}`;
+  $('#st_q').oninput=e=>{T.q=e.target.value;paint()};$$('[data-o]',f).forEach(i=>i.oninput=()=>{T.opts[+i.dataset.o]=i.value;paint()});$$('[data-or]',f).forEach(b=>b.onclick=()=>{T.opts.splice(+b.dataset.or,1);pollUI()});const ad=$('#st_add');if(ad)ad.onclick=()=>{T.opts.push('');pollUI()};paint()};
  ta.oninput=paint;$$('.stgs button').forEach(b=>b.onclick=()=>{T.g=+b.dataset.g;$$('.stgs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));paint()});
- $('#st_p').onchange=e=>{T.poll=e.target.checked;pollUI()};paint();setTimeout(()=>ta.focus(),150);
+ $('#st_p').onchange=e=>{T.poll=e.target.checked;pollUI()};pollUI();
  $('#st_ok').onclick=async()=>{const text=ta.value.trim();let poll=null;
-  if(T.poll){const qv=($('#st_q')?.value||'').trim(),opts=T.opts.map(x=>x.trim()).filter(Boolean);if(opts.length<2){toast('გამოკითხვას მინიმუმ 2 პასუხი სჭირდება');return}poll={q:qv,opts}}
+  if(T.poll){const opts=T.opts.map(x=>x.trim()).filter(Boolean);if(opts.length<2){toast('გამოკითხვას მინიმუმ 2 პასუხი სჭირდება');return}poll={q:T.q.trim(),opts}}
   if(!text&&!poll){toast('დაწერე ტექსტი ან დაამატე გამოკითხვა');return}
-  const b=$('#st_ok');b.disabled=true;try{const blob=await textStoryImage(text,STG[T.g],!!poll);closeLayer();storyCompose(blob,'image',poll?{poll}:null)}catch(e){toast(errMsg(e));b.disabled=false}}};
+  const b=$('#st_ok');b.disabled=true;try{const blob=await textStoryImage(text,STG[T.g],!!poll);closeLayer();storyCompose(blob,'image',poll?{poll}:null,()=>storyText(T))}catch(e){toast(errMsg(e));b.disabled=false}}}
 async function textStoryImage(text,g,withPoll){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  const font=getComputedStyle(document.body).fontFamily||'sans-serif';try{await document.fonts?.ready}catch(e){}
  const gr=x.createLinearGradient(0,0,W*.4,H);gr.addColorStop(0,g[0]);gr.addColorStop(1,g[1]);x.fillStyle=gr;x.fillRect(0,0,W,H);
