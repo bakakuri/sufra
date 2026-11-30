@@ -168,8 +168,8 @@ class CommentInputBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.pc;
-    return Container(
-      decoration: BoxDecoration(color: c.surface, border: Border(top: BorderSide(color: c.line))),
+    return Glass(child: Container(
+      decoration: BoxDecoration(color: glassOf(c), border: Border(top: BorderSide(color: c.line))),
       child: SafeArea(
         top: false,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -228,6 +228,6 @@ class CommentInputBar extends StatelessWidget {
           ),
         ]),
       ),
-    );
+    ));
   }
 }

@@ -252,7 +252,6 @@ class _QuoteScreenState extends State<QuoteScreen> {
     return PopScope(
       canPop: !busy,
       child: Scaffold(
-        backgroundColor: c.surface,
         appBar: AppBar(
           toolbarHeight: 60,
           titleSpacing: 0,
@@ -614,7 +613,6 @@ class _EditPostScreenState extends State<EditPostScreen> {
         if (!did) _leave();
       },
       child: Scaffold(
-        backgroundColor: c.surface,
         appBar: AppBar(
           toolbarHeight: 60,
           titleSpacing: 0,

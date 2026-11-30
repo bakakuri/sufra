@@ -35,8 +35,8 @@ class PeeraTabBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.pc;
     final bottom = MediaQuery.paddingOf(context).bottom;
-    return Container(
-      decoration: BoxDecoration(color: c.surface, border: Border(top: BorderSide(color: c.line))),
+    return Glass(child: Container(
+      decoration: BoxDecoration(color: glassOf(c), border: Border(top: BorderSide(color: c.line))),
       padding: EdgeInsets.only(bottom: bottom),
       child: SizedBox(
         height: 60,
@@ -54,7 +54,7 @@ class PeeraTabBar extends StatelessWidget {
             ),
         ]),
       ),
-    );
+    ));
   }
 
   /// the red number: on a tab's icon, or on the round button's rim (not over its icon)

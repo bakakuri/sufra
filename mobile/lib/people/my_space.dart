@@ -338,7 +338,7 @@ class _StoryArchiveScreenState extends State<StoryArchiveScreen> {
               : const Center(child: CircularProgressIndicator()))
           : ListView(padding: const EdgeInsets.only(bottom: 28), children: [
               Container(
-                decoration: BoxDecoration(color: c.surface, border: Border(bottom: BorderSide(color: c.line))),
+                decoration: BoxDecoration(color: glassOf(c), border: Border(bottom: BorderSide(color: c.line))),
                 child: Row(children: [
                   for (final t in _archTabs)
                     Expanded(

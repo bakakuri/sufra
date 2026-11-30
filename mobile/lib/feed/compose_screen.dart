@@ -297,7 +297,6 @@ class _ComposeScreenState extends State<ComposeScreen> {
         if (!did) _leave();
       },
       child: Scaffold(
-        backgroundColor: c.surface,
         appBar: AppBar(
           toolbarHeight: 60,
           titleSpacing: 0,
@@ -543,7 +542,7 @@ class _ComposeScreenState extends State<ComposeScreen> {
           ),
           MentionSuggest(field: field),
           Container(
-            decoration: BoxDecoration(color: c.surface, border: Border(top: BorderSide(color: c.line))),
+            decoration: BoxDecoration(color: glassOf(c), border: Border(top: BorderSide(color: c.line))),
             child: SafeArea(
               top: false,
               child: Padding(

@@ -156,7 +156,6 @@ class _PhotoEditScreenState extends State<PhotoEditScreen> {
     final c = context.pc;
     final pic = RotatedBox(quarterTurns: turns, child: Image.memory(widget.src, gaplessPlayback: true));
     return Scaffold(
-      backgroundColor: c.surface,
       appBar: AppBar(
         toolbarHeight: 60,
         titleSpacing: 0,

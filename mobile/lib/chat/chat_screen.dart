@@ -1492,7 +1492,7 @@ class _ReplyBar extends StatelessWidget {
     return Container(
       key: const ValueKey('reply-bar'),
       padding: const EdgeInsets.fromLTRB(16, 6, 4, 2),
-      decoration: BoxDecoration(color: c.surface, border: Border(top: BorderSide(color: c.line))),
+      decoration: BoxDecoration(color: glassOf(c), border: Border(top: BorderSide(color: c.line))),
       child: Row(children: [
         PIcon(icon, size: 18, color: c.accent),
         const SizedBox(width: 8),
@@ -1551,7 +1551,7 @@ class _ComposerState extends State<_Composer> {
           ),
         );
     return Container(
-      decoration: BoxDecoration(color: c.surface, border: Border(top: BorderSide(color: c.line.withValues(alpha: .6)))),
+      decoration: BoxDecoration(color: glassOf(c), border: Border(top: BorderSide(color: c.line.withValues(alpha: .6)))),
       child: SafeArea(
         top: false,
         child: Padding(
@@ -1660,7 +1660,7 @@ class _RecordBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.pc, left = _ChatScreenState.recMax - ms;
     return Container(
-      decoration: BoxDecoration(color: c.surface, border: Border(top: BorderSide(color: c.line))),
+      decoration: BoxDecoration(color: glassOf(c), border: Border(top: BorderSide(color: c.line))),
       child: SafeArea(
         top: false,
         child: Padding(

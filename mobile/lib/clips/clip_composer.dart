@@ -109,7 +109,6 @@ class _ClipComposerState extends State<ClipComposer> {
     return PopScope(
       canPop: !busy,
       child: Scaffold(
-        backgroundColor: c.surface,
         appBar: AppBar(
           toolbarHeight: 60,
           titleSpacing: 0,

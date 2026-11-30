@@ -1,8 +1,6 @@
 // The site's bar at the top of every page: the logo and name (back to the feed), search, notifications, who looked at
 // me, all the services (making something is the round "+" on the feed). On the tabs it stands over them all and opens its pages inside the open tab; on a page
 // opened over the whole app it stands over that page.
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 
 import '../data/stores.dart';
@@ -11,7 +9,6 @@ import '../notes/notes_screen.dart';
 import '../people/person_screen.dart';
 import '../people/profile_parts.dart';
 import '../people/search_screen.dart';
-import '../ui/look.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 
@@ -28,7 +25,7 @@ class PeeraTopBar extends StatelessWidget {
 
     // frosted glass, as on the site: the background picture shows through it, so its top is not cut off by a solid strip
     final bar = Container(
-        decoration: BoxDecoration(color: c.surface.withValues(alpha: .74), border: Border(bottom: BorderSide(color: c.line.withValues(alpha: .45)))),
+        decoration: BoxDecoration(color: glassOf(c), border: Border(bottom: BorderSide(color: c.line.withValues(alpha: .45)))),
         child: SafeArea(
           bottom: false,
           child: SizedBox(
@@ -73,13 +70,7 @@ class PeeraTopBar extends StatelessWidget {
       );
     return Material(
       type: MaterialType.transparency,
-      child: ValueListenableBuilder<bool>(
-        valueListenable: ecoMode,
-        builder: (_, eco, child) => eco
-            ? ColoredBox(color: c.surface, child: child)
-            : ClipRect(child: BackdropFilter(filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18), child: child)),
-        child: bar,
-      ),
+      child: Glass(child: bar),
     );
   }
 }

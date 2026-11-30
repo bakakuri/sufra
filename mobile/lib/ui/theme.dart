@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -279,7 +280,7 @@ ThemeData peeraTheme(Brightness b) {
     textTheme: base.textTheme.apply(bodyColor: c.ink, displayColor: c.ink, fontFamily: fontBody, fontFamilyFallback: fontFallback),
     dividerColor: c.line,
     appBarTheme: AppBarTheme(
-      backgroundColor: c.surface,
+      backgroundColor: c.surface.withValues(alpha: .74),
       foregroundColor: c.ink,
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -333,3 +334,19 @@ ThemeData peeraTheme(Brightness b) {
     ),
   );
 }
+
+/// The site's frosted glass for bars (--glass: the surface at 74 %, blurred 18 px behind): the background picture shows
+/// through, so a bar never cuts it off with a solid strip. In eco mode only the see-through colour stays, as on the site.
+class Glass extends StatelessWidget {
+  const Glass({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+        valueListenable: ecoMode,
+        builder: (_, eco, ch) => eco ? ch! : ClipRect(child: BackdropFilter(filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18), child: ch)),
+        child: child,
+      );
+}
+
+/// the colour of the site's glass bars
+Color glassOf(PeeraColors c) => c.surface.withValues(alpha: .74);
