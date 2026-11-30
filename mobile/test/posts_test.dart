@@ -44,14 +44,14 @@ Future<void> _to(WidgetTester t, String key) async {
   await settle(t);
 }
 
-/// the usual feed with a group's post and a note on top
+/// the usual feed with a note and a group's post on top
 class _KindsApi extends FakeApi {
   @override
   Future<List<Post>> feed({List<String>? authors, String? before, int limit = 15}) async {
     final now = DateTime.now();
     return [
-      Post(id: 801, author: mariam.id, ap: mariam, createdAt: now.subtract(const Duration(minutes: 9)), cursor: '', body: 'შაბათს ყაზბეგზე მივდივართ, ვინ მოდის?', media: [FakeApi.img('hills', 480, 600)], groupId: 5, groupName: 'მთის მოყვარულები'),
       Post(id: 802, author: giorgi.id, ap: giorgi, createdAt: now.subtract(const Duration(minutes: 50)), cursor: '', body: 'ისტორია · მე-12 საუკუნე, მოკლედ', tags: const ['კონსპექტი']),
+      Post(id: 801, author: mariam.id, ap: mariam, createdAt: now.subtract(const Duration(minutes: 9)), cursor: '', body: 'შაბათს ყაზბეგზე მივდივართ, ვინ მოდის?', media: [FakeApi.img('hills', 480, 600)], groupId: 5, groupName: 'მთის მოყვარულები'),
       ...await super.feed(authors: authors, before: before, limit: limit),
     ];
   }
