@@ -5176,7 +5176,7 @@ body.wide .side-l,body.wide .side-r{background:var(--veil)}
 .dhero{padding:18px;border-radius:20px;background:linear-gradient(135deg,#FF5F7E,#8B5CF6);color:#fff;margin:0 0 4px}
 .dhero h2{color:#fff;font-size:21px;font-weight:800;margin:0 0 6px}.dhero p{color:rgb(255 255 255/.95);font-size:14px;line-height:1.45;margin:0}
 .dsform .fld{gap:8px}.dsform .dlab{display:block;font-size:15px;font-weight:800;color:var(--ink);margin-top:10px}
-.dchoice{display:flex;gap:8px}.dchoice button{flex:1;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;font-size:15px}
+.dchoice{display:flex;gap:8px}.dchoice button{flex:1;height:46px;display:grid;place-items:center;text-align:center;padding:0 6px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;font-size:15px}
 .dchoice button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .dsform textarea{min-height:84px}.dcount{align-self:flex-end;color:var(--muted);font-size:12px}
 .dlabr{display:flex;align-items:flex-end;justify-content:space-between}.dlabr small{color:var(--muted);font-weight:700}
