@@ -11,6 +11,7 @@ import '../data/stores.dart';
 import '../people/person_screen.dart';
 import '../people/profile_parts.dart';
 import '../profile/profile.dart';
+import '../study/study.dart' show LibraryScreen;
 import '../ui/format.dart';
 import '../ui/icons.dart';
 import '../ui/look.dart';
@@ -268,12 +269,6 @@ class _Head extends StatelessWidget {
     final tags = <Widget>[
       if (sponsored) const _Tag('რეკლამა', warn: true),
       if (post.byPage) const _Tag('არხი'),
-      if (post.groupName != null)
-        GestureDetector(
-          key: ValueKey('gtag-${post.id}'),
-          onTap: post.groupId == null ? null : () => openPage(context, GroupScreen(id: post.groupId!), full: true),
-          child: _Tag(post.groupName!),
-        ),
       if (post.placeName != null) _Tag('📍 ${post.placeName}'),
       if (postOverrides.modHidden[post.id] ?? post.hidden) const _Tag('დამალულია', warn: true),
       if (post.pending) _Tag('ელოდება დამტკიცებას', warn: true),
@@ -288,13 +283,39 @@ class _Head extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTap: () => openPerson(context, who),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              // where it is from: "name ▸ the group" (the group's name opens it)
               Row(children: [
                 Flexible(child: NameLine(who, size: 15)),
+                if (post.groupName != null) ...[
+                  Padding(padding: const EdgeInsets.symmetric(horizontal: 3), child: PIcon('chev', size: 14, color: c.muted)),
+                  Flexible(
+                    child: GestureDetector(
+                      key: ValueKey('gname-${post.id}'),
+                      onTap: post.groupId == null ? null : () => openPage(context, GroupScreen(id: post.groupId!), full: true),
+                      child: Text(post.groupName!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.ink, fontWeight: FontWeight.w800, fontSize: 15)),
+                    ),
+                  ),
+                ],
                 for (final t in tags) Padding(padding: const EdgeInsets.only(left: 6), child: t),
               ]),
               const SizedBox(height: 2),
-              Text('${_picWords(post)}${ago(post.createdAt)}${post.edited ? ' · რედაქტირებული' : ''}${post.topic != null ? ' · # ${post.topic}' : ''}',
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.muted, fontSize: 12.5)),
+              // what it is: a photo, a clip, a note (the word opens the notes), a poll…
+              Builder(builder: (context) {
+                final k = _kindOf(post), st = TextStyle(color: c.muted, fontSize: 12.5);
+                return Row(children: [
+                  Text(k.$1, style: st),
+                  if (k.$2 != null)
+                    GestureDetector(
+                      key: ValueKey('pkind-${post.id}'),
+                      onTap: () => openPage(context, LibraryScreen(kind: k.$3!), full: true),
+                      child: Text(k.$2!, style: st.copyWith(color: c.accent, fontWeight: FontWeight.w700)),
+                    ),
+                  Flexible(
+                    child: Text(' · ${ago(post.createdAt)}${post.edited ? ' · რედაქტირებული' : ''}${post.topic != null ? ' · # ${post.topic}' : ''}',
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: st),
+                  ),
+                ]);
+              }),
             ]),
           ),
         ),
@@ -304,12 +325,23 @@ class _Head extends StatelessWidget {
   }
 }
 
-/// a post that tells of a new profile picture or cover says so beside the time
-String _picWords(Post p) => switch (p.media.isEmpty ? null : p.media.first.pic) {
-      'avatar' => 'განაახლა პროფილის ფოტო · ',
-      'cover' => 'განაახლა ფონის ფოტო · ',
-      _ => '',
-    };
+/// What a post is, said under the name as on Facebook (feed.js postKind): the words, a word that opens its library
+/// (a note, a tip) and which library.
+(String, String?, String?) _kindOf(Post p) {
+  final pic = p.media.isEmpty ? null : p.media.first.pic;
+  if (pic == 'avatar') return ('განაახლა პროფილის ფოტო', null, null);
+  if (pic == 'cover') return ('განაახლა ფონის ფოტო', null, null);
+  if (p.tags.contains('კონსპექტი')) return ('დაწერა ', 'კონსპექტი', 'notes');
+  if (p.tags.contains('რჩევა')) return ('გააზიარა ', 'სასწავლო რჩევა', 'tips');
+  if (p.isClip) return ('ატვირთა კლიპი', null, null);
+  if (p.poll != null) return ('შექმნა გამოკითხვა', null, null);
+  final vd = p.media.where((m) => m.isVideo).length, im = p.media.length - vd;
+  if (vd > 0 && im > 0) return ('ატვირთა ${p.media.length} ფაილი', null, null);
+  if (vd > 0) return (vd > 1 ? 'ატვირთა $vd ვიდეო' : 'ატვირთა ვიდეო', null, null);
+  if (im > 0) return (im > 1 ? 'ატვირთა $im ფოტო' : 'ატვირთა ფოტო', null, null);
+  if (p.repostOf != null) return ('გააზიარა პოსტი', null, null);
+  return ('დაწერა პოსტი', null, null);
+}
 
 /// a new profile picture: big and round on the person's own colour, as Facebook shows it; a tap opens it
 class _NewAvatar extends StatelessWidget {

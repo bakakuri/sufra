@@ -5110,3 +5110,20 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #app{background:none}
 body.wide::before{background-size:auto 100%}
 body.wide .kuhub .kutile{aspect-ratio:auto;min-height:100px}
+/* where a post is from and what it is, as on Facebook */
+.pwn .pwarr{display:inline-grid;color:var(--muted)}.pwn .pwarr svg{width:14px;height:14px}
+.pwn .pgrp b{font-weight:800}
+.pwtime .pwk{display:inline;padding:0;background:none;border:0;color:var(--wine);font:inherit;font-weight:700;cursor:pointer}
+.pwtime .pwk:hover{text-decoration:underline}
+
+/* the background moves, slowly and softly: the picture breathes, and light bubbles rise along the sides, swaying a little;
+   still for those who asked for less motion and in the economy mode */
+@keyframes bgbreath{0%,100%{transform:scale(1.02) translate3d(0,0,0)}50%{transform:scale(1.055) translate3d(0,-1.2%,0)}}
+@keyframes bgrise{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-100vh,0)}}
+@keyframes bgsway{from{translate:-6px 0}to{translate:6px 0}}
+body::before{animation:bgbreath 28s ease-in-out infinite;will-change:transform}
+body::after{content:"";position:fixed;left:0;right:0;top:0;height:200vh;z-index:-1;pointer-events:none;background-image:radial-gradient(circle 26px at 4% 12%,rgb(255 255 255/.38) 0,rgb(206 186 255/.20) 62%,rgb(168 132 245/.34) 90%,rgb(168 132 245/0) 100%),radial-gradient(circle 34px at 94% 22%,rgb(255 255 255/.38) 0,rgb(206 186 255/.20) 62%,rgb(168 132 245/.34) 90%,rgb(168 132 245/0) 100%),radial-gradient(circle 16px at 9% 38%,rgb(255 255 255/.38) 0,rgb(206 186 255/.20) 62%,rgb(168 132 245/.34) 90%,rgb(168 132 245/0) 100%),radial-gradient(circle 22px at 89% 47%,rgb(255 255 255/.38) 0,rgb(206 186 255/.20) 62%,rgb(168 132 245/.34) 90%,rgb(168 132 245/0) 100%),radial-gradient(circle 30px at 3% 63%,rgb(255 255 255/.38) 0,rgb(206 186 255/.20) 62%,rgb(168 132 245/.34) 90%,rgb(168 132 245/0) 100%),radial-gradient(circle 18px at 96% 71%,rgb(255 255 255/.38) 0,rgb(206 186 255/.20) 62%,rgb(168 132 245/.34) 90%,rgb(168 132 245/0) 100%),radial-gradient(circle 22px at 12% 84%,rgb(255 255 255/.38) 0,rgb(206 186 255/.20) 62%,rgb(168 132 245/.34) 90%,rgb(168 132 245/0) 100%),radial-gradient(circle 28px at 86% 92%,rgb(255 255 255/.38) 0,rgb(206 186 255/.20) 62%,rgb(168 132 245/.34) 90%,rgb(168 132 245/0) 100%),radial-gradient(circle 10px at 20% 55%,rgb(255 255 255/.38) 0,rgb(206 186 255/.20) 62%,rgb(168 132 245/.34) 90%,rgb(168 132 245/0) 100%),radial-gradient(circle 12px at 80% 30%,rgb(255 255 255/.38) 0,rgb(206 186 255/.20) 62%,rgb(168 132 245/.34) 90%,rgb(168 132 245/0) 100%),radial-gradient(circle 14px at 15% 5%,rgb(255 255 255/.38) 0,rgb(206 186 255/.20) 62%,rgb(168 132 245/.34) 90%,rgb(168 132 245/0) 100%),radial-gradient(circle 9px at 92% 58%,rgb(255 255 255/.38) 0,rgb(206 186 255/.20) 62%,rgb(168 132 245/.34) 90%,rgb(168 132 245/0) 100%);background-size:100% 100vh;background-repeat:repeat-y;animation:bgrise 70s linear infinite,bgsway 9s ease-in-out infinite alternate;will-change:transform}
+:root[data-theme="dark"] body::after{opacity:.35}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body::after{opacity:.35}}
+@media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+html.eco body::before,html.eco body::after{animation:none}

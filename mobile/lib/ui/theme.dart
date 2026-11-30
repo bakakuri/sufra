@@ -1,4 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
+import 'look.dart';
 
 /// The site's colours (css/base.css), light and dark: a cool clean base, one indigo accent, amber for highlights.
 @immutable
@@ -101,24 +105,124 @@ class PeeraColors extends ThemeExtension<PeeraColors> {
   }
 }
 
+/// The background moves slowly and softly (as on the site): the picture breathes and light bubbles rise along the sides,
+/// swaying a little. Off in the tests (they wait for a still screen), in the economy mode and when the phone asks for
+/// less motion.
+bool backdropMoves = true;
+
 /// The background picture of every page, as on the site: purple and gold waves at the top and the bottom, soft bubbles
 /// at the sides, on the page colour; in the dark it shows faintly.
-class PeeraBackdrop extends StatelessWidget {
+class PeeraBackdrop extends StatefulWidget {
   const PeeraBackdrop({super.key, required this.child});
   final Widget child;
   static const picture = AssetImage('assets/bg/peera-bg.webp');
 
   @override
+  State<PeeraBackdrop> createState() => _PeeraBackdropState();
+}
+
+class _PeeraBackdropState extends State<PeeraBackdrop> with SingleTickerProviderStateMixin {
+  // one slow round of 70 seconds: the bubbles rise once, the picture breathes in and out a few times
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 70));
+  bool _on = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ecoMode.addListener(_sync);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync(rebuild: false);
+  }
+
+  void _sync({bool rebuild = true}) {
+    if (!mounted) return;
+    final on = backdropMoves && !ecoMode.value && !MediaQuery.disableAnimationsOf(context);
+    if (on == _on) return;
+    _on = on;
+    if (on) {
+      _c.repeat();
+    } else {
+      _c.stop();
+    }
+    if (rebuild) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    ecoMode.removeListener(_sync);
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = context.pc, dark = Theme.of(context).brightness == Brightness.dark;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.bg,
-        image: DecorationImage(image: picture, fit: BoxFit.fill, opacity: dark ? .55 : 1),
-      ),
-      child: child,
+    final picture = RepaintBoundary(child: Image(image: PeeraBackdrop.picture, fit: BoxFit.fill, opacity: AlwaysStoppedAnimation<double>(dark ? .55 : 1.0)));
+    return ColoredBox(
+      color: c.bg,
+      child: Stack(fit: StackFit.expand, children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: !_on
+                ? Transform.scale(scale: 1.02, child: picture)
+                : AnimatedBuilder(
+                    animation: _c,
+                    child: picture,
+                    builder: (_, pic) {
+                      // the picture breathes: a little bigger and higher, then back, about every 28 seconds
+                      final b = .5 - .5 * math.cos(_c.value * 2 * math.pi * 2.5);
+                      return Transform.translate(offset: Offset(0, -10 * b), child: Transform.scale(scale: 1.02 + .035 * b, child: pic));
+                    },
+                  ),
+          ),
+        ),
+        if (_on) Positioned.fill(child: IgnorePointer(child: RepaintBoundary(child: CustomPaint(painter: _Bubbles(_c, dark))))),
+        widget.child,
+      ]),
     );
   }
+}
+
+/// light bubbles rising along the sides of the screen, each swaying a little on its way up
+class _Bubbles extends CustomPainter {
+  _Bubbles(this.t, this.dark) : super(repaint: t);
+  final Animation<double> t;
+  final bool dark;
+  // where across (0–1), how big, where on its way at the start, how fast (rounds per 70 s)
+  static const _b = [
+    (.04, 26.0, .12, 1.0), (.94, 34.0, .22, 1.0), (.09, 16.0, .38, 2.0), (.89, 22.0, .47, 1.0), (.03, 30.0, .63, 1.0), (.96, 18.0, .71, 2.0),
+    (.12, 22.0, .84, 1.0), (.86, 28.0, .92, 1.0), (.20, 10.0, .55, 2.0), (.80, 12.0, .30, 2.0), (.15, 14.0, .05, 1.0), (.92, 9.0, .58, 2.0),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final a = dark ? .35 : 1.0;
+    for (final (x, r, at, speed) in _b) {
+      final p = (at + t.value * speed) % 1;
+      // from below the bottom to above the top; faint at both ends
+      final y = size.height * (1.1 - p * 1.25), fade = math.min(1.0, math.min(p, 1 - p) * 6);
+      final cx = size.width * x + 6 * math.sin((t.value * speed * 8 + at * 6) * math.pi);
+      final o = Offset(cx, y), k = a * fade;
+      canvas.drawCircle(
+        o,
+        r,
+        Paint()
+          ..shader = RadialGradient(colors: [
+            Color.fromRGBO(255, 255, 255, .38 * k),
+            Color.fromRGBO(206, 186, 255, .20 * k),
+            Color.fromRGBO(168, 132, 245, .34 * k),
+            const Color.fromRGBO(168, 132, 245, 0),
+          ], stops: const [0, .62, .9, 1]).createShader(Rect.fromCircle(center: o, radius: r)),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Bubbles old) => old.dark != dark;
 }
 
 /// a page's usual way in and out, with the background picture under the page

@@ -25,9 +25,20 @@ document.addEventListener('load',e=>{const im=e.target;if(!im||im.tagName!=='IMG
 const pmedia=p=>(Array.isArray(p.media)?p.media:[]).filter(m=>m&&/^https?:|^data:/.test(String(m.url||'')));
 /* a post that tells of a new profile picture or cover (the app marks its photo) says so beside the time */
 const picWords=p=>{const m=Array.isArray(p.media)?p.media[0]:null;return m&&m.pic==='avatar'?'განაახლა პროფილის ფოტო · ':m&&m.pic==='cover'?'განაახლა ფონის ფოტო · ':''};
-function whoHTML(p,u,pg){const tags=`${p.grp?`<button class="ptag" data-a="group" data-id="${p.grp.id}">${esc(p.grp.name)}</button>`:''}${p.pl?`<button class="ptag plc" data-a="page" data-p="place" data-arg="${p.pl.id}">📍 ${esc(p.pl.name)}</button>`:''}${p.hidden?'<span class="ptag warn">დამალულია</span>':''}${p.pending?'<span class="ptag warn">ელოდება დამტკიცებას</span>':''}${p.ad?'<span class="ptag ad">რეკლამა</span>':''}`;
- return pg?`<button class="pwho" data-a="pagev" data-id="${pg.id}" aria-label="${esc(pg.name)}">${avAny({n:pg.name,h:pg.hue,u:pg.avatar_url},38).replace('class="av"','class="av sq"')}</button><span class="pwt"><span class="pwn"><button class="pname" data-a="pagev" data-id="${pg.id}"><b>${esc(pg.name)}${pg.verified?vb({verified:1}):''}</b></button><span class="ptag">${pg.kind==='business'?'ბიზნესი':'არხი'}</span>${tags}</span><span class="pwtime">${ago(p.created_at)}${p.edited_at?' · რედაქტირებული':''}</span></span>`
-  :`<button class="pwho" data-a="user" data-u="${u.id}" aria-label="${esc(u.name)}">${avR(u,40)}</button><span class="pwt"><span class="pwn"><button class="pname" data-a="user" data-u="${u.id}"><b>${esc(u.name)}${vb(u)}</b></button>${tags}</span><span class="pwtime">${picWords(p)}${ago(p.created_at)}${p.edited_at?' · რედაქტირებული':''}</span></span>`}
+/* what a post is, said under the name as on Facebook: a photo or a few, a video, a clip, a note, a tip, a poll, a link,
+   a shared post, a new profile picture; a note or a tip opens its library */
+function postKind(p){const m=pmedia(p),im=m.filter(x=>x.type==='image').length,vd=m.filter(x=>x.type==='video').length,t=p.tags||[],pic=Array.isArray(p.media)&&p.media[0]&&p.media[0].pic;
+ if(pic==='avatar')return 'განაახლა პროფილის ფოტო';if(pic==='cover')return 'განაახლა ფონის ფოტო';
+ if(t.includes('კონსპექტი'))return `დაწერა <button class="pwk" data-a="page" data-p="notes">კონსპექტი</button>`;
+ if(t.includes('რჩევა'))return `გააზიარა <button class="pwk" data-a="page" data-p="tips">სასწავლო რჩევა</button>`;
+ if(p.is_clip)return 'ატვირთა კლიპი';if(p.poll&&Array.isArray(p.poll.opts))return 'შექმნა გამოკითხვა';
+ if(vd&&im)return `ატვირთა ${m.length} ფაილი`;if(vd)return vd>1?`ატვირთა ${vd} ვიდეო`:'ატვირთა ვიდეო';if(im)return im>1?`ატვირთა ${im} ფოტო`:'ატვირთა ფოტო';
+ if(p.repost_of)return 'გააზიარა პოსტი';if(p.link)return 'გააზიარა ბმული';return 'დაწერა პოსტი'}
+/* where a post is from, by the name: "name ▸ the group" (the group's name opens it) */
+const pwGroup=p=>p.grp?`<span class="pwarr" aria-hidden="true">${ic('chev')}</span><button class="pname pgrp" data-a="group" data-id="${p.grp.id}" aria-label="ჯგუფი ${esc(p.grp.name)}"><b>${esc(p.grp.name)}</b></button>`:'';
+function whoHTML(p,u,pg){const tags=`${p.pl?`<button class="ptag plc" data-a="page" data-p="place" data-arg="${p.pl.id}">📍 ${esc(p.pl.name)}</button>`:''}${p.hidden?'<span class="ptag warn">დამალულია</span>':''}${p.pending?'<span class="ptag warn">ელოდება დამტკიცებას</span>':''}${p.ad?'<span class="ptag ad">რეკლამა</span>':''}`;
+ return pg?`<button class="pwho" data-a="pagev" data-id="${pg.id}" aria-label="${esc(pg.name)}">${avAny({n:pg.name,h:pg.hue,u:pg.avatar_url},38).replace('class="av"','class="av sq"')}</button><span class="pwt"><span class="pwn"><button class="pname" data-a="pagev" data-id="${pg.id}"><b>${esc(pg.name)}${pg.verified?vb({verified:1}):''}</b></button><span class="ptag">${pg.kind==='business'?'ბიზნესი':'არხი'}</span>${tags}</span><span class="pwtime">${postKind(p)} · ${ago(p.created_at)}${p.edited_at?' · რედაქტირებული':''}</span></span>`
+  :`<button class="pwho" data-a="user" data-u="${u.id}" aria-label="${esc(u.name)}">${avR(u,40)}</button><span class="pwt"><span class="pwn"><button class="pname" data-a="user" data-u="${u.id}"><b>${esc(u.name)}${vb(u)}</b></button>${pwGroup(p)}${tags}</span><span class="pwtime">${postKind(p)} · ${ago(p.created_at)}${p.edited_at?' · რედაქტირებული':''}</span></span>`}
 /* grading: only for photos, never for your own post (you still see the average) */
 function gradeHTML(p,s){if(!pmedia(p).some(x=>x.type==='image'))return '';const sum=s.grade_n?`<em>საშ. ${s.grade_avg} · ${s.grade_n}</em>`:'';
  if(p.author===ME.id)return sum?`<div class="grade mine"><span>შეფასება</span>${sum}</div>`:'';
