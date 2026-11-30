@@ -70,16 +70,17 @@ void main() {
     expect(find.byKey(const ValueKey('gname-101')), findsNothing);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/04c-feed-kinds-light.png'));
 
-    await _tap(t, 'gname-801');
-    expect(find.byType(GroupScreen), findsOneWidget);
-    await _back(t);
-    expect(find.byType(GroupScreen), findsNothing);
-
     await _tap(t, 'pkind-802');
     expect(find.byType(LibraryScreen), findsOneWidget);
     await _back(t);
     expect(find.byType(LibraryScreen), findsNothing);
     expect(find.byKey(const ValueKey('pkind-802')), findsOneWidget);
+
+    await _tap(t, 'gname-801');
+    expect(find.byType(GroupScreen), findsOneWidget);
+    await _back(t);
+    expect(find.byType(GroupScreen), findsNothing);
+    expect(find.byKey(const ValueKey('gname-801')), findsOneWidget);
   });
 
   testWidgets('sharing a post: a repost, with my own words, in a message, to my story', (t) async {
