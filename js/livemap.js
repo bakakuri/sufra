@@ -111,7 +111,7 @@ const LMS={
  osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'},
  dem:{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,maxzoom:15,encoding:'terrarium',attribution:'რელიეფი: Mapzen, AWS Open Data'},
  ofm:{type:'vector',url:'https://tiles.openfreemap.org/planet',attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles'}};
-const LM_MODES=[['sat','სატელიტი'],['3d','3D'],['map','რუკა']];
+const LM_MODES=[['sat','სატელიტი'],['map','რუკა']];
 const LM_LOC={'NavigationControl.ZoomIn':'გადიდება','NavigationControl.ZoomOut':'დაპატარავება','NavigationControl.ResetBearing':'ჩრდილოეთისკენ','AttributionControl.ToggleAttribution':'წყაროები','Map.Title':'რუკა','Marker.Title':'ადგილი','GlobeControl.Enable':'გლობუსი','GlobeControl.Disable':'ბრტყელი რუკა'};
 const LM={map:null,mk:new Map(),self:null,rows:[],t:null,tok:0,mode:'sat',fit:false,fol:null,loaded:false,ready:false};
 const lmLive=r=>Date.now()-new Date(r.updated_at).getTime()<180000;
@@ -132,11 +132,12 @@ function lmStyle(mode){const st={version:8,projection:{type:'globe'},sources:{},
 
 PG.map={cls:'is-map',r(){lmPage()}};
 function lmPage(){lmClose();const m=store.get('lmmode','sat');LM.mode=LM_MODES.some(x=>x[0]===m)?m:'sat';LM.fit=false;LM.fol=null;LM.rows=[];LM.loaded=false;LM.ready=false;
- view.innerHTML=pgHead('ლაივ რუკა',`<button class="btn sm" data-a="lmshare">${ic('locate')}<span id="lmsb">${LOC.on?'ჩემი ლოკაცია':'გაზიარება'}</span></button>`)+`<div class="lmw" id="lmw">
+ /* as the app's map: the map under the Peera bar, a round back button, the satellite / map switch, the people and the share card at the bottom */
+ view.innerHTML=`<h1 class="sr">ლაივ რუკა</h1><div class="lmw" id="lmw"><button class="lm-back" data-a="back" aria-label="უკან">${ic('back')}</button>
   <div id="lmap" class="lmap"></div>
   <div class="seg lm-modes" role="group" aria-label="რუკის ხედი">${LM_MODES.map(([k,l])=>`<button data-a="lmmode" data-k="${k}" aria-pressed="${k===LM.mode}">${l}</button>`).join('')}</div>
   <div class="lm-ctl"><button class="lm-b" data-a="lmme" aria-label="ჩემი ადგილი">${ic('locate')}</button><button class="lm-b" data-a="lmglobe" aria-label="მთელი დედამიწა">${ic('globe')}</button></div>
-  <div class="lm-bot"><div id="lmbar"></div><div class="lm-ppl" id="lmppl" role="list" aria-label="ვინ ჩანს რუკაზე"></div></div>
+  <div class="lm-bot"><div class="lm-ppl" id="lmppl" role="list" aria-label="ვინ ჩანს რუკაზე"></div><div id="lmbar"></div></div>
   <div class="lm-load" id="lmload"><span class="spin" aria-label="რუკა იტვირთება"></span></div></div>`;
  S.chanCleanup=lmClose;lmBar();lmRows();LM.t=setInterval(()=>{if(!document.hidden)lmRows()},10000);
  mlLoad().then(lmInit).catch(lmFail)}
@@ -145,7 +146,7 @@ function lmClose(){clearInterval(LM.t);LM.t=null;LM.tok++;for(const m of LM.mk.v
  if(LM.map){const m=LM.map;LM.map=null;try{m.remove()}catch(e){}}}
 function lmInit(){const el=$('#lmap');if(!el||LM.map||!S.page||S.page.id!=='map')return;let map;
  try{map=new maplibregl.Map({container:el,style:lmStyle(LM.mode),center:[43.4,42.1],zoom:1.3,pitch:0,maxPitch:78,attributionControl:false,locale:LM_LOC,fadeDuration:150})}catch(e){lmFail();return}
- LM.map=map;map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');map.addControl(new maplibregl.AttributionControl({compact:true}),'top-left');
+ LM.map=map;if(document.body.classList.contains('wide'))map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-left');
  map.on('error',()=>{});/* a picture that did not come is simply missing */
  map.on('load',()=>{const l=$('#lmload');if(l)l.hidden=true;LM.ready=true;if(LM.mode==='3d')map.easeTo({pitch:55,duration:0});lmDraw()});
  map.on('dragstart',()=>{LM.fol=null});
