@@ -2,13 +2,17 @@
 // deleting), @mentions and the composer's extras, search and a topic's page.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:peera/community/groups.dart';
+import 'package:peera/data/models.dart';
 import 'package:peera/feed/comments_sheet.dart';
 import 'package:peera/feed/compose_screen.dart';
 import 'package:peera/feed/post_actions.dart';
 import 'package:peera/feed/tag_screen.dart';
 import 'package:peera/people/search_screen.dart';
+import 'package:peera/study/study.dart';
 import 'package:peera/ui/stickers.dart';
 
+import 'fake_api.dart';
 import 'helpers.dart';
 
 Future<void> _back(WidgetTester t) async {
@@ -40,8 +44,43 @@ Future<void> _to(WidgetTester t, String key) async {
   await settle(t);
 }
 
+/// the usual feed with a group's post and a note on top
+class _KindsApi extends FakeApi {
+  @override
+  Future<List<Post>> feed({List<String>? authors, String? before, int limit = 15}) async {
+    final now = DateTime.now();
+    return [
+      Post(id: 801, author: mariam.id, ap: mariam, createdAt: now.subtract(const Duration(minutes: 9)), cursor: '', body: 'შაბათს ყაზბეგზე მივდივართ, ვინ მოდის?', media: [FakeApi.img('hills', 480, 600)], groupId: 5, groupName: 'მთის მოყვარულები'),
+      Post(id: 802, author: giorgi.id, ap: giorgi, createdAt: now.subtract(const Duration(minutes: 50)), cursor: '', body: 'ისტორია · მე-12 საუკუნე, მოკლედ', tags: const ['კონსპექტი']),
+      ...await super.feed(authors: authors, before: before, limit: limit),
+    ];
+  }
+}
+
 void main() {
   setUpAll(useTestImages);
+
+  testWidgets("a post says what it is and where it is from; the group's name and the note's word open them", (t) async {
+    phone(t);
+    await shell(t, api: _KindsApi());
+    expect(find.byKey(const ValueKey('gname-801')), findsOneWidget);
+    expect(find.text('ატვირთა ფოტო'), findsWidgets);
+    expect(find.byKey(const ValueKey('pkind-802')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('pkind-802')), matching: find.text('კონსპექტი')), findsOneWidget);
+    expect(find.byKey(const ValueKey('gname-101')), findsNothing);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/04c-feed-kinds-light.png'));
+
+    await _tap(t, 'gname-801');
+    expect(find.byType(GroupScreen), findsOneWidget);
+    await _back(t);
+    expect(find.byType(GroupScreen), findsNothing);
+
+    await _tap(t, 'pkind-802');
+    expect(find.byType(LibraryScreen), findsOneWidget);
+    await _back(t);
+    expect(find.byType(LibraryScreen), findsNothing);
+    expect(find.byKey(const ValueKey('pkind-802')), findsOneWidget);
+  });
 
   testWidgets('sharing a post: a repost, with my own words, in a message, to my story', (t) async {
     phone(t);
