@@ -237,7 +237,8 @@ R.games=()=>{if(S.game&&GAME[S.game])return GAME[S.game].render();g3Warm();
 const G3W={p:null,ready:false,fail:false};
 const g3Pref=()=>{const v=store.get('g3d',null);return v===null?!ECO():!!v};
 const g3Can=()=>!G3W.fail&&!!window.WebGLRenderingContext;
-const g3Want=()=>g3Pref()&&g3Can();
+/* the joker's table is the app's picture, never 3D */
+const g3Want=()=>!((S.game==='joker'||S.game==='nardi')&&S.tab==='games'||S.page&&S.page.id==='jktable')&&g3Pref()&&g3Can();
 function g3On(){if(!g3Want())return false;if(G3W.ready)return true;g3Load();return false}
 /* while the games list is open, the 3D engine is fetched and its programs compiled when the phone has nothing else to do,
    so the first game opens without that wait */

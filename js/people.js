@@ -284,14 +284,14 @@ const NOTE_TXT={weekly:r=>`შენი კვირა: ${weekParts(r).join(' �
    thing as one line ("ა, ბ და კიდევ 3"), one person on many things too; each face with its kind's sign; the unread
    tinted with a dot until opened; "…" on each marks it read or unread, removes it or turns that kind off; a friend
    request answered in place; older ones on request. Opening the page only clears the bell's number. */
-const NT={rows:[],f:'all',prev:null,more:true,busy:false,at:0};
+const NTF={rows:[],f:'all',prev:null,more:true,busy:false,at:0};
 const ntSeenKey=()=>'nseen_'+ME.id;
 function ntTarget(n){const r=n.ref||{},v=x=>r[x]==null?'':String(r[x]);
  switch(n.kind){case 'react':case 'comment':case 'grade_plus':case 'repost':return v('post')?'p'+v('post'):null;case 'comment_like':return 'c'+(v('comment')||v('post'));case 'story_react':return 's'+v('story');case 'album_photo':return v('album')?'a'+v('album'):null;case 'msg_react':return v('conv')?'v'+v('conv'):null;case 'friend_ok':return 'f'}return null}
 const NT_MANY=new Set(['react','comment_like','grade_plus','story_react']),NT_EMO=new Set(['react','story_react','msg_react']);
 const ntActors=g=>[...new Set(g.items.map(n=>n.actor).filter(Boolean))];
 const ntAt=n=>Date.parse(n.created_at);
-function ntGroups(list){const d0=new Date();d0.setHours(0,0,0,0);const prev=NT.prev?Date.parse(NT.prev):0,secs=[[],[],[]];
+function ntGroups(list){const d0=new Date();d0.setHours(0,0,0,0);const prev=NTF.prev?Date.parse(NTF.prev):0,secs=[[],[],[]];
  for(const n of list)secs[ntAt(n)>prev?0:ntAt(n)>=d0.getTime()?1:2].push(n);
  return secs.map((l,s)=>{if(!l.length)return null;const keyed=new Map();
   for(const n of l){const t=ntTarget(n),key=t==null?'#'+n.id:n.kind+'|'+t,g=keyed.get(key);if(g)g.items.push(n);else keyed.set(key,{kind:n.kind,items:[n],many:false})}
@@ -330,50 +330,50 @@ function ntLine(g,i){const n=g.items[0],un=g.items.some(x=>!x.read),ids=g.items.
  return `<div class="nt${un?' un':''}" style="--i:${Math.min(i,10)}" data-g="${ids}"><button class="ntmain" data-a="note" data-id="${n.id}" data-g="${ids}" data-k="${esc(n.kind)}" data-r='${esc(JSON.stringify(n.ref||{}))}' data-u="${n.actor||''}">${ntFaces(g)}<span class="nttx"><span class="ntl">${ntNames(ntActors(g))}${n.actor?' ':''}${esc(ntText(g))}</span><span class="ntt">${ago(n.created_at)}</span></span></button>
   <button class="ntmore" data-a="ntmenu" data-g="${ids}" aria-label="მეტი">${ic('more')}</button>${un?'<i class="ntdot" aria-label="წაუკითხავი"></i>':''}
   ${req?`<div class="ntreq"><button class="btn sm" data-a="acceptfriend" data-u="${n.actor}">დადასტურება</button><button class="btn sm ghost" data-a="declinefriend" data-u="${n.actor}">წაშლა</button></div>`:n.kind==='friend_req'&&n.actor&&FRIENDS.has(n.actor)?'<div class="ntreq ok">ახლა მეგობრები ხართ</div>':''}</div>`}
-function ntDraw(){const el=$('#nb');if(!el)return;$$('.ntpills button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===NT.f)));
- const list=NT.f==='un'?NT.rows.filter(n=>!n.read):NT.rows;let i=0;
+function ntDraw(){const el=$('#nb');if(!el)return;$$('.ntpills button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===NTF.f)));
+ const list=NTF.f==='un'?NTF.rows.filter(n=>!n.read):NTF.rows;let i=0;
  el.innerHTML=(list.length?ntGroups(list).map(([t,gs])=>`<section class="ntsec"><h3>${t}</h3>${gs.map(g=>ntLine(g,i++)).join('')}</section>`).join('')
-  :NT.f==='un'?empty('წაუკითხავი არაფერია','ყველაფერი ნანახი გაქვს.'):empty('შეტყობინებები ჯერ არ არის','მოწონებები, კომენტარები და მოთხოვნები აქ გამოჩნდება.'))
-  +(NT.more&&NT.rows.length?`<button class="ntolder" data-a="ntolder">ძველი შეტყობინებების ნახვა</button>`:'')}
-async function ntLoad(older){if(NT.busy)return;NT.busy=true;
+  :NTF.f==='un'?empty('წაუკითხავი არაფერია','ყველაფერი ნანახი გაქვს.'):empty('შეტყობინებები ჯერ არ არის','მოწონებები, კომენტარები და მოთხოვნები აქ გამოჩნდება.'))
+  +(NTF.more&&NTF.rows.length?`<button class="ntolder" data-a="ntolder">ძველი შეტყობინებების ნახვა</button>`:'')}
+async function ntLoad(older){if(NTF.busy)return;NTF.busy=true;
  try{let b=sb.from('notifications').select('id,actor,kind,ref,read,created_at').neq('kind','message').order('created_at',{ascending:false}).limit(40);
-  if(older&&NT.rows.length)b=b.lt('created_at',NT.rows[NT.rows.length-1].created_at);
-  const rows=await q(b);await loadProfiles(rows.map(r=>r.actor));NT.rows=older?[...NT.rows,...rows.filter(r=>!NT.rows.some(x=>x.id===r.id))]:rows;NT.more=rows.length===40;ntDraw()}
- catch(e){const el=$('#nb');if(el&&!NT.rows.length)el.innerHTML=empty('ვერ ჩაიტვირთა',errMsg(e),'<button class="btn" data-a="ntretry">ხელახლა</button>');else toast(errMsg(e))}
- finally{NT.busy=false}}
+  if(older&&NTF.rows.length)b=b.lt('created_at',NTF.rows[NTF.rows.length-1].created_at);
+  const rows=await q(b);await loadProfiles(rows.map(r=>r.actor));NTF.rows=older?[...NTF.rows,...rows.filter(r=>!NTF.rows.some(x=>x.id===r.id))]:rows;NTF.more=rows.length===40;ntDraw()}
+ catch(e){const el=$('#nb');if(el&&!NTF.rows.length)el.innerHTML=empty('ვერ ჩაიტვირთა',errMsg(e),'<button class="btn" data-a="ntretry">ხელახლა</button>');else toast(errMsg(e))}
+ finally{NTF.busy=false}}
 PG.notifs={r(){view.innerHTML=pgHead('შეტყობინებები',`<button class="ibtn" data-a="ntopts" aria-label="მეტი">${ic('more')}</button>`)
-  +`<div class="ntpills" role="group" aria-label="რომელი"><button data-a="ntf" data-f="all" aria-pressed="${NT.f==='all'}">ყველა</button><button data-a="ntf" data-f="un" aria-pressed="${NT.f==='un'}">წაუკითხავი</button></div><div id="nb" class="ntlist">${skel(5)}</div>`;
+  +`<div class="ntpills" role="group" aria-label="რომელი"><button data-a="ntf" data-f="all" aria-pressed="${NTF.f==='all'}">ყველა</button><button data-a="ntf" data-f="un" aria-pressed="${NTF.f==='un'}">წაუკითხავი</button></div><div id="nb" class="ntlist">${skel(5)}</div>`;
   /* what is new is what came since the last look; the bell's number goes */
   /* back from what one of them opened: the same list, the same "new" */
-  if(NT.rows.length&&Date.now()-NT.at<6e5){ntDraw();return}
-  NT.prev=store.get(ntSeenKey(),null)||new Date(Date.now()-864e5).toISOString();store.set(ntSeenKey(),new Date().toISOString());S.unreadNotes=0;renderBadges();
-  NT.rows=[];NT.more=true;NT.at=Date.now();ntLoad(false)}};
+  if(NTF.rows.length&&Date.now()-NTF.at<6e5){ntDraw();return}
+  NTF.prev=store.get(ntSeenKey(),null)||new Date(Date.now()-864e5).toISOString();store.set(ntSeenKey(),new Date().toISOString());S.unreadNotes=0;renderBadges();
+  NTF.rows=[];NTF.more=true;NTF.at=Date.now();ntLoad(false)}};
 function openNotes(){openPage('notifs')}
 /* the week in numbers: what others gave, who came, who watched */
 function weekSheet(r){const box=(i,n,l,c)=>`<div class="wkb" style="--c:${c}"><span class="wki">${ic(i)}</span><b>${fmt(+n||0)}</b><small>${l}</small></div>`;
  sheet(head('შენი კვირა')+`<div class="ph-body"><p class="hint">ბოლო 7 დღე</p><div class="wkgrid">${box('heart',r.likes,'მოწონება','#f43f5e')}${box('comment',r.comments,'კომენტარი','#10b981')}${box('users',r.friends,'ახალი მეგობარი','#3b82f6')}${box('eye',r.visits,'პროფილის ნახვა','#8b5cf6')}${box('play',r.views,'კლიპის ნახვა','#f97316')}${box('edit',r.posts,'შენი პოსტი','#0ea5e9')}</div>
   <div class="row2" style="margin-top:14px"><button class="btn" data-a="user" data-u="${ME.id}">ჩემი პროფილი</button><button class="btn ghost" data-a="close">დახურვა</button></div></div>`,'short')}
-A.ntf=t=>{NT.f=t.dataset.f;ntDraw()};
+A.ntf=t=>{NTF.f=t.dataset.f;ntDraw()};
 A.ntretry=()=>ntLoad(false);
 A.ntolder=t=>{t.disabled=true;t.textContent='იტვირთება…';ntLoad(true)};
 const ntIds=t=>String(t.dataset.g||'').split(',').filter(Boolean).map(Number);
-async function ntMark(ids,read){if(!ids.length)return;NT.rows.forEach(n=>{if(ids.includes(n.id))n.read=read});ntDraw();
+async function ntMark(ids,read){if(!ids.length)return;NTF.rows.forEach(n=>{if(ids.includes(n.id))n.read=read});ntDraw();
  try{await q(sb.from('notifications').update({read}).in('id',ids))}catch(e){toast(errMsg(e))}}
-A.ntmenu=t=>{const ids=ntIds(t),rows=NT.rows.filter(n=>ids.includes(n.id));if(!rows.length)return;const un=rows.some(n=>!n.read),k=rows[0].kind,cat=ntCat(k),c=(typeof NCATS!=='undefined'?NCATS:[]).find(x=>x[0]===cat);
+A.ntmenu=t=>{const ids=ntIds(t),rows=NTF.rows.filter(n=>ids.includes(n.id));if(!rows.length)return;const un=rows.some(n=>!n.read),k=rows[0].kind,cat=ntCat(k),c=(typeof NCATS!=='undefined'?NCATS:[]).find(x=>x[0]===cat);
  sheet(`<div class="ph-body ntsheet">${rows[0].actor?`<div class="ntsh">${av(rows[0].actor,40)}<span>${ntNames(ntActors({items:rows}))} ${esc(ntText({kind:k,items:rows,many:false}))}</span></div>`:''}
   <button class="ntopt" data-a="ntread" data-g="${ids}" data-v="${un?1:0}">${ic(un?'check':'eye')}<span><b>${un?'წაკითხულად მონიშვნა':'წაუკითხავად მონიშვნა'}</b></span></button>
   <button class="ntopt" data-a="ntdel" data-g="${ids}">${ic('x')}<span><b>ამ შეტყობინების წაშლა</b></span></button>
   ${c?`<button class="ntopt" data-a="ntoff" data-k="${cat}">${ic('mute')}<span><b>ასეთი შეტყობინებების გამორთვა</b><small>${esc(c[2])}</small></span></button>`:''}
   <button class="ntopt" data-a="nset">${ic('gear')}<span><b>შეტყობინებების პარამეტრები</b></span></button></div>`,'short')};
 A.ntread=t=>{closeSheet();ntMark(ntIds(t),t.dataset.v==='1')};
-A.ntdel=async t=>{const ids=ntIds(t);closeSheet();NT.rows=NT.rows.filter(n=>!ids.includes(n.id));ntDraw();
+A.ntdel=async t=>{const ids=ntIds(t);closeSheet();NTF.rows=NTF.rows.filter(n=>!ids.includes(n.id));ntDraw();
  try{await q(sb.from('notifications').delete().in('id',ids));toast('შეტყობინება წაიშალა')}catch(e){toast(errMsg(e));ntLoad(false)}};
 A.ntoff=async t=>{const k=t.dataset.k,c=notifCfg();c.off[k]=true;closeSheet();try{await saveNotif(c);const x=NCATS.find(y=>y[0]===k);toast(`გამოირთო: ${x?x[2]:''} · ჩართვა პარამეტრებიდან შეიძლება`)}catch(e){toast(errMsg(e))}};
 A.ntopts=()=>sheet(`<div class="ph-body ntsheet"><button class="ntopt" data-a="readall">${ic('check')}<span><b>ყველას წაკითხულად მონიშვნა</b></span></button><button class="ntopt" data-a="nset">${ic('gear')}<span><b>შეტყობინებების პარამეტრები</b></span></button></div>`,'short');
 A.notifs=()=>openNotes();
 A.nset=()=>{closeSheet(true);openPage('notifset')};
-A.readall=async()=>{closeSheet();NT.rows.forEach(n=>n.read=true);ntDraw();await sb.from('notifications').update({read:true}).eq('user_id',ME.id).eq('read',false);S.unreadNotes=0;renderBadges()};
-A.note=t=>{const k=t.dataset.k,r=JSON.parse(t.dataset.r||'{}'),u=t.dataset.u;closeSheet(true);{const ids=ntIds(t).filter(id=>NT.rows.some(n=>n.id===id&&!n.read));if(ids.length)ntMark(ids,true)}
+A.readall=async()=>{closeSheet();NTF.rows.forEach(n=>n.read=true);ntDraw();await sb.from('notifications').update({read:true}).eq('user_id',ME.id).eq('read',false);S.unreadNotes=0;renderBadges()};
+A.note=t=>{const k=t.dataset.k,r=JSON.parse(t.dataset.r||'{}'),u=t.dataset.u;closeSheet(true);{const ids=ntIds(t).filter(id=>NTF.rows.some(n=>n.id===id&&!n.read));if(ids.length)ntMark(ids,true)}
  if(k==='weekly')return weekSheet(r);
  if((k==='room_invite'||k==='live_start')&&r.room)return openPage('room',r.room,['rooms']);if(k==='nameday'||k==='birthday')return openPage('calendar');if(k==='nameday_me'||k==='birthday_me')return openPage('namedays');if(k==='kin_req')return openPage('tree');if(k==='kin_ok')return openPage('tree',r.owner&&r.owner!==ME.id?r.owner:undefined);if(k.startsWith('help_')&&r.help)return openPage('helpreq',r.help,['help']);if(k.startsWith('bet_')&&r.fixture)return openPage('fixture',r.fixture,['sport']);if(k.startsWith('ride_')&&r.ride)return openPage('ride',r.ride,['rides']);if(k.startsWith('job_')&&r.job)return openPage('job',r.job,['jobs']);
  if(k==='lesson_soon')return openPage('schedule');if(k==='deadline_soon'||k==='study_deadline')return openPage('exams');

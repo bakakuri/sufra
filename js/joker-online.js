@@ -22,7 +22,7 @@ const joName=p=>{const u=JO.t&&JO.t.seats[p];if(u)return u===ME.id?'შენ':p
 const joShort=p=>{const u=JO.t&&JO.t.seats[p];if(u)return u===ME.id?'შენ':String(pname(u)).split(' ')[0];return (JO.st&&JO.st.bots&&JO.st.bots[p])||'–'};
 const joAv=(p,s)=>{const u=JO.t&&JO.t.seats[p];if(u)return av(u,s);const b=JO.st&&JO.st.bots&&JO.st.bots[p];return b?avAny({n:b,h:joBotHue(b),cast:(castNamed(b)||{}).id},s):`<span class="av jkempty" style="--s:${s}px" aria-hidden="true">+</span>`};
 
-PG.jktable={r(id){id=+id;view.innerHTML=pgHead('ჯოკერი ონლაინ',`<button class="ibtn" data-a="jkoshare" aria-label="ბმულის გაზიარება">${ic('share')}</button>${gTools()}`)+`<div class="view-pad game jko" id="jko">${skel(2)}</div>`;joOpen(id)}};
+PG.jktable={r(id){id=+id;view.innerHTML=pgHead('ჯოკერი ონლაინ','<span class="jkoh" id="jkoh"></span>')+`<div class="view-pad game jko" id="jko">${skel(2)}</div>`;joOpen(id)}};
 
 
 function joStop(){clearTimeout(JO.kt);clearTimeout(JO.kt2);clearTimeout(JO.tm);clearTimeout(JO.tw);clearTimeout(JO.wt);clearTimeout(JO.a1t);clearInterval(JO.tick);if(JO.ch){try{JO.ch.untrack()}catch(e){}sb.removeChannel(JO.ch)}joReset()}

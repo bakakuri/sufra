@@ -2,7 +2,7 @@
    a game started from a chat, a challenge or a notification, the admin panel, or an action of theirs touched before they came.
    What everyone needs stays in the first load: the game list and lobby presence (online friends, challenges), game messages
    in chats, cups. The files come in their old order, one after another, from the same version as the page */
-const GLZ={files:['games-engines','domino','cards2','games-modes','loto','egg','joker-online','joker-more','domino-online','gvoice','games-side','corr','gstudy','glive','gquest','ghub','casino','cs-slot','cs-table','cs-fast','gaccess','glock'],p:null,ready:false,adm:null};
+const GLZ={files:['games-engines','domino','cards2','games-modes','loto','egg','joker-online','joker-more','domino-online','gvoice','games-side','corr','gstudy','glive','gquest','ghub','casino','cs-slot','cs-table','cs-fast','gaccess','glock','jk-app','nd-app'],p:null,ready:false,adm:null};
 const GLZ_PG=['admin','aviator','bj','career','corrs','dmtable','gkind','jktable','jklobby','jktop','lotable','mines','plinko','replay','roulette','slot','fleece','batumi'];
 function glScripts(files){const v=(($('script[src*="/js/core.js"]')||{}).src||'').split('v=')[1]||'';
  return new Promise((res,rej)=>{let left=files.length,bad=false;
@@ -38,10 +38,42 @@ function gamesHome(){view.innerHTML=`<div class="view-pad gh">
  <div class="gh-two"><button class="gh-card" data-a="page" data-p="gnardi"><span class="gh-cart"><span class="gh-tilt sm">${ghBoard()}</span>${ghDice(5,2)}</span><b>ითამაშე<br>ნარდი</b><span class="gh-pill">დაწყება</span></button>
   <button class="gh-card" data-a="ghjoker"><span class="gh-cart cards">${[['A♠','#1F1612'],['K♥','#C0262D'],['Q♦','#C0262D'],['★','#6D4AE8']].map((x,i)=>ghCard(x[0],x[1],i)).join('')}</span><b>გამოსცადე<br>ჯოკერი</b><span class="gh-pill">დაწყება</span></button></div>
  <button class="gh-friends" data-a="page" data-p="jklobby"><span class="gh-fi">${barIc('friends',true)}</span><span class="grow"><b>დაუკავშირდი მეგობრებს</b><small>ერთად უფრო სახალისოა!</small></span>${ic('chev')}</button></div>`}
-A.ghjoker=()=>startGame('joker');
+/* the joker's page, as the app's: the table in a picture, the game in progress to go back to, a new game against the
+   computer (quick, full, nines), with people online, the bots' level, the hint and the four-colour deck, the rules */
+A.ghjoker=()=>openPage('gjoker');
+PG.gjoker={r(){view.innerHTML=pgHead('ჯოკერი')+`<div class="view-pad gjp" id="gjp">${skel(3)}</div>`;glWait(gjDraw,$('#gjp'))}};
+const GJMODES=[['quick','სწრაფი','8 ხელი · 1-დან 8 კარტამდე'],['full','სრული','24 ხელი · ოთხი სექცია, პრემიით'],['nines','ცხრიანები','16 ხელი · ყოველთვის 9 კარტი, ხიშტი −500']];
+const GJLEN={quick:'სწრაფი',full:'სრული',nines:'ცხრიანები'};
+const GJRULES='ფერი უნდა აჰყვე. თუ ფერი არ გაქვს, კოზირი უნდა დადო. ჯოკერი ნებისმიერ დროს შეგიძლია დადო: „მაღალი“ წაიღებს ხელს, „დაბალი“ არ წაიღებს. მოგვიანებით დადებული მაღალი ჯოკერი უფრო ძლიერია. ჯოკერით დაწყებისას ითხოვ ფერს: „მაღალი“ ნიშნავს, რომ ყველამ ამ ფრის უმაღლესი კარტი უნდა დადოს და ხელი შენია, თუმცა თუ ფერი კოზირი არ არის და ვინმემ კოზირი დადო, უმაღლესი კოზირი წაიღებს. „წაიღოს“ ნიშნავს, რომ ამ ფრის უმაღლესი კარტი წაიღებს.\n\nქულები: ზუსტად ნათქვამი 50 თითო ხელზე და 50 ბონუსი, ყველა ხელის წაღება 100 თითოზე, პასი და ნული 50. მეტის ან ნაკლების წაღებისას 10 თითოზე. თუ თქვი და ვერცერთი ვერ წაიღე, ხიშტი: −200, ცხრიან სექციებში −500. ვინც სექციის ყველა ხელში ზუსტად ნათქვამს წაიღებს, პრემიას იღებს: მისი საუკეთესო ხელი ორმაგდება, დანარჩენებს კი საუკეთესო ხელი ეშლებათ.\n\nდამრიგებელი ბოლოს ამბობს და ისეთ რიცხვს ვერ იტყვის, რომ ნათქვამების ჯამი კარტების რაოდენობას გაუტოლდეს. ცხრაკარტიან ხელში კოზირს პირველი მთქმელი ირჩევს, პირველი სამი კარტის ნახვით.';
+function gjDraw(){const el=$('#gjp');if(!el)return;const sv=gSaved('joker'),s=sv&&sv.s,lv=bLvl('joker'),hint=jHintOn(),c4=c4On(),cast=(sv&&sv.cast)||TCAST.slice(1);
+ const cur=s?(()=>{const seq=JSEQ[s.len]||JSEQ.quick,over=s.phase==='over';return `<section class="gjcur"><div class="gjcr">${cast.map(id=>`<span class="gjf">${avAny({cast:id},30)}</span>`).join('')}<span class="grow"><b>${over?'თამაში დასრულდა':'დაწყებული თამაში'}</b><small>${GJLEN[s.len]||'სწრაფი'} · ხელი ${Math.min((s.h||0)+1,seq.length)}/${seq.length} · ${(s.score||[0])[0]} ქულა</small></span>${!over&&s.trump?`<span class="jka-tt">${suitSvg(s.trump)}</span>`:''}</div><div class="gjcb"><button class="btn ghost" data-a="gjquit">დასრულება</button><button class="btn" data-a="gjgo">გაგრძელება</button></div></section>`})():'';
+ el.innerHTML=`<section class="gjhero"><img src="icons/g/table.webp" alt=""><i></i><div><b>ჯოკერი ოთხ კაცზე</b><span>36 კარტი, ორი ჯოკერი. ყოველ ხელში თქვი, რამდენ ხელს წაიღებ: ზუსტად იმდენი თუ წაიღე, ქულებს მიიღებ.</span></div></section>
+ ${cur}<h3 class="gjh">${s?'ახალი თამაში':'ითამაშე ბოტებთან'}</h3>
+ ${GJMODES.map(([k,l,d],i)=>`<button class="gjmode${i?'':' first'}" data-a="gjnew" data-m="${k}"><span class="gjmi">${ic('cards')}</span><span class="grow"><b>${l}</b><small>${d}</small></span>${ic('chev')}</button>`).join('')}
+ <section class="gjcard gjon"><div class="gjoh">${ic('users')}<b>ონლაინ თამაში</b></div><p>სწრაფი თამაში ღია მაგიდაზე გსვამს. ცარიელ ადგილებზე ბოტები ჩასხდებიან.</p>
+  <div class="gjq">${GJMODES.map(([k,l])=>`<button class="btn ghost" data-a="jkquick" data-m="${k}">${l}</button>`).join('')}</div>
+  <button class="btn gjfr" data-a="jkonew">${ic('uadd')}მაგიდა მეგობრებთან</button><div id="gjtabs"></div></section>
+ <section class="gjcard"><b class="gjlt">ბოტების დონე</b><div class="gjlv">${[1,2,3,4,5].map(i=>`<button data-a="gjlvl" data-v="${i}" aria-pressed="${lv===i}">${BLV[i].n}</button>`).join('')}</div><p class="gjld">${BLV[lv].d}</p></section>
+ <section class="gjcard gjsw"><label><span class="grow"><b>რჩევა</b><small>რამდენის თქმა და რომელი კოზირი ჯობია, მონიშნული იქნება</small></span><input type="checkbox" class="tgl" data-a="gjhint"${hint?' checked':''}></label><hr><label><span class="grow"><b>ოთხფეროვანი დასტა</b><small>ჯვარი მწვანეა, აგური ლურჯი: ფერები ერთმანეთში არ აგერევა</small></span><input type="checkbox" class="tgl" data-a="gjc4"${c4?' checked':''}></label></section>
+ <details class="gjcard gjrules"><summary>${ic('cards')}<b>წესები</b>${ic('chev')}</summary><p>${esc(GJRULES).replace(/\n/g,'<br>')}</p></details>`;
+ gjTables()}
+/* the tables with people: mine first, then the open ones */
+async function gjTables(){let rows=[],mine=[];try{if(typeof jksOn==='function'&&await jksOn())rows=await rpc('jks_lobby')||[]}catch(e){}
+ try{mine=await q(sb.from('jk_tables').select('id,host,len,seats,status,updated_at').contains('seats',[ME.id]).neq('status','closed').order('updated_at',{ascending:false}).limit(8))||[]}catch(e){}
+ const seen=new Set(mine.map(t=>t.id)),all=[...mine,...rows.filter(t=>!seen.has(t.id))].slice(0,8);try{await loadProfiles(all.flatMap(t=>(t.seats||[]).filter(Boolean)))}catch(e){}
+ const box=$('#gjtabs');if(!box||!all.length)return;
+ box.innerHTML=`<small class="gjts">მაგიდები</small>${all.map(t=>{const me=(t.seats||[]).includes(ME.id),free=(t.seats||[]).filter(x=>!x).length,st=t.status==='play'?'მიმდინარეობს':free?free+' ადგილი თავისუფალია':'სავსეა';return `<button class="gjt${me?' me':''}" data-a="jkopen" data-id="${t.id}"><span class="gjta">${[0,1,2,3].map(i=>{const u=(t.seats||[])[i];return `<span style="left:${i*14}px">${u?av(u,31):'<i></i>'}</span>`}).join('')}</span><span class="grow"><b>${GJLEN[t.len]||'სწრაფი'} · #${t.id}</b><small>${me?'შენ ზიხარ · '+st:st}</small></span>${ic('chev')}</button>`}).join('')}`}
+A.gjlvl=t=>{const m=Object.assign({},store.get('blv',{})||{});m.joker=+t.dataset.v;store.set('blv',m);gjDraw()};
+A.gjhint=t=>{store.set('jkhint',!!t.checked)};
+A.gjc4=t=>{store.set('c4',!!t.checked);document.documentElement.classList.toggle('c4',!!t.checked)};
+/* a new game against the computer: the table opens over the page, and back comes here again */
+A.gjnew=t=>{const m=JSEQ[t.dataset.m]?t.dataset.m:'quick',sv=gSaved('joker'),go2=()=>{gUnsave('joker');gFromPage('gjoker',()=>{startGame('joker');JK.begin(m)})};
+ if(sv&&sv.s&&sv.s.phase!=='over')confirmSheet('ახალი თამაში დავიწყოთ?','დაწყებული თამაში დასრულდება და აღარ გაგრძელდება.','დაწყება',async()=>go2());else go2()};
+A.gjgo=()=>{const sv=gSaved('joker');if(!sv)return gjDraw();gFromPage('gjoker',()=>startGame('joker',null,sv))};
+A.gjquit=()=>confirmSheet('თამაში დავასრულოთ?','ეს თამაში აღარ გაგრძელდება.','დასრულება',async()=>{gUnsave('joker');setTimeout(gjDraw,60)},true);
 {const r0=R.games;R.games=function(...a){if(!S.game){gamesHome();return}if(!GLZ.ready){glWait(()=>{if(S.tab==='games'&&!S.page)R.games(...a)});return}return r0.apply(this,a)}}
 /* backgammon's own page, as the app's: who is here to play now, or one of four people at the computer */
-PG.gnardi={r(){view.innerHTML=pgHead('ნარდი')+`<div class="view-pad gnp" id="gnp">${skel(3)}</div>`;glWait(gnDraw,$('#gnp'))}};
+PG.gnardi={r(){view.innerHTML=pgHead('ნარდი')+`<div class="view-pad gnp" id="gnp">${skel(3)}</div>`;glWait(()=>gnDraw(),$('#gnp'))}};
 function gnDraw(){const el=$('#gnp');if(!el)return;const lv=bLvl('nardi'),peers=(NET.peers||[]).filter(p=>!BLOCKED.has(p.id));
  el.innerHTML=`<section><h3 class="gnh">ონლაინ</h3><p class="hint">ითამაშე მათთან, ვინც ახლა აქაა (საიტზეც და აპშიც).</p>
   ${peers.length?`<div class="gnon">${peers.map(p=>`<button class="gnper" data-a="netsend" data-u="${p.id}" data-g="nardi">${av(p.id,44)}<b>${esc(pname(p.id))}</b><span class="btn sm">გამოწვევა</span></button>`).join('')}</div>`:`<div class="gnempty">ახლა სხვა ონლაინ არავინაა. როცა მეგობარი შემოვა, აქ გამოჩნდება.</div>`}</section>
@@ -49,7 +81,10 @@ function gnDraw(){const el=$('#gnp');if(!el)return;const lv=bLvl('nardi'),peers=
   <div class="gnbots">${BOTC.slice(1).map((c,i)=>`<button class="gnbot${lv===i+1?' on':''}" data-a="gnbot" data-v="${i+1}" aria-pressed="${lv===i+1}">${avAny(botAv(c),56)}<span class="grow"><b>${esc(c.n)} <i class="gnst">${'★'.repeat(i+1)}<s>${'★'.repeat(3-i)}</s></i></b><small>${esc(c.d)}</small></span>${lv===i+1?ic('check'):''}</button>`).join('')}</div>
   <button class="btn wide gnplay" data-a="gnplay">${ic('play')}თამაშის დაწყება</button></section>`}
 A.gnbot=t=>{const m=Object.assign({},store.get('blv',{})||{});m.nardi=+t.dataset.v;store.set('blv',m);gnDraw()};
-A.gnplay=()=>{const sv=typeof gSaved==='function'&&gSaved('nardi');startGame('nardi',null,sv)};
+A.gnplay=()=>{const sv=typeof gSaved==='function'&&gSaved('nardi');gFromPage('gnardi',()=>startGame('nardi',null,sv))};
+/* a game started from its own page (joker, nardi) opens over that page: back closes the table and shows the page again,
+   one step, as the app's table screen over its tab */
+function gFromPage(pg,f){S.gFrom=pg;S.page=null;S.tab='games';markTabs('games');moveInd('games');view.className='';$('#app').classList.remove('media','barhidden');f()}
 /* the games button in the tab bar and the side menu (the hub of game kinds) */
 function gOpenHub(){if(GLZ.ready&&typeof gHub==='function'){gHub();return}glLoad().then(()=>{if(typeof gHub==='function')gHub()}).catch(()=>toast('თამაშები ვერ ჩაიტვირთა. შეამოწმე ინტერნეტი'))}
 /* a game started from anywhere: a chat card, a challenge, a notification */

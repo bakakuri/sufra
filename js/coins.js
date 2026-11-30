@@ -53,8 +53,8 @@ const CPG={friends:['მეგობრები','users','#7C5CF0','მოი�
  tree:['ოჯახის ხე','tree','#059669','შეავსე შენი ოჯახის ხე'],albums:['ალბომები','image','#06B6D4','დაამატე ფოტოები ალბომებში'],market:['ბაზრობა','store','#F59E0B','განათავსე განცხადება ბაზრობაზე'],exams:['დავალებები','clock','#6366F1','შეასრულე დავალებები']};
 const CKIND=[['all','ყველა',null],['study','პროფილი და სწავლა',['me','schedule','exams','tree']],['social','სოციალური',['home','friends','chat','groups','stories','events','help']],['fun','გართობა',['clips','games','sport','albums','places']],['other','სხვა',['market','jobs','rides']]];
 const CACT={verified:['shield','გავლა'],profile_photo:['camera','ატვირთვა'],profile_bio:['note','შევსება'],post:['edit'],comment:['comment'],react:['heart'],grade:['star'],got_grade:['star'],poll_vote:['poll'],invite:['uadd','მოწვევა'],friend:['users'],game_win:['trophy'],bot_win:['dice'],predict:['trophy'],predict_win:['check'],fx_chat:['msg'],place:['pin'],place_review:['star'],clip:['clips'],msg:['msg'],group_post:['edit'],group_join:['users'],story:['story'],story_react:['heart'],job:['work'],job_apply:['send'],help_offer:['help'],ride:['route'],ride_book:['check'],event:['cal'],rsvp:['check'],kin:['tree'],lessons:['school'],album_photo:['image'],listing:['store'],task_done:['check']};
-const CST={part:0,kind:'all',open:null};
-PG.coins={r(){CST.open=null;view.innerHTML=pgHead('მონეტები',`<button class="cn-rules" data-a="cnrules">${ic('info')}<span>წესები</span></button>`)+`<div id="cnb">${skel(3)}</div>`;
+const COST={part:0,kind:'all',open:null};
+PG.coins={r(){COST.open=null;view.innerHTML=pgHead('მონეტები',`<button class="cn-rules" data-a="cnrules">${ic('info')}<span>წესები</span></button>`)+`<div id="cnb">${skel(3)}</div>`;
  coinsLoad(true).then(drawCoins).catch(e=>{const el=$('#cnb');if(el)el.innerHTML=empty('ვერ ჩაიტვირთა',esc(errMsg(e)),'<button class="btn" data-a="cretry">თავიდან</button>')})}};
 const cTile=(i,c,s=44)=>`<span class="cn-tile" style="--c:${c};--s:${s}px">${ic(i)}</span>`;
 function drawCoins(){const el=$('#cnb');if(!el||!CN.my)return;const m=CN.my,all=m.coins||0,rate=m.rate||10000,by=m.by||{},done=new Set(m.done||[]),max=m.daily_max||150,td=m.today||0,promo=!!m.promo;
@@ -64,33 +64,33 @@ function drawCoins(){const el=$('#cnb');if(!el||!CN.my)return;const m=CN.my,all=
  // the pages that pay, the richest first
  const G={};(CN.rules||[]).forEach(r=>{if(r.active&&r.amount>0&&CPG[r.page])(G[r.page]=G[r.page]||[]).push(r)});
  const capOf=r=>r.once?r.amount:(r.day_cap>0?r.day_cap:r.amount),earnedIn=p=>(G[p]||[]).reduce((a,r)=>a+(by[r.action]||0),0),capIn=p=>(G[p]||[]).reduce((a,r)=>a+(r.once&&done.has(r.action)?0:capOf(r)),0);
- const pages=Object.keys(G).sort((a,b)=>capIn(b)-capIn(a)),top=pages[0],ks=(CKIND.find(k=>k[0]===CST.kind)||CKIND[0])[2],shown=pages.filter(p=>!ks||ks.includes(p));
+ const pages=Object.keys(G).sort((a,b)=>capIn(b)-capIn(a)),top=pages[0],ks=(CKIND.find(k=>k[0]===COST.kind)||CKIND[0])[2],shown=pages.filter(p=>!ks||ks.includes(p));
  const paid=pages.filter(p=>earnedIn(p)>0);let quick=null;for(const p of [...pages].reverse()){if(earnedIn(p)>0||p==='friends')continue;quick=G[p].find(r=>!r.once&&r.day_cap>0)||null;if(quick)break}
  const days=[1,2,3,4,5,6,7].map(i=>`<span class="cn-day${i<=filled?' on':''}${i===next?' next':''}${i===7?' last':''}"><small>დღე ${i}</small><b>${i===7?'+15':'+5'}</b></span>`).join('');
  let body='';
- if(CST.part===0){
-  body=`<div class="cn-kinds">${CKIND.map(([k,l])=>`<button data-a="cnkind" data-k="${k}" aria-pressed="${CST.kind===k}">${l}</button>`).join('')}</div>`;
-  if(CST.kind==='all'&&(quick||paid.length)){body+=`<section class="cn-card cn-tb"><div class="cn-tbh"><b>დღეს აქტიური</b><em>სწრაფი მონეტები</em></div>`;
+ if(COST.part===0){
+  body=`<div class="cn-kinds">${CKIND.map(([k,l])=>`<button data-a="cnkind" data-k="${k}" aria-pressed="${COST.kind===k}">${l}</button>`).join('')}</div>`;
+  if(COST.kind==='all'&&(quick||paid.length)){body+=`<section class="cn-card cn-tb"><div class="cn-tbh"><b>დღეს აქტიური</b><em>სწრაფი მონეტები</em></div>`;
    if(quick){const p=quick.page,g=CPG[p],cap=quick.day_cap,e=by[quick.action]||0;body+=`<button class="cn-quick" data-a="cngo" data-k="${p}" data-act="${esc(quick.action)}">${cTile(g[1],g[2])}<span class="grow"><span class="cn-qt"><b>${g[0]}</b><i>${e}/${cap}</i></span><small>${esc(quick.label||'')} (+${quick.amount} თითოზე)</small></span><em class="cn-amt2">+${cap}-მდე</em><span class="frch">${ic('chev')}</span></button>`}
    if(paid.length)body+=`<div class="cn-paid">${paid.map(p=>`<button data-a="cnpick" data-k="${p}">${cTile(CPG[p][1],'var(--vine)',38)}<span class="grow"><b>${CPG[p][0]}</b><small>+${earnedIn(p)} დღეს</small></span>${ic('chev')}</button>`).join('')}</div>`;
    body+='</section>'}
-  if(CST.open&&G[CST.open]){const p=CST.open,g=CPG[p],rs=G[p],once=rs.every(r=>r.once),cap=capIn(p);
+  if(COST.open&&G[COST.open]){const p=COST.open,g=CPG[p],rs=G[p],once=rs.every(r=>r.once),cap=capIn(p);
    body+=`<section class="cn-card cn-open" id="cnopen"><button class="cn-oh" data-a="cnpick" data-k="${p}">${cTile(g[1],g[2],48)}<span class="grow"><span class="cn-qt"><b>${g[0]}</b><em class="cn-kindb">${once?'ერთჯერადი':'ყოველდღიური'}</em></span><small>${g[3]}</small></span>${cap>0?`<em class="cn-amt2">+${cap}-მდე</em>`:''}<span class="frch">${ic('chevup')}</span></button><div class="cn-rules-l">${rs.map(r=>{const a=r.action,act=CACT[a]||[],e=by[a]||0,dc=r.day_cap||0,isDone=r.once?done.has(a):dc>0&&e>=dc,sub=r.once?'ერთხელ':[dc>0?`დღეში ${dc}-მდე`:'',e>0?`დღეს +${e}`:'',r.hint||''].filter(Boolean).join(' · ');
     return `<div class="cn-rule${isDone?' done':''}">${cTile(act[0]||g[1],g[2],38)}<span class="grow"><b>${esc(r.label||'')}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><em class="cn-plus">+${r.amount}</em>${isDone?`<span class="cn-ok">${ic('check')}</span>`:`<button class="cn-go" data-a="cngo" data-k="${p}" data-act="${esc(a)}">${act[1]||'გადასვლა'}</button>`}</div>`}).join('')}</div></section>`}
   body+=`<div class="cn-allh"><b>ყველა კატეგორია</b><small>დააჭირე დეტალებისთვის</small></div><div class="cn-grid">${shown.map(p=>{const g=CPG[p],e=earnedIn(p),cap=capIn(p),amt=e>0?`+${e} დღეს`:cap>0?`+${cap}-მდე`:null;
-   return `<button class="cn-pc${p===CST.open?' on':''}${p===top?' top':''}" data-a="cnpick" data-k="${p}">${p===top?'<i class="cn-top">ტოპ</i>':''}<span class="cn-pch">${cTile(g[1],g[2],42)}${amt?`<em class="${e>0?'g':''}">${amt}</em>`:`<span class="cn-ok">${ic('check')}</span>`}</span><b>${g[0]}</b><small>${g[3]}</small></button>`}).join('')}</div>
+   return `<button class="cn-pc${p===COST.open?' on':''}${p===top?' top':''}" data-a="cnpick" data-k="${p}">${p===top?'<i class="cn-top">ტოპ</i>':''}<span class="cn-pch">${cTile(g[1],g[2],42)}${amt?`<em class="${e>0?'g':''}">${amt}</em>`:`<span class="cn-ok">${ic('check')}</span>`}</span><b>${g[0]}</b><small>${g[3]}</small></button>`}).join('')}</div>
    <p class="cn-note">${ic('rotate')}<span>თითქმის ყველა გვერდზე. წაშლილი ან დამალული პოსტის, კომენტარის და სხვა მონეტები 24 საათში უკან ბრუნდება.</span></p>`}
  else body=`<div class="cn-hist" id="chist">${skel(1)}</div>`;
  el.innerHTML=`<div class="cn-wrap"><section class="cn-bal"><div class="cn-top1"><div class="cn-bl"><small>შენი ბალანსი</small><div class="cn-amt"><span class="cn-coin">${ic('coin')}</span><b class="coinv" data-n="${all}">${grp(all)}</b></div>${promo?`<small class="cn-gel">≈ ${(all/rate).toFixed(2)} ₾</small>`:''}</div><button class="cn-use" data-a="cnuse"><span>${ic('gift')}გამოყენება</span><small>საჩუქრები • 5+</small></button></div>
   <hr><div class="cn-today"><span class="cn-bolt">${ic('bolt')}</span><b>დღეს გამოიმუშავე</b><em>${grp(td)} / ${grp(max)}</em></div><div class="cn-bar"><i style="width:${max?Math.min(100,td/max*100):0}%"></i></div><p>${td>=max?'დღის ლიმიტი შევსებულია. ხვალ ისევ.':'ყველა აქტივობა ერთად, დღიური ბონუსის გარდა'}</p></section>
  <section class="cn-card cn-bonus"><div class="cn-bh">${cTile('flame','#F08C00')}<span class="grow"><b>დღიური ბონუსი</b><small>ყოველდღე +5 • მე-7 დღეს +15</small></span><em>დღე ${shownDay} / 7</em></div><div class="cn-days">${days}</div>
   ${got?`<div class="cn-got"><span>${ic('check')}</span>დღევანდელი ბონუსი აღებულია</div>`:`<button class="cn-take" data-a="bonus">აიღე დღიური ბონუსი: +${next===7?15:5}</button>`}</section>
- <div class="cn-parts"><button data-a="cnpart" data-i="0" aria-pressed="${CST.part===0}">${ic('sparkle')}<span>გამომუშავება</span>${pages.length?`<em>${pages.length}</em>`:''}</button><button data-a="cnpart" data-i="1" aria-pressed="${CST.part===1}">${ic('history')}<span>ისტორია</span></button></div>
+ <div class="cn-parts"><button data-a="cnpart" data-i="0" aria-pressed="${COST.part===0}">${ic('sparkle')}<span>გამომუშავება</span>${pages.length?`<em>${pages.length}</em>`:''}</button><button data-a="cnpart" data-i="1" aria-pressed="${COST.part===1}">${ic('history')}<span>ისტორია</span></button></div>
  ${body}</div>`;
- if(CST.part===1)coinHist()}
-A.cnpart=t=>{CST.part=+t.dataset.i;drawCoins()};
-A.cnkind=t=>{CST.kind=t.dataset.k;drawCoins()};
-A.cnpick=t=>{const k=t.dataset.k;CST.open=CST.open===k?null:k;drawCoins();if(CST.open)requestAnimationFrame(()=>$('#cnopen')?.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'}))};
+ if(COST.part===1)coinHist()}
+A.cnpart=t=>{COST.part=+t.dataset.i;drawCoins()};
+A.cnkind=t=>{COST.kind=t.dataset.k;drawCoins()};
+A.cnpick=t=>{const k=t.dataset.k;COST.open=COST.open===k?null:k;drawCoins();if(COST.open)requestAnimationFrame(()=>$('#cnopen')?.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'}))};
 const cnLine=(i,c,t,x)=>`<div class="cn-line">${cTile(i,c,40)}<span class="grow"><b>${t}</b><small>${x}</small></span></div>`;
 A.cnrules=()=>{const m=CN.my||{},rate=m.rate||10000,max=m.daily_max||150,promo=!!m.promo,until=m.until?new Date(m.until):null,left=until?Math.max(0,Math.ceil((until-Date.now())/864e5)):0,cash=m.coins||0,min=m.min_out||10000;
  sheet(head('წესები')+`<div class="ph-body cn-sheet">${cnLine('gift','#E0A100',promo?'აქცია მიმდინარეობს 🎉':'აქცია ახლა არ მიდის',promo?`ყველა მონეტა ითვლება და ლარად გადის: ${grp(rate)} მონეტა = 1 ₾.${until?` ბოლო დღე: ${cDate(until)} (დარჩა ${left} დღე).`:''}`:'მონეტები გროვდება და იხარჯება საჩუქრებზე და „5+“-ზე. ლარად გატანა აქციის დროს იხსნება.')}
