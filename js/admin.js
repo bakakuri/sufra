@@ -8,7 +8,7 @@ const ROLE_L={user:'მომხმარებელი',moderator:'მოდ�
 
 PG.admin={r(arg){if(!isStaff()){view.innerHTML=pgHead('ადმინ პანელი')+empty('წვდომა არ გაქვს','ეს გვერდი მხოლოდ მოდერატორებისთვისაა.');return}
  if(arg&&ATABS.some(t=>t[0]===arg))ADM.tab=arg;
- view.innerHTML=pgHead('ადმინ პანელი',`<span class="ptag">${ROLE_L[ME.role]}</span>`)+`<div class="chipsbar adtabs" role="group" aria-label="განყოფილება" id="adtabs"></div><div id="adb">${skel(3)}</div>`;
+ view.innerHTML=pgHead('ადმინ პანელი')+`<div class="chipsbar adtabs" role="group" aria-label="განყოფილება" id="adtabs"></div><div id="adb">${skel(3)}</div>`;
  loadAdmin()}};
 async function loadAdmin(){try{ADM.st=await rpc('admin_stats')||{}}catch(e){ADM.st={};toast(errMsg(e))}if(!atabs().some(t=>t[0]===ADM.tab))ADM.tab='overview';drawAdTabs();adminTab()}
 function drawAdTabs(){const el=$('#adtabs');if(!el)return;el.innerHTML=atabs().map(([k,l,c])=>`<button data-a="adtab" data-k="${k}" aria-pressed="${ADM.tab===k}">${l}${c&&ADM.st[c]?` <span class="badge">${ADM.st[c]}</span>`:''}</button>`).join('')}
@@ -46,7 +46,7 @@ async function admReports(el){
  await Promise.all(jobs);
  const people=[...rows.map(r=>r.reporter),...by('user'),...Object.values(T).map(x=>x.author||x.seller||x.owner||x.host||x.created_by)];await loadProfiles(people);
  if(!el.isConnected)return;
- const seg=`<div class="seg" role="group" aria-label="სტატუსი">${[['open','ღია'],['resolved','გადაწყვეტილი'],['dismissed','უარყოფილი']].map(([k,l])=>`<button data-a="adrst" data-k="${k}" aria-pressed="${ADM.rst===k}">${l}</button>`).join('')}</div>`;
+ const seg=`<div class="seg flat evseg adrseg" role="group" aria-label="სტატუსი">${[['open','ღია'],['resolved','გადაწყვეტილი'],['dismissed','უარყოფილი']].map(([k,l])=>`<button data-a="adrst" data-k="${k}" aria-pressed="${ADM.rst===k}">${l}</button>`).join('')}</div>`;
  if(!groups.size){el.innerHTML=seg+empty(ADM.rst==='open'?'საჩივრები არ არის':'აქ ცარიელია',ADM.rst==='open'?'ყველაფერი წესრიგშია.':'');return}
  el.innerHTML=seg+[...groups.values()].sort((a,b)=>b.list.length-a.list.length).map(g=>repCard(g,T[g.type+':'+g.id])).join('');staggerIn($$('.repcard',el).slice(0,6))}
 A.adrst=t=>{ADM.rst=t.dataset.k;adminTab()};
@@ -162,8 +162,7 @@ async function admOverview(el){try{ADM.st=await rpc('admin_stats')||ADM.st}catch
  el.innerHTML=`<h3 class="sec2">ხალხი</h3><div class="adstats">${T('users','მომხმარებელი')}${T('users_today','ახალი, 24 სთ')}${T('active_today','აქტიური დღეს')}${T('active_week','აქტიური კვირაში')}</div>
  <h3 class="sec2">ბოლო 24 საათი</h3><div class="adstats">${T('posts_today','პოსტი')}${T('comments_today','კომენტარი')}${T('messages_today','მესიჯი')}${T('stories_live','ისტორია ახლა')}</div>
  <div class="adcharts">${dayChart(s.days,'users','ახალი მომხმარებლები')}${dayChart(s.days,'posts','ახალი პოსტები')}</div>
- <h3 class="sec2">საიტზე</h3><div class="adstats">${T('groups','ჯგუფი')}${T('pages','გვერდი')}${T('events_soon','ღონისძიება წინ')}${T('rooms_live','ცოცხალი ოთახი')}${T('listings','განცხადება')}${T('promos_live','აქტიური რეკლამა')}${T('banned','შეზღუდული')}</div>
- <div class="adstats wide">${T('coins_total','მონეტა მომხმარებლებთან ჯამში')}${T('open_reports','ღია საჩივარი')}</div>
+ <h3 class="sec2">საიტზე</h3><div class="adstats">${T('groups','ჯგუფი')}${T('pages','გვერდი')}${T('events_soon','ღონისძიება წინ')}${T('rooms_live','ცოცხალი ოთახი')}${T('listings','განცხადება')}${T('promos_live','აქტიური რეკლამა')}${T('banned','შეზღუდული')}${T('open_reports','ღია საჩივარი')}</div>
  ${ME.role==='admin'?`<div class="adquick"><button class="btn" data-a="adpromonew" data-k="post">${ic('mega')}ახალი რეკლამა</button><button class="btn ghost" data-a="adtab" data-k="notify">${ic('bell')}შეტყობინება ყველას</button><button class="btn ghost" data-a="adtab" data-k="site">${ic('gear')}საიტის პარამეტრები</button></div>`:''}`;
  $$('.adtile b',el).forEach(b=>{const n=parseInt(b.textContent,10);if(n>0&&!/K/.test(b.textContent))animNum(b,0,n)})}
 
@@ -224,8 +223,8 @@ A.adpromodel=t=>{const p=admP(t);if(!p)return;confirmSheet('რეკლამ�
 function promoEditor(p,kind){const isNew=!p;p=p||{kind:kind||'post',brand:'Peera',brand_url:null,title:'',body:'',media_url:null,media_type:'image',w:null,h:null,link:'',cta:'',every:8,starts_at:new Date().toISOString(),ends_at:null,active:true};
  const st={kind:p.kind,media:p.media_url?{url:p.media_url,type:p.media_type,w:p.w,h:p.h}:null,logo:{url:p.brand_url||null},busy:null};
  const dt=v=>{if(!v)return '';const d=new Date(v);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
- sheet(head(isNew?'ახალი რეკლამა':'რეკლამის შეცვლა')+`<form class="ph-body prform" id="prf">
-  <div class="seg flat" role="group" aria-label="სად გამოჩნდეს" id="pr_k"><button type="button" data-k="post" aria-pressed="${p.kind==='post'}">${ic('home')}ფიდში</button><button type="button" data-k="story" aria-pressed="${p.kind==='story'}">${ic('story')}ისტორიად</button></div>
+ sheet(lpgHead(isNew?'ახალი რეკლამა':'რეკლამის შეცვლა',`<button class="btn lpgok" form="prf" id="pr_ok">${isNew?'გაშვება':'შენახვა'}</button>`)+`<form class="ph-body prform appf" id="prf">
+  <div class="seg flat evseg" role="group" aria-label="სად გამოჩნდეს" id="pr_k"><button type="button" data-k="post" aria-pressed="${p.kind==='post'}">${ic('home')}ფიდში</button><button type="button" data-k="story" aria-pressed="${p.kind==='story'}">${ic('story')}ისტორიად</button></div>
   <div class="prmd" id="prmd"></div>
   <div class="row2"><button type="button" class="btn sm ghost" id="pr_img">${ic('image')}ფოტო</button><button type="button" class="btn sm ghost" id="pr_vid">${ic('clips')}ვიდეო</button><button type="button" class="btn sm ghost" id="pr_rm"${st.media?'':' hidden'}>მოშორება</button></div>
   <label class="fld">ვისი სახელით<input id="pr_b" maxlength="60" value="${esc(p.brand)}"></label>${picField('pr_logo',p.brand_url,'ლოგო','არასავალდებულო, მრგვალში ჩანს')}
@@ -235,8 +234,9 @@ function promoEditor(p,kind){const isNew=!p;p=p||{kind:kind||'post',brand:'Peera
   <div class="chips prlinks">${PRLINKS.map(([h,l])=>`<button type="button" class="chip" data-l="${h}">${l}</button>`).join('')}</div>
   <label class="fld">ღილაკის ტექსტი<input id="pr_c" maxlength="30" value="${esc(p.cta||'')}" placeholder="გაიგე მეტი"></label>
   <label class="fld" id="pr_ew">ფიდში ჩნდება ყოველ<span class="inl"><input id="pr_e" type="number" min="3" max="50" value="${p.every}"><span>პოსტში</span></span></label>
-  <div class="frow"><label class="fld">დაწყება<input id="pr_s" type="datetime-local" value="${dt(p.starts_at)}"></label><label class="fld">დასრულება<input id="pr_n" type="datetime-local" value="${dt(p.ends_at)}"></label></div>
-  <button class="btn" id="pr_ok">${ic('check')}${isNew?'გაშვება':'შენახვა'}</button></form>`);
+  <div class="frow"><label class="fld">დაწყება<input id="pr_s" type="datetime-local" value="${dt(p.starts_at)}"></label><label class="fld">დასრულება<input id="pr_n" type="datetime-local" value="${dt(p.ends_at)}"></label></div></form>`,'fpk');
+ /* the app's form: each field says what it is inside it */
+ $$('#prf label.fld').forEach(l=>{const t=[...l.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim(),i=l.querySelector('input:not([type="checkbox"]):not([type="datetime-local"]):not([type="number"]),textarea');if(t&&i)i.placeholder=t;if(l.querySelector('select,input[type="datetime-local"],input[type="number"]')){l.classList.add('flt');const n=[...l.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());if(n){const sp=document.createElement('span');sp.textContent=n.textContent.trim();n.replaceWith(sp)}}});
  bindPic('pr_logo',st.logo,'ლოგო');
  const draw=()=>{const m=st.media,box=$('#prmd');$$('#pr_k button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===st.kind)));$('#pr_ew').hidden=st.kind!=='post';$('#pr_rm').hidden=!m;
   box.className='prmd'+(st.kind==='story'?' story':'');box.style.setProperty('--ar',st.kind==='story'?'9/16':m&&m.w&&m.h?String(boxRatio(m)):'16/9');

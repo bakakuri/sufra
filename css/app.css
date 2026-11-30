@@ -4964,16 +4964,16 @@ body:not(.wide) #sheet>.panel.fpk{max-width:none;width:100%;height:100%;max-heig
 .lsseller .grow{display:flex;flex-direction:column;min-width:0}.lsseller b{font-weight:800;display:flex;align-items:center;gap:4px}.lsseller small{color:var(--muted);font-size:12.5px}
 .lsnote{margin:8px 0 0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,#E08A00 12%,var(--surface));color:var(--ink);font-size:13.5px;line-height:1.45}
 /* forms as the app's: the button in the head, filled fields that say what they are, small labels only on choices */
-.form.appf{gap:10px;padding:16px}
-.form.appf .fld{font-size:0;gap:0}
-.form.appf .fld>*{font-size:15px}
-.form.appf .fld input,.form.appf .fld textarea,.form.appf .fld select{min-height:52px;border-radius:14px;padding:0 16px;border:0;background:var(--sunk)}
-.form.appf .fld textarea{padding:14px 16px;min-height:64px}
-.form.appf .fld.flt{position:relative}
-.form.appf .fld.flt>span{position:absolute;left:16px;top:6px;font-size:11.5px;color:var(--muted);z-index:1;pointer-events:none}
-.form.appf .fld.flt>input,.form.appf .fld.flt>select{padding-top:16px}
-.form.appf .fld.shown{font-size:15px}.form.appf .fldt{display:block;margin:6px 0 6px;font-weight:800;font-size:15px}
-.form.appf .frow{gap:10px}
+.appf{gap:10px;padding:16px}
+.appf .fld{font-size:0;gap:0}
+.appf .fld>*{font-size:15px}
+.appf .fld input,.appf .fld textarea,.appf .fld select{min-height:52px;border-radius:14px;padding:0 16px;border:0;background:var(--sunk)}
+.appf .fld textarea{padding:14px 16px;min-height:64px}
+.appf .fld.flt{position:relative}
+.appf .fld.flt>span{position:absolute;left:16px;top:6px;font-size:11.5px;color:var(--muted);z-index:1;pointer-events:none}
+.appf .fld.flt>input,.appf .fld.flt>select{padding-top:16px}
+.appf .fld.shown{font-size:15px}.appf .fldt{display:block;margin:6px 0 6px;font-weight:800;font-size:15px}
+.appf .frow{gap:10px}
 .form.appf input[type="date"],.form.appf input[type="time"]{text-align:center}
 .pnkinds{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 4px}
 .pnkinds button{height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:600}
@@ -5058,3 +5058,15 @@ body:not(.wide) #sheet>.panel.fspanel{max-width:none;width:100%;height:100%;max-
 .fsfoot{border-top:0;gap:12px;padding:10px 16px 14px}
 .fsskip{flex:none;padding:0 12px;height:52px;background:none;color:var(--wine);font-weight:700;font-size:15px}
 .fsfoot>.btn{flex:1;height:52px;border-radius:14px;font-size:16px;font-weight:800;justify-content:center}
+/* the admin numbers as the app's: two to a row, the number big on the left, the word under it */
+.adstats,.adstats.wide{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px}
+.adtile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;min-height:0;aspect-ratio:2.3;padding:10px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:none}
+.adtile b{font-size:20px;font-weight:900;line-height:1.2}
+.adtile span{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#adb .sec2{margin:16px 16px 8px;font-size:17px;font-weight:800}
+.adquick{display:flex;flex-wrap:wrap;gap:8px;padding:16px 12px 0}
+.adquick .btn{height:42px;border-radius:21px;padding:0 16px;gap:6px}
+.adquick .btn.ghost{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.adrseg{margin:4px 12px 10px}
+.prform.appf{padding:12px 16px 24px}
+.prform>.seg{flex:none}
