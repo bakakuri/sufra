@@ -806,6 +806,26 @@ abstract class PeeraApi {
   Future<Map<String, Map<String, dynamic>>> reportTargets(Map<String, List<String>> ids);
   Future<void> resolveReport(int id, String status);
   Future<void> adminDelete(String table, int id);
+
+  // ---- films (films.js): the admin adds them; everyone keeps where they stopped, their list and their stars ----
+  Future<List<Map<String, dynamic>>> films();
+  Future<Map<String, dynamic>?> film(int id);
+  Future<List<Map<String, dynamic>>> filmProgress();
+  Future<void> saveFilmProgress(int id, int pos, int dur);
+  Future<List<int>> filmWatchlist();
+  Future<Map<int, int>> filmMyRatings();
+  Future<void> filmWatch(int id, bool on);
+
+  /// 1–5 stars, or 0 to take mine back
+  Future<void> filmRate(int id, int stars);
+  Future<void> filmView(int id);
+
+  /// a new film (id null) or its changes; the film as saved
+  Future<Map<String, dynamic>> saveFilm(int? id, Map<String, dynamic> row);
+  Future<void> deleteFilm(int id);
+
+  /// coins given (+) or taken (−) by the admin, with the reason; their balance after
+  Future<int> adminCoins(String uid, int amount, String note);
   Future<void> adminBan(String uid, bool banned);
 
   /// verification requests waiting, each with a selfie link good for ten minutes
@@ -3314,6 +3334,52 @@ class SupaApi implements PeeraApi {
 
   @override
   Future<void> adminDelete(String table, int id) => sb.from(table).delete().eq('id', id);
+
+  static const filmSel =
+      'id,title,original_title,year,genres,description,poster_url,backdrop_url,video_url,trailer_url,duration_min,age,country,director,cast_names,lang,featured,hidden,views,rating,ratings,created_at';
+
+  @override
+  Future<List<Map<String, dynamic>>> films() async => await sb.from('films').select(filmSel).order('created_at', ascending: false).limit(400);
+
+  @override
+  Future<Map<String, dynamic>?> film(int id) async => await sb.from('films').select(filmSel).eq('id', id).maybeSingle();
+
+  @override
+  Future<List<Map<String, dynamic>>> filmProgress() async => await sb.from('film_progress').select('film_id,pos_sec,dur_sec,updated_at').eq('user_id', myId);
+
+  @override
+  Future<void> saveFilmProgress(int id, int pos, int dur) => sb.from('film_progress').upsert(
+      {'film_id': id, 'user_id': myId, 'pos_sec': pos, 'dur_sec': dur, 'updated_at': DateTime.now().toUtc().toIso8601String()},
+      onConflict: 'user_id,film_id');
+
+  @override
+  Future<List<int>> filmWatchlist() async => [for (final r in await sb.from('film_watchlist').select('film_id').eq('user_id', myId)) asInt(r['film_id'])];
+
+  @override
+  Future<Map<int, int>> filmMyRatings() async => {for (final r in await sb.from('film_ratings').select('film_id,stars').eq('user_id', myId)) asInt(r['film_id']): asInt(r['stars'])};
+
+  @override
+  Future<void> filmWatch(int id, bool on) =>
+      on ? sb.from('film_watchlist').insert({'film_id': id, 'user_id': myId}) : sb.from('film_watchlist').delete().eq('film_id', id).eq('user_id', myId);
+
+  @override
+  Future<void> filmRate(int id, int stars) => stars > 0
+      ? sb.from('film_ratings').upsert({'film_id': id, 'user_id': myId, 'stars': stars}, onConflict: 'user_id,film_id')
+      : sb.from('film_ratings').delete().eq('film_id', id).eq('user_id', myId);
+
+  @override
+  Future<void> filmView(int id) => sb.rpc('film_view', params: {'p_film': id});
+
+  @override
+  Future<Map<String, dynamic>> saveFilm(int? id, Map<String, dynamic> row) async => id == null
+      ? await sb.from('films').insert(row).select(filmSel).single()
+      : await sb.from('films').update(row).eq('id', id).select(filmSel).single();
+
+  @override
+  Future<void> deleteFilm(int id) => sb.from('films').delete().eq('id', id);
+
+  @override
+  Future<int> adminCoins(String uid, int amount, String note) async => asInt(await sb.rpc('admin_coins', params: {'p_user': uid, 'p_amount': amount, 'p_note': note}));
 
   @override
   Future<void> adminBan(String uid, bool banned) => sb.rpc('admin_ban', params: {'p_user': uid, 'p_banned': banned});

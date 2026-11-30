@@ -18,6 +18,7 @@ import '../community/pages.dart';
 import '../community/rides.dart';
 import '../community/sport.dart';
 import '../data/models.dart';
+import '../films/films.dart';
 import '../data/stores.dart';
 import '../feed/post_actions.dart';
 import '../map/live_map.dart';
@@ -178,6 +179,10 @@ Future<void> openService(BuildContext context, String k, {String? arg}) async {
       await openPage(context, const MyJobsScreen(), full: true);
     case 'cv':
       await openPage(context, const CvEditScreen(), full: true);
+    case 'films':
+      await openPage(context, const FilmsScreen(), full: true);
+    case 'film':
+      await openPage(context, FilmScreen(id: int.tryParse(arg ?? '') ?? 0), full: true);
     case 'rooms':
       await openPage(context, RoomsScreen(kind: arg ?? 'supra'), full: true);
     case 'room':

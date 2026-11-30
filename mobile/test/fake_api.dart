@@ -943,6 +943,70 @@ class FakeApi implements PeeraApi {
         {'u': mariam.id, 'e': '🌹', 'c': 100, 'i': 0, 'at': DateTime.now().subtract(const Duration(minutes: 5)).toIso8601String()},
       ];
 
+  /// films for the films' pages
+  final filmRows = <Map<String, dynamic>>[
+    {'id': 1, 'title': 'ფიროსმანი', 'original_title': 'Pirosmani', 'year': 1969, 'genres': ['დრამა', 'ბიოგრაფიული', 'ქართული'], //
+      'description': 'მხატვარ ნიკო ფიროსმანაშვილის ცხოვრება: თბილისის დუქნები, სიღარიბე და დიდი ხელოვნება.', 'video_url': 'https://t/film1.mp4',
+      'duration_min': 85, 'age': '12+', 'country': 'საქართველო', 'director': 'გიორგი შენგელაია', 'cast_names': 'ავთანდილ ვარაზი', 'lang': 'ქართული',
+      'featured': true, 'hidden': false, 'views': 120, 'rating': 4.6, 'ratings': 31, 'poster_url': 'https://t/hills.jpg', 'backdrop_url': 'https://t/sunset.jpg'},
+    {'id': 2, 'title': 'მიმინო', 'year': 1977, 'genres': ['კომედია', 'ქართული'], 'description': 'ვალიკო მიზანდარი დიდ ავიაციაზე ოცნებობს.', //
+      'video_url': 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'duration_min': 97, 'age': '6+', 'featured': true, 'hidden': false, 'views': 340,
+      'rating': 4.9, 'ratings': 88, 'backdrop_url': 'https://t/sea.jpg'},
+    {'id': 3, 'title': 'კოსმოსური თავგადასავალი', 'year': 2021, 'genres': ['ანიმაცია', 'საოჯახო'], 'video_url': 'https://t/film3.mp4', //
+      'duration_min': 92, 'age': '0+', 'featured': false, 'hidden': false, 'views': 75, 'rating': 4.1, 'ratings': 12},
+  ];
+  final filmWl = <int>{1};
+  final filmProg = <Map<String, dynamic>>[
+    {'film_id': 2, 'pos_sec': 1800, 'dur_sec': 5820, 'updated_at': DateTime.now().toUtc().toIso8601String()},
+  ];
+
+  @override
+  Future<List<Map<String, dynamic>>> films() async => [for (final f in filmRows) {...f}];
+
+  @override
+  Future<Map<String, dynamic>?> film(int id) async => filmRows.where((f) => f['id'] == id).firstOrNull;
+
+  @override
+  Future<List<Map<String, dynamic>>> filmProgress() async => filmProg;
+
+  @override
+  Future<void> saveFilmProgress(int id, int pos, int dur) async => calls.add('fprog $id $pos');
+
+  @override
+  Future<List<int>> filmWatchlist() async => [...filmWl];
+
+  @override
+  Future<Map<int, int>> filmMyRatings() async => {};
+
+  @override
+  Future<void> filmWatch(int id, bool on) async {
+    calls.add('fwatch $id $on');
+    on ? filmWl.add(id) : filmWl.remove(id);
+  }
+
+  @override
+  Future<void> filmRate(int id, int stars) async => calls.add('frate $id $stars');
+
+  @override
+  Future<void> filmView(int id) async => calls.add('fview $id');
+
+  @override
+  Future<Map<String, dynamic>> saveFilm(int? id, Map<String, dynamic> row) async {
+    calls.add('fsave ${id ?? 'new'} ${row['title']}');
+    final r = {...row, 'id': id ?? 99, 'views': 0, 'ratings': 0};
+    filmRows.insert(0, r);
+    return r;
+  }
+
+  @override
+  Future<void> deleteFilm(int id) async => calls.add('fdel $id');
+
+  @override
+  Future<int> adminCoins(String uid, int amount, String note) async {
+    calls.add('coins $uid $amount $note');
+    return 1000 + amount;
+  }
+
   @override
   Future<int> createAd(int postId, int budget) async {
     calls.add('ad $postId $budget');

@@ -68,13 +68,14 @@ const siteFeatures = [
   ('groups', 'ჯგუფები'), ('pages', 'არხები და გვერდები'), ('tree', 'ოჯახის ხე'), ('namedays', 'სახელის დღეები'),
   ('map', 'ლაივ რუკა და ლოკაციის გაზიარება'), ('calendar', 'კალენდარი და შეხსენებები'), ('study', 'სწავლა: ცხრილი, გამოცდები, კონსპექტები, კლასელები, რჩევები'),
   ('stories', 'ისტორიები'), ('memories', 'მოგონებები'), ('polls', 'გამოკითხვები'),
-  ('gchat', 'ჯგუფური ჩატები'), ('gifts', 'საჩუქრები'), ('clips', 'კლიპები'), ('date', 'გაცნობა'),
+  ('gchat', 'ჯგუფური ჩატები'), ('gifts', 'საჩუქრები'), ('clips', 'კლიპები'), ('date', 'გაცნობა'), ('films', 'ფილმები'),
 ];
 
 /// all content by kind (admin.js CT): key, name, table, columns, owner, text, can be hidden
 const contentKinds = [
   ('post', 'პოსტები', 'posts', 'id,author,body,media,hidden,created_at', 'author', 'body', true),
   ('comment', 'კომენტარები', 'comments', 'id,author,body,post_id,hidden,created_at', 'author', 'body', true),
+  ('film', 'ფილმები', 'films', 'id,created_by,title,year,poster_url,hidden,created_at', 'created_by', 'title', false),
   ('page', 'არხები და გვერდები', 'pages', 'id,owner,name,category,avatar_url,created_at', 'owner', 'name', false),
   ('pagereview', 'არხის შეფასებები', 'page_reviews', 'id,page_id,author,rating,body,created_at', 'author', 'body', false),
   ('story', 'ისტორიები', 'stories', 'id,author,media_url,media_type,created_at,expires_at', 'author', null, false),
@@ -94,7 +95,7 @@ const contentKinds = [
 
 const _delTable = {
   'post': 'posts', 'comment': 'comments', 'listing': 'listings', 'story': 'stories', 'event': 'events', 'place': 'places', //
-  'review': 'place_reviews', 'toast': 'toasts', 'help': 'help_requests', 'page': 'pages', 'pagereview': 'page_reviews',
+  'review': 'place_reviews', 'toast': 'toasts', 'help': 'help_requests', 'page': 'pages', 'pagereview': 'page_reviews', 'film': 'films',
 };
 
 String? _img(Map<String, dynamic> x) {
@@ -873,6 +874,7 @@ Future<void> userSheet(BuildContext context, String uid) async {
           ),
           ListTile(key: const ValueKey('aus-profile'), leading: const PIcon('user'), title: const Text('პროფილის ნახვა'), onTap: () => Navigator.of(s).pop('profile')),
           ListTile(key: const ValueKey('aus-msg'), leading: const PIcon('msg'), title: const Text('შეტყობინება გუნდის სახელით'), onTap: () => Navigator.of(s).pop('msg')),
+          if (admin) ListTile(key: const ValueKey('aus-coins'), leading: const PIcon('coin'), title: const Text('მონეტების მიცემა ან ჩამოჭრა'), onTap: () => Navigator.of(s).pop('coins')),
           if (p.verified) ListTile(key: const ValueKey('aus-unv'), leading: const PIcon('shield'), title: const Text('ვერიფიკაციის მოხსნა'), onTap: () => Navigator.of(s).pop('unv')),
           if (!self && p.role != 'admin')
             ListTile(
@@ -895,6 +897,8 @@ Future<void> userSheet(BuildContext context, String uid) async {
     final t = await askLine(context, title: 'შეტყობინება · ${p.name.split(' ').first}', hint: 'მაგ. შენი პოსტი წაიშალა, რადგან წესებს არღვევდა', note: 'მივა მის შეტყობინებებში „Peera-ს გუნდის“ სახელით. ამ ტიპს ვერ გამორთავს, ამიტომ გამოიყენე მნიშვნელოვანი საკითხისთვის.', max: 300);
     if (t == null || !context.mounted) return;
     if (await attempt(context, () => app.api.adminNotifyUser(uid, t)) && context.mounted) toast(context, 'გაიგზავნა');
+  } else if (k == 'coins') {
+    await _coinsSheet(context, uid, p.name);
   } else if (k == 'unv') {
     if (await attempt(context, () => app.api.adminUnverify(uid)) && context.mounted) {
       app.people.ensure([uid], fresh: true);
@@ -2310,3 +2314,55 @@ class _LogState extends State<_Log> {
   }
 }
 
+
+/// Coins given to someone or taken from them (admin.js adcoins): how many, why; the server writes it in their history.
+Future<void> _coinsSheet(BuildContext context, String uid, String name) async {
+  final app = context.app, n = TextEditingController(), why = TextEditingController();
+  var sign = 1;
+  final ok = await showModalBottomSheet<bool>(
+    context: context,
+    useRootNavigator: true,
+    showDragHandle: true,
+    isScrollControlled: true,
+    backgroundColor: context.pc.surface,
+    builder: (s) => StatefulBuilder(
+      builder: (s, set) => Padding(
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 16 + MediaQuery.viewInsetsOf(s).bottom),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('მონეტები · ${name.split(' ').first}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 10),
+          SegmentedButton<int>(
+            key: const ValueKey('aco-sign'),
+            showSelectedIcon: false,
+            segments: const [ButtonSegment(value: 1, label: Text('მიცემა')), ButtonSegment(value: -1, label: Text('ჩამოჭრა'))],
+            selected: {sign},
+            onSelectionChanged: (v) => set(() => sign = v.first),
+          ),
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, children: [
+            for (final x in const [5, 10, 25, 50, 100]) ActionChip(key: ValueKey('aco-$x'), label: Text('$x'), onPressed: () => set(() => n.text = '$x')),
+          ]),
+          TextField(key: const ValueKey('aco-n'), controller: n, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'რაოდენობა')),
+          TextField(key: const ValueKey('aco-why'), controller: why, maxLength: 120, decoration: const InputDecoration(labelText: 'მიზეზი (ჩანს მის ისტორიაში)')),
+          const SizedBox(height: 8),
+          FilledButton(key: const ValueKey('aco-ok'), onPressed: () => Navigator.of(s).pop(true), style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)), child: Text(sign > 0 ? 'მიცემა' : 'ჩამოჭრა')),
+        ]),
+      ),
+    ),
+  );
+  final amount = int.tryParse(n.text.trim()) ?? 0, note = why.text.trim();
+  n.dispose();
+  why.dispose();
+  if (ok != true || !context.mounted) return;
+  if (amount <= 0) {
+    toast(context, 'ჩაწერე რაოდენობა');
+    return;
+  }
+  if (!await confirm(context, title: sign > 0 ? 'მონეტების მიცემა' : 'მონეტების ჩამოჭრა', text: '$name: ${sign > 0 ? '+' : '−'}$amount მონეტა. მონეტები რეალური ღირებულებისაა.', yes: 'დადასტურება') || !context.mounted) return;
+  try {
+    final c = await app.api.adminCoins(uid, sign * amount, note);
+    if (context.mounted) toast(context, 'შესრულდა · ბალანსი ახლა ${grouped(c)}');
+  } catch (e) {
+    if (context.mounted) toast(context, errText(e));
+  }
+}

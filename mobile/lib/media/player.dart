@@ -29,6 +29,9 @@ abstract class Player extends ChangeNotifier {
   Future<void> rewind();
   Future<void> mute(bool on);
   Widget view();
+
+  /// to a moment (a film continued where it was left)
+  Future<void> seek(Duration to) async {}
 }
 
 /// Where players come from (the tests put in their own).
@@ -111,6 +114,12 @@ class NetPlayer extends Player {
 
   @override
   Widget view() => VideoPlayer(c);
+
+  @override
+  Future<void> seek(Duration to) async {
+    await _ensure();
+    if (ready) await c.seekTo(to);
+  }
 
   @override
   void dispose() {
