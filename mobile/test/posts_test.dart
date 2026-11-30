@@ -60,29 +60,6 @@ class _KindsApi extends FakeApi {
 void main() {
   setUpAll(useTestImages);
 
-  testWidgets("a post says what it is and where it is from; the group's name and the note's word open them", (t) async {
-    phone(t);
-    await shell(t, api: _KindsApi());
-    expect(find.byKey(const ValueKey('gname-801')), findsOneWidget);
-    expect(find.text('ატვირთა ფოტო'), findsWidgets);
-    expect(find.byKey(const ValueKey('pkind-802')), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const ValueKey('pkind-802')), matching: find.text('კონსპექტი')), findsOneWidget);
-    expect(find.byKey(const ValueKey('gname-101')), findsNothing);
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/04c-feed-kinds-light.png'));
-
-    await _tap(t, 'pkind-802');
-    expect(find.byType(LibraryScreen), findsOneWidget);
-    await _back(t);
-    expect(find.byType(LibraryScreen), findsNothing);
-    expect(find.byKey(const ValueKey('pkind-802')), findsOneWidget);
-
-    await _tap(t, 'gname-801');
-    expect(find.byType(GroupScreen), findsOneWidget);
-    await _back(t);
-    expect(find.byType(GroupScreen), findsNothing);
-    expect(find.byKey(const ValueKey('gname-801')), findsOneWidget);
-  });
-
   testWidgets('sharing a post: a repost, with my own words, in a message, to my story', (t) async {
     phone(t);
     final api = await shell(t);
@@ -316,5 +293,30 @@ void main() {
     expect(find.byType(SearchScreen), findsOneWidget);
     await _back(t);
     expect(find.byType(SearchScreen), findsNothing);
+  });
+
+  testWidgets("a post says what it is and where it is from; the group's name and the note's word open them", (t) async {
+    // last in the file: the real fonts it loads for its picture stay loaded
+    await t.runAsync(loadFonts);
+    phone(t);
+    await shell(t, api: _KindsApi());
+    expect(find.byKey(const ValueKey('gname-801')), findsOneWidget);
+    expect(find.text('ატვირთა ფოტო'), findsWidgets);
+    expect(find.byKey(const ValueKey('pkind-802')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('pkind-802')), matching: find.text('კონსპექტი')), findsOneWidget);
+    expect(find.byKey(const ValueKey('gname-101')), findsNothing);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/04c-feed-kinds-light.png'));
+
+    await _tap(t, 'pkind-802');
+    expect(find.byType(LibraryScreen), findsOneWidget);
+    await _back(t);
+    expect(find.byType(LibraryScreen), findsNothing);
+    expect(find.byKey(const ValueKey('pkind-802')), findsOneWidget);
+
+    await _tap(t, 'gname-801');
+    expect(find.byType(GroupScreen), findsOneWidget);
+    await _back(t);
+    expect(find.byType(GroupScreen), findsNothing);
+    expect(find.byKey(const ValueKey('gname-801')), findsOneWidget);
   });
 }
