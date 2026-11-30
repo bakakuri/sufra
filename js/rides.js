@@ -9,10 +9,10 @@ PG.rides={r(){S.rtab=S.rtab||'find';S.rq=S.rq||{from:'',to:'',day:''};
  $('#rs_sw').onclick=()=>{const a=$('#rs_f').value;$('#rs_f').value=$('#rs_t').value;$('#rs_t').value=a};loadRides()}};
 A.rtab=t=>{S.rtab=t.dataset.k;rp()};
 const rideCard=r=>`<button class="ridecard" data-a="page" data-p="ride" data-arg="${r.id}"><div class="rtime"><b>${fxWhen(r.depart_at)}</b>${r.status==='cancelled'?'<span class="ptag warn">გაუქმდა</span>':''}</div><div class="rroute"><span>${esc(r.from_city)}</span><i aria-hidden="true"></i><span>${esc(r.to_city)}</span></div>
- <div class="rmeta">${av(r.driver,28)}<span class="grow">${esc(String(pname(r.driver)).split(' ')[0])}${vb(r.driver)}${r.car?' · '+esc(r.car):''}</span><span class="rseats">${ic('users')}${r.seats_left}/${r.seats}</span><b class="rprice">${gel(r.price)}</b></div>
+ <div class="rmeta">${avR(r.driver,26)}<span class="grow">${esc(String(pname(r.driver)).split(' ')[0])}${r.car?' · '+esc(r.car):''}</span><span class="rseats">${ic('users')}${r.seats_left}/${r.seats}</span><b class="rprice">${gel(r.price)}</b></div>
  ${r.my_status?`<span class="ptag${r.my_status==='accepted'?' ad':''}">${RIDE_ST[r.my_status]}</span>`:''}${r.pending?`<span class="ptag warn">${r.pending} ახალი მოთხოვნა</span>`:''}</button>`;
 async function loadRides(){const el=$('#rdb');if(!el)return;el.innerHTML=skel(2);const mine=S.rtab==='mine',qy=S.rq;
- try{const rows=await rpc('ride_list',mine?{p_mine:true}:{p_from:qy.from||null,p_to:qy.to||null,p_day:qy.day||null,p_mine:false});await loadProfiles(rows.map(r=>r.driver));if(!el.isConnected)return;
+ try{const rows=(await rpc('ride_list',mine?{p_mine:true}:{p_from:qy.from||null,p_to:qy.to||null,p_day:qy.day||null,p_mine:false}))||[];await loadProfiles(rows.map(r=>r.driver));if(!el.isConnected)return;
   el.innerHTML=rows.length?`<div class="ridelist">${rows.map(rideCard).join('')}</div>`:empty(mine?'მგზავრობები ჯერ არ გაქვს':'ვერაფერი მოიძებნა',mine?'შესთავაზე ადგილები მანქანაში ან მოძებნე მგზავრობა.':'სცადე სხვა დღე ან დაამატე შენი მგზავრობა.',`<button class="btn" data-a="page" data-p="ridenew">${ic('plus')}მგზავრობის დამატება</button>`);staggerIn($$('.ridecard',el).slice(0,8))}
  catch(e){el.innerHTML=empty('ვერ ჩაიტვირთა',errMsg(e))}}
 PG.ridenew={r(){const d=new Date(Date.now()+864e5),pad=n=>String(n).padStart(2,'0'),v=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T09:00`;

@@ -5070,3 +5070,35 @@ body:not(.wide) #sheet>.panel.fspanel{max-width:none;width:100%;height:100%;max-
 .adrseg{margin:4px 12px 10px}
 .prform.appf{padding:12px 16px 24px}
 .prform>.seg{flex:none}
+/* the admin's banner as the app's: the colour of its tone, a plain icon, the words, a text button and a cross */
+.annc{padding:8px 4px 8px 12px;border-radius:16px;font-weight:600;font-size:14px;line-height:1.35}
+.annc .anic{width:auto;height:auto;background:none!important}.annc .anic svg{width:20px;height:20px}
+.annc.t-info{background:#EEF2FF;border-color:rgb(67 56 202/.25);color:#4338CA}.annc.t-info .anic{color:#4338CA}
+.annc.t-warn{background:#FFF4E5;border-color:rgb(180 83 9/.25);color:#B45309}.annc.t-warn .anic{color:#B45309}
+.annc.t-fest{background:#FDF2F8;border-color:rgb(190 24 93/.25);color:#BE185D}.annc.t-fest .anic{color:#BE185D}
+.annc .btn{background:none!important;box-shadow:none;color:inherit;font-weight:800;padding:0 10px;height:36px}
+.annc .ibtn{color:inherit}
+:root[data-theme="dark"] .annc.t-info,:root[data-theme="dark"] .annc.t-warn,:root[data-theme="dark"] .annc.t-fest,:root[data-theme="dark"] .annc .anic{color:#fff}
+:root[data-theme="dark"] .annc.t-info{background:rgb(67 56 202/.18)}:root[data-theme="dark"] .annc.t-warn{background:rgb(180 83 9/.18)}:root[data-theme="dark"] .annc.t-fest{background:rgb(190 24 93/.18)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .annc.t-info,:root:not([data-theme="light"]) .annc.t-warn,:root:not([data-theme="light"]) .annc.t-fest,:root:not([data-theme="light"]) .annc .anic{color:#fff}:root:not([data-theme="light"]) .annc.t-info{background:rgb(67 56 202/.18)}:root:not([data-theme="light"]) .annc.t-warn{background:rgb(180 83 9/.18)}:root:not([data-theme="light"]) .annc.t-fest{background:rgb(190 24 93/.18)}}
+/* the gold switches keep each word on one line, as the app's (the room kinds say only "სასწავლო") */
+#view>.seg:not(.flat) button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* the study screen as the app's */
+#view>.pghead .lpgok{display:inline-flex;align-items:center;gap:6px;height:38px}#view>.pghead .lpgok svg{width:17px;height:17px}
+.kuhub .kuday{margin:0 4px 0;color:var(--muted);font-weight:700;font-size:14px}
+.kuhub .kugrid{grid-template-columns:1fr 1fr;gap:8px}
+.kuhub .kutile{aspect-ratio:1.7;min-height:0;padding:12px;border-radius:16px;justify-content:flex-end;gap:2px}
+.kuhub .kutile b{font-size:14.5px;line-height:1.25}.kuhub .kutile small{font-size:12px}
+.kuhub .kutile .kuti{background:none!important;width:auto;height:auto;padding:0;color:hsl(var(--h) 60% 45%)}.kuhub .kutile .kuti svg{width:22px;height:22px}
+/* a ride in the list as the app's: the route short, joined by the accent line with dots; the price in ink */
+.ridecard .rroute{grid-template-columns:auto 52px auto;justify-content:start;font-size:15.5px;font-weight:800}
+.ridecard .rtime b{color:var(--wine)}
+.ridecard .rprice{color:var(--ink)}
+.ridecard .rmeta .grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.ridecard>.ptag{align-self:flex-start;width:auto;display:inline-flex}
+/* the dating card as the app's: the age lighter than the name; the three round buttons ringed in their colours */
+.pcard .pinfo h3 span{font-weight:500;opacity:.95}
+.dbtns .round{background:var(--surface);box-shadow:0 4px 14px rgb(0 0 0/.08)}
+.dbtns .round.no{border:3px solid rgb(244 63 94/.35);color:#F43F5E}
+.dbtns .round.sup{border:3px solid rgb(59 130 246/.35);color:#3B82F6}
+.dbtns .round.yes{border:3px solid rgb(16 185 129/.35);color:#10B981}.dbtns .round.yes svg{fill:currentColor}

@@ -9,7 +9,7 @@ const topicName=k=>(ROOM_TOPICS.find(t=>t[0]===k)||ROOM_TOPICS[7])[1];
 let ROOM=null;
 
 PG.rooms={r(kind){S.rkind=kind==='birja'||kind==='live'?kind:S.rkind||'supra';
- view.innerHTML=pgHead('ოთახები',`<button class="btn sm" data-a="newroom">${ic('plus')}ახალი</button>`)+`<div class="seg" role="group" aria-label="ოთახის ტიპი">${RKINDS.map(([k,l])=>`<button data-a="rkind" data-k="${k}" aria-pressed="${S.rkind===k}">${l}</button>`).join('')}</div>
+ view.innerHTML=pgHead('ოთახები',`<button class="btn sm" data-a="newroom">${ic('plus')}ოთახი</button>`)+`<div class="seg" role="group" aria-label="ოთახის ტიპი">${RKINDS.map(([k,l])=>`<button data-a="rkind" data-k="${k}" aria-pressed="${S.rkind===k}">${k==='supra'?'სასწავლო':l}</button>`).join('')}</div>
  <p class="hint" id="rhint"></p><div id="rlist">${skel(2)}</div>`;loadRooms()}};
 A.rkind=t=>{S.rkind=t.dataset.k;$$('[data-a="rkind"]').forEach(b=>b.setAttribute('aria-pressed',String(b===t)));loadRooms()};
 async function loadRooms(){const el=$('#rlist'),k=S.rkind;if(!el)return;

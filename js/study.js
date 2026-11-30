@@ -65,9 +65,10 @@ const kuForVal=()=>{const s=$('#ku_for');return s&&s.value?+s.value:null};
 const kuLocalNote=kind=>KUR.db[kind]===false?`<p class="hint kuhint">${ic('lock')}ჯერჯერობით ეს ამ ტელეფონზე ინახება და მხოლოდ შენ ხედავ.</p>`:'';
 
 /* ---------- the study tab ---------- */
-R.study=()=>{view.innerHTML=`<div class="view-pad kuhub"><div class="kuhero"><div><span class="eyebrow">${KDAYL[kuDay()-1]}, ${new Date().getDate()} ${MONTHS[new Date().getMonth()]}</span><h2>სწავლა</h2></div><button class="btn sm" data-a="kuadd">${ic('plus')}დამატება</button></div>
+/* as the app's study screen: back, the title and "+ დამატება" in the head, the day under it, today's card, the tiles */
+R.study=()=>{view.innerHTML=pgHead('სწავლა',`<button class="btn lpgok" data-a="kuadd">${ic('plus')}დამატება</button>`)+`<div class="view-pad kuhub"><p class="kuday">${KDAYL[kuDay()-1]}, ${new Date().getDate()} ${MONTHS[new Date().getMonth()]}</p>
  <section class="kucard kunow" id="kunow"><span class="spin"></span></section>
- <div class="kugrid">${[['schedule','cal','ლექციების ცხრილი','კვირის ცხრილი',250],['exams','clock','გამოცდები და დავალებები','ვადები და შეხსენებები',20],['notes','book','კონსპექტები','ჩანაწერები და ფოტოები',160],['classmates','school','კლასელები და კურსელები','სკოლა და უნივერსიტეტი',200],['rooms','video','სასწავლო ოთახები','ვიდეო-შეხვედრა',280],['tips','help','სასწავლო რჩევები','როგორ ვისწავლოთ',40]].map(([p,i,t,s,h])=>`<button class="kutile" data-a="page" data-p="${p}" style="--h:${h}"><span class="kuti">${ic(i)}</span><b>${t}</b><small>${s}</small></button>`).join('')}</div>
+ <div class="kugrid">${[['schedule','cal','ლექციების ცხრილი','კვირის ცხრილი',250],['exams','clock','გამოცდები და დავალებები','ვადები და შეხსენებები',20],['notes','book','კონსპექტები','ჩანაწერები და ფოტოები',160],['classmates','school','კლასელები და კურსელები','სკოლა და უნივერსიტეტი',200],['tips','help','სასწავლო რჩევები','როგორ ვისწავლოთ',40]].map(([p,i,t,s,h])=>`<button class="kutile" data-a="page" data-p="${p}" style="--h:${h}"><span class="kuti">${ic(i)}</span><b>${t}</b><small>${s}</small></button>`).join('')}</div>
  <section class="kucard" id="kudue"></section><section class="kucard" id="kuedu"></section></div>`;kuHub()};
 async function kuHub(){const now=new Date(),d=kuDay(now),m=now.getHours()*60+now.getMinutes();let L=[],D=[],E=[];
  try{[L,D,E]=await Promise.all([kuList('lessons'),kuList('deadlines'),kuEduOf(ME.id),kuGroups()])}catch(e){}
