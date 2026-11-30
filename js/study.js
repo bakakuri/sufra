@@ -166,7 +166,8 @@ function kuLib(o){KUR.lib=o;const f=KUR.libf=KUR.libf&&KUR.libf.tag===o.tag?KUR.
  $('#libf').onsubmit=e=>{e.preventDefault();f.q=$('#libq').value.trim();kuLibLoad()};kuLibLoad()}
 async function kuLibLoad(){const o=KUR.lib,f=KUR.libf,el=$('#libb');if(!o||!el)return;
  try{const tags=[o.tag].concat(f.sub?[tagOf(f.sub)]:[]);const rows=await fetchPosts(b=>{let x=b.contains('tags',tags).eq('hidden',false);if(f.q)x=x.ilike('body','%'+f.q.replace(/[%_]/g,'')+'%');return x.order('created_at',{ascending:false}).limit(60)});if(!el.isConnected)return;
-  el.innerHTML=rows.length?`<div class="kulist">${rows.map(libCard).join('')}</div>`:empty(f.sub||f.q?'ვერაფერი მოიძებნა':o.empty,o.emptySub,`<button class="btn" data-a="libnew">${ic('plus')}${o.add}</button>`);staggerIn($$('.libcard',el).slice(0,8))}
+  /* as in the app: the notes themselves, whole, as on the feed */
+  el.innerHTML=rows.length?`<div class="pfposts kuposts">${rows.map(postHTML).join('')}</div>`:empty(f.sub||f.q?'ვერაფერი მოიძებნა':o.empty,o.emptySub,`<button class="btn" data-a="libnew">${ic('plus')}${o.add}</button>`);staggerIn($$('.kuposts>.post',el).slice(0,4),40,60)}
  catch(e){el.innerHTML=empty('ვერ ჩაიტვირთა',errMsg(e))}}
 function libCard(p){const u=p.ap||prof(p.author),lines=String(p.body||'').split('\n').map(s=>s.replace(/#[\p{L}\p{N}_]+/gu,'').trim()).filter(Boolean),title=lines[0]||'უსათაურო',more=lines.slice(1).join(' '),m=pmedia(p),img=m.find(x=>x.type==='image');
  const chips=(p.tags||[]).filter(t=>t!==KUR.lib.tag).slice(0,3);

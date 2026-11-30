@@ -233,7 +233,7 @@ async function searchRun(raw){const el=$('#sres');if(!el)return;const qv=clean(r
   if(tok!==S.stok)return;el.innerHTML=out.join('')||empty('ვერაფერი მოიძებნა','სცადე სხვა სიტყვით.');staggerIn($$('.row,.post',el).slice(0,8))}
  catch(e){el.innerHTML=empty('ძიება ვერ მოხერხდა',errMsg(e))}}
 S.stok=0;
-const personRow=p=>`<button class="row" data-a="user" data-u="${p.id}">${av(p,44)}<span class="grow"><b>${esc(p.name)}${vb(p)}</b><span class="sub">${p.username?'@'+esc(p.username)+' · ':''}${p.mutual?p.mutual+' საერთო მეგობარი':esc(p.city||'')}</span></span>${isOnline(p.id)?'<i class="ond" aria-label="ონლაინ"></i>':''}</button>`;
+const personRow=p=>`<button class="row" data-a="user" data-u="${p.id}">${avR(p,44)}<span class="grow"><b>${esc(p.name)}${vb(p)}</b><span class="sub">${p.username?'@'+esc(p.username)+' · ':''}${p.mutual?p.mutual+' საერთო მეგობარი':esc(p.city||'')}</span></span>${isOnline(p.id)?'<i class="ond" aria-label="ონლაინ"></i>':''}</button>`;
 const pageRow=g=>`<button class="row" data-a="pagev" data-id="${g.id}">${avAny({n:g.name,h:g.hue,u:g.avatar_url},44).replace('class="av"','class="av sq"')}<span class="grow"><b>${esc(g.name)}${g.verified?vb({verified:1}):''}</b><span class="sub">${g.kind==='business'?'ბიზნესი':'არხი'}${g.category?' · '+esc(g.category):''}</span></span></button>`;
 const groupRow=g=>`<button class="row" data-a="group" data-id="${g.id}">${avAny({n:g.name,h:g.hue,u:g.avatar_url},44).replace('class="av"','class="av sq"')}<span class="grow"><b>${esc(g.name)}</b><span class="sub">${g.is_private?ic('lock')+' დახურული ჯგუფი':'ღია ჯგუფი'}${g.description?' · '+esc(g.description.slice(0,60)):''}</span></span></button>`;
 A.search=()=>openPage('search','');

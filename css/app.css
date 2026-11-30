@@ -4338,3 +4338,79 @@ body:not(.wide) #sheet>.panel.cmpanel>.ph-head,body:not(.wide) #sheet>.panel:has
 .pghead .search.inhead .sqi svg{width:20px;height:20px}
 .pghead .search.inhead .field{height:44px;padding:0 14px 0 42px;border-radius:22px;background:var(--sunk);border:1.5px solid transparent;box-shadow:none;font-size:15.5px}
 .pghead .search.inhead .field:focus{border-color:var(--wine);outline:0}
+/* as in the app, the Peera bar stays on top over the clips and over a conversation (phones) */
+body:not(.wide) #app.media header.top{transform:none;background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom-color:var(--line)}
+body:not(.wide) #view.is-clips{padding-top:var(--th);scroll-padding-top:var(--th)}
+body:not(.wide) .sheet:has(.chatb){top:var(--th)}
+body:not(.wide) #sheet>.panel:has(.chatb)>.ph-head{padding-top:6px}
+.panel:has(.chatb)>.ph-head [data-a="call"],.panel:has(.chatb)>.ph-head [data-a="gcall"]{color:var(--wine)}
+/* editing my profile, a page as in the app */
+.pgsave{flex:none;height:40px;padding:0 14px;margin-right:4px;border-radius:12px;background:none;color:var(--wine);font-weight:800;font-size:15.5px}
+.pgsave:disabled{opacity:.5}
+.epf{display:flex;flex-direction:column;padding:0 16px 32px}
+.epf .epcov{margin:0 -16px 58px;height:172px;border-radius:0}
+.epf .epcov>img{border-radius:0}
+.epf .epcov .pcam{position:absolute;right:12px;bottom:10px;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgb(10 6 14/.6);color:#fff;font-size:13px;font-weight:800}
+.epf .epcov .pcam svg{width:16px;height:16px}
+.epf .epcov .epav{left:16px;bottom:-48px}
+.epf .epcov .epav .av{border:4px solid var(--surface);box-shadow:0 6px 16px rgb(0 0 0/.18)}
+.epf .epcov .epav>span:not(.av){right:2px;bottom:4px;width:36px;height:28px;border-radius:14px;background:rgb(40 40 48/.72);border:0;color:#fff}
+.epf .epsec{margin:14px 2px 10px;font-size:14px;letter-spacing:0;font-weight:800;color:var(--muted)}
+.efl{position:relative;display:flex;align-items:center;margin-top:10px;border:1px solid var(--line);border-radius:16px;background:var(--sunk)}
+.efl:focus-within{border-color:var(--wine);box-shadow:0 0 0 1px var(--wine)}
+.efl>span{position:absolute;left:14px;top:-9px;padding:0 6px;font-size:12.5px;line-height:16px;color:var(--muted);background:linear-gradient(to bottom,var(--bg) 55%,var(--sunk) 55%);pointer-events:none}
+.efl:focus-within>span{color:var(--wine)}
+.efl input,.efl select,.efl textarea{flex:1;min-width:0;height:54px;padding:0 18px;border:0!important;background:none!important;box-shadow:none!important;outline:0;font:inherit;font-size:16px;color:var(--ink);border-radius:16px}
+.efl textarea{height:auto;min-height:100px;padding:16px 18px;resize:vertical;line-height:1.45}
+.efl select{-webkit-appearance:none;appearance:none;background:no-repeat right 16px center/18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;padding-right:44px}
+.efl.at input{padding-left:2px}
+.efat{font-style:normal;padding-left:18px;font-size:16px;color:var(--muted)}
+.epcnt{align-self:flex-end;margin:4px 14px 0;font-size:12.5px;color:var(--muted)}
+.eprow{display:flex;align-items:center;gap:12px;margin-top:8px;padding:10px 12px;border-radius:16px;background:var(--surface);border:1px solid var(--line);text-align:left;color:var(--ink);cursor:pointer}
+.eprow .grow{min-width:0;display:flex;flex-direction:column}
+.eprow b{font-weight:800;font-size:15px}.eprow small{color:var(--muted);font-size:13px}
+.eprow>svg{width:18px;height:18px;color:var(--muted);flex:none}
+.epf .note{margin:16px 4px 0}
+input.tgl{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:46px;height:28px;margin:0;border-radius:999px;background:var(--line);transition:background .2s;cursor:pointer}
+input.tgl::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgb(0 0 0/.3);transition:transform .2s}
+input.tgl:checked{background:var(--vine)}
+input.tgl:checked::after{transform:translateX(18px)}
+/* the app's ring round a picture: a thin band going round from the accent through pink, gold and teal, a gap of
+   the page's colour, then the picture */
+.avr{--rw:clamp(1.6px,calc(var(--s) * .07),3.4px);--rg:clamp(1.5px,calc(var(--s) * .05),3px);position:relative;flex:none;display:inline-grid;place-items:center;width:var(--s);height:var(--s);padding:var(--rw);border-radius:50%;background:conic-gradient(from 90deg,var(--wine),#C026D3,#FFB020,#22C3A6,var(--wine))}
+.avr>.av{width:100%!important;height:100%!important;border:var(--rg) solid var(--surface);font-size:calc(var(--s) * .38)}
+.chgav{border:3px solid transparent;background:linear-gradient(90deg,hsl(var(--h) 60% 58%),hsl(calc(var(--h) + 38) 60% 40%)) padding-box,conic-gradient(from 90deg,var(--wine),#C026D3,#FFB020,#22C3A6,var(--wine)) border-box;box-shadow:inset 0 0 0 2.5px var(--surface)}
+/* the wide screen's left menu, as the app */
+.side-l{gap:6px;padding:14px 10px 18px}
+.side-l .smine{margin:0 0 6px;padding:8px 10px;border-radius:16px;gap:12px}
+.side-l .smine b{font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-l .snavs{display:flex;flex-direction:column;gap:2px}
+.side-l .snav{gap:12px;padding:6px 10px;border-radius:14px;font-size:15.5px;font-weight:700;color:var(--ink);transition:background .15s}
+.side-l .snav:hover{background:var(--sunk)}
+.side-l .snav[aria-current="true"]{background:var(--wine-soft);color:var(--wine)}
+.spic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--ink)}
+.side-l .snav[aria-current="true"] .spic{color:var(--wine)}
+.spic svg,.spic .bic{width:26px;height:26px}
+.spic .tmark .kmk{width:28px;height:28px}
+.side-l .snav .grow{min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scount{flex:none;min-width:22px;height:22px;padding:0 6px;border-radius:11px;display:grid;place-items:center;background:var(--nope);color:#fff;font-style:normal;font-size:12px;font-weight:800}
+.sgh{margin:12px 10px 4px;font-size:13px;font-weight:800;color:var(--muted)}
+.sgroups{display:flex;flex-direction:column;gap:2px}
+.sgb{display:flex;align-items:center;gap:12px;width:100%;padding:6px 10px;border-radius:14px;background:none;text-align:left;font-size:15px;font-weight:700;color:var(--ink)}
+.sgb:hover{background:var(--sunk)}
+.sgt{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 3px 8px color-mix(in srgb,var(--a) 30%,transparent)}
+.sgt svg{width:21px;height:21px}
+.sgb .grow{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgc{flex:none;display:grid;color:var(--muted);transition:transform .2s}.sgc svg{width:16px;height:16px}
+.sgr.open .sgc{transform:rotate(90deg)}
+.sgl{display:none;flex-direction:column;gap:1px;margin:2px 0 6px 30px;padding-left:12px;border-left:2px solid var(--line)}
+.sgr.open .sgl{display:flex;animation:pffade .22s ease-out both}
+.sgi2{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:none;text-align:left;font-size:14px;font-weight:600;color:var(--muted)}
+.sgi2:hover{background:var(--sunk);color:var(--ink)}
+.sgi2 svg{width:18px;height:18px;flex:none}
+.sgi2 span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-l .sall{margin-top:4px}
+.screate{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;margin:10px 4px 0;border-radius:16px;color:var(--on-accent);font-size:16px;font-weight:800;background:linear-gradient(135deg,color-mix(in srgb,var(--wine) 65%,#8B5CF6),var(--wine));box-shadow:0 6px 16px color-mix(in srgb,var(--wine) 30%,transparent)}
+.screate svg{width:20px;height:20px}
+.side-r .scard:empty{display:none}
+.side-l .smine[aria-current="true"]{background:var(--wine-soft)}

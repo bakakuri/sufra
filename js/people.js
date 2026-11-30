@@ -169,27 +169,36 @@ async function setMyPic(kind){const cover=kind==='cover';const b=await pickImage
  try{toast('იტვირთება…');const url=await uploadBlob(b,'jpg');const upd=cover?{cover_url:url}:{avatar_url:url};await q(sb.from('profiles').update(upd).eq('id',ME.id));Object.assign(ME,upd);toast(cover?'ფონი შეიცვალა':'ფოტო შეიცვალა');renderTop();renderSide();if(S.tab==='me'&&!S.page||S.page?.id==='user')loadUser(ME.id)}catch(e){toast(errMsg(e))}}
 A.epcover=()=>setMyPic('cover');
 A.epavatar=()=>setMyPic('avatar');
-A.editprofile=()=>{const p=ME;sheet(head('პროფილის რედაქტირება')+`<form class="ph-body" id="epf">
- <div class="epcov" data-a="epcover2" role="button" aria-label="ფონის შეცვლა">${p.cover_url?`<img src="${esc(p.cover_url)}" alt="">`:`<img src="${art('mtn',(p.hue||7)+11,560,200)}" alt="">`}<span class="pcam">${ic('camera')}ფონი</span><button type="button" class="epav" id="ep_av" aria-label="ფოტოს შეცვლა">${av(p,76)}<span>${ic('camera')}</span></button></div>
+/* editing my profile, as in the app: a page of its own (back arrow, "რედაქტირება", "შენახვა" at the top), the cover
+   from edge to edge with the picture over its corner, then the fields with their names on their frames */
+A.editprofile=()=>openPage('editprofile');
+const epF=(label,inner,extra='')=>`<label class="efl${extra}"><span>${label}</span>${inner}</label>`;
+PG.editprofile={r(){const p=ME;
+ view.innerHTML=pgHead('რედაქტირება',`<button class="pgsave" id="ep_save">შენახვა</button>`)+`<form class="epf" id="epf">
+ <div class="epcov" data-a="epcover2" role="button" tabindex="0" aria-label="ფონის შეცვლა">${p.cover_url?`<img src="${esc(p.cover_url)}" alt="">`:`<img src="${art('mtn',(p.hue||7)+11,560,200)}" alt="">`}<span class="pcam">${ic('camera')}ფონი</span><button type="button" class="epav" id="ep_av" aria-label="ფოტოს შეცვლა">${av(p,96)}<span>${ic('camera')}</span></button></div>
  <h3 class="epsec">ძირითადი</h3>
- <label class="fld">სახელი და გვარი<input id="ep_n" maxlength="60" required value="${esc(p.name)}"></label>
- <div class="frow"><label class="fld">მომხმარებლის სახელი<input id="ep_u" maxlength="24" pattern="[a-z0-9_.]{3,24}" value="${esc(p.username||'')}" autocapitalize="none" placeholder="მაგ. giorgi"></label><label class="fld">გვარი<input id="ep_sn" maxlength="40" value="${esc(p.surname||lastWord(p.name))}" placeholder="გვარის ჯგუფისთვის"></label></div>
- <label class="fld">ჩემ შესახებ<textarea id="ep_b" maxlength="300" rows="3" placeholder="ორიოდე სიტყვა შენზე">${esc(p.bio||'')}</textarea></label>
+ ${epF('სახელი და გვარი',`<input id="ep_n" maxlength="60" required value="${esc(p.name)}">`)}
+ ${epF('მომხმარებლის სახელი',`<i class="efat">@</i><input id="ep_u" maxlength="24" pattern="[a-z0-9_.]{3,24}" value="${esc(p.username||'')}" autocapitalize="none" placeholder="მაგ. giorgi">`,' at')}
+ ${epF('გვარი',`<input id="ep_sn" maxlength="40" value="${esc(p.surname||lastWord(p.name))}" placeholder="გვარის ჯგუფისთვის">`)}
+ ${epF('ჩემ შესახებ',`<textarea id="ep_b" maxlength="300" rows="3" placeholder="ორიოდე სიტყვა შენზე">${esc(p.bio||'')}</textarea>`)}<small class="epcnt" id="ep_bn">${String(p.bio||'').length}/300</small>
  <h3 class="epsec">სად ვარ</h3>
- <label class="fld">ქალაქი<input id="ep_c" list="cities2" maxlength="60" value="${esc(p.city||'')}"></label><datalist id="cities2">${CITIES.map(c=>`<option value="${c}">`).join('')}</datalist>
- <div class="frow"><label class="fld">მშობლიური კუთხე<select id="ep_r"><option value="">—</option>${REGIONS.map(r=>`<option${p.home_region===r?' selected':''}>${r}</option>`).join('')}</select></label><label class="fld">სოფელი ან ქალაქი<input id="ep_pl" maxlength="60" value="${esc(p.home_place||'')}" placeholder="მაგ. სიღნაღი"></label></div>
- <label class="fld">ემიგრაციაში ვარ<select id="ep_ab"><option value="">არა</option>${ABROAD.map(c=>`<option${p.abroad===c?' selected':''}>${c}</option>`).join('')}</select></label>
+ ${epF('ქალაქი',`<input id="ep_c" list="cities2" maxlength="60" value="${esc(p.city||'')}">`)}<datalist id="cities2">${CITIES.map(c=>`<option value="${c}">`).join('')}</datalist>
+ ${epF('მშობლიური კუთხე',`<select id="ep_r"><option value="">—</option>${REGIONS.map(r=>`<option${p.home_region===r?' selected':''}>${r}</option>`).join('')}</select>`)}
+ ${epF('სოფელი ან ქალაქი',`<input id="ep_pl" maxlength="60" value="${esc(p.home_place||'')}" placeholder="მაგ. სიღნაღი">`)}
+ ${epF('ემიგრაციაში ვარ',`<select id="ep_ab"><option value="">არა</option>${ABROAD.map(c=>`<option${p.abroad===c?' selected':''}>${c}</option>`).join('')}</select>`)}
  <h3 class="epsec">სხვა</h3>
- <div class="fld">ანგელოზის დღე<button type="button" class="btn sm ghost" data-a="setnd" style="align-self:flex-start">${ic('cal')}${p.nameday?mdTxt(p.nameday):'მითითება'}</button></div>
- <label class="chk"><input type="checkbox" id="ep_biz"${p.is_business?' checked':''}><span>ბიზნეს ანგარიში (გვერდები და რეკლამა)</span></label>
- <p class="note">პირადი ინფორმაციის, შეტყობინებების და უსაფრთხოების პარამეტრები „პარამეტრებშია“.</p></form><div class="ph-foot"><button class="btn ghost" data-a="page" data-p="settings">${ic('gear')}პარამეტრები</button><span class="sp"></span><button class="btn" id="ep_save">შენახვა</button></div>`);
+ <button type="button" class="eprow" data-a="setnd"><span class="cn-tile" style="--c:var(--wine);--s:40px">${ic('cal')}</span><span class="grow"><b>ანგელოზის დღე</b><small>${p.nameday?mdTxt(p.nameday):'მითითება'}</small></span>${ic('chev')}</button>
+ <label class="eprow"><span class="cn-tile" style="--c:#F59E0B;--s:40px">${ic('store')}</span><span class="grow"><b>ბიზნეს ანგარიში</b><small>გვერდები და რეკლამა</small></span><input type="checkbox" class="tgl" id="ep_biz"${p.is_business?' checked':''}></label>
+ <p class="note">პირადი ინფორმაციის, შეტყობინებების და უსაფრთხოების პარამეტრები „პარამეტრებშია“.</p></form>`;
  const upd={};
- const pickAv=async()=>{const b=await pickImage({ratios:['1'],ratio:'1',max:640,title:'პროფილის ფოტო'});if(!b)return;try{toast('იტვირთება…');upd.avatar_url=await uploadBlob(b,'jpg');$('#ep_av').innerHTML=`<img class="av" style="--s:76px" src="${upd.avatar_url}" alt=""><span>${ic('camera')}</span>`}catch(e){toast(errMsg(e))}};
+ const pickAv=async()=>{const b=await pickImage({ratios:['1'],ratio:'1',max:640,title:'პროფილის ფოტო'});if(!b)return;try{toast('იტვირთება…');upd.avatar_url=await uploadBlob(b,'jpg');$('#ep_av').innerHTML=`<img class="av" style="--s:96px" src="${upd.avatar_url}" alt=""><span>${ic('camera')}</span>`}catch(e){toast(errMsg(e))}};
  $('#ep_av').onclick=e=>{e.stopPropagation();pickAv()};
  A.epcover2=async()=>{const b=await pickImage({ratios:['169'],ratio:'169',max:1400,title:'ფონის ფოტო'});if(!b)return;try{toast('იტვირთება…');upd.cover_url=await uploadBlob(b,'jpg');const im=$('.epcov img');if(im)im.src=upd.cover_url}catch(e){toast(errMsg(e))}};
  $('#ep_u').oninput=e=>{e.target.value=e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g,'')};
+ $('#ep_b').oninput=e=>{const n=$('#ep_bn');if(n)n.textContent=e.target.value.length+'/300'};
+ $('#epf').onsubmit=e=>{e.preventDefault();$('#ep_save').click()};
  $('#ep_save').onclick=async()=>{const b=$('#ep_save');b.disabled=true;Object.assign(upd,{name:$('#ep_n').value.trim()||p.name,username:$('#ep_u').value.trim()||null,bio:$('#ep_b').value.trim(),city:$('#ep_c').value.trim(),is_business:$('#ep_biz').checked,surname:$('#ep_sn').value.trim().replace(/\s+/g,' '),home_region:$('#ep_r').value,home_place:$('#ep_pl').value.trim(),abroad:$('#ep_ab').value});
-  try{await q(sb.from('profiles').update(upd).eq('id',ME.id));Object.assign(ME,upd);closeSheet();toast('შენახულია');renderTop();renderSide();if(S.page?.id==='user'||S.tab==='me')loadUser(ME.id)}catch(e){toast(/unique|duplicate/i.test(e.message)?'ეს მომხმარებლის სახელი დაკავებულია':errMsg(e));b.disabled=false}}};
+  try{await q(sb.from('profiles').update(upd).eq('id',ME.id));Object.assign(ME,upd);toast('შენახულია');renderTop();renderSide();if(S.page?.id==='editprofile')history.back()}catch(e){toast(/unique|duplicate/i.test(e.message)?'ეს მომხმარებლის სახელი დაკავებულია':errMsg(e));b.disabled=false}}}};
 
 /* people cards in a sideways row, as on Facebook: a big photo, the name, what we share, two buttons. Raised on a soft
    shadow; they lift on hover, give under a finger, and slide away when answered or put aside. */
@@ -233,7 +242,7 @@ function frSegs(){const segs=[['ყველა მეგობარი',FRIEND
 function frSegMove(){const w=$('.frsegs');if(!w)return;const b=$('[aria-selected="true"]',w),ind=$('.frsegi',w);if(b&&ind){ind.style.width=b.offsetWidth+'px';ind.style.transform=`translateX(${b.offsetLeft}px)`}}
 A.frseg=t=>{FRS.seg=+t.dataset.i;FRS.acc=new Set();$$('[data-a="frseg"]').forEach(b=>b.setAttribute('aria-selected',String(b===t)));frSegMove();frBody()};
 const frHead=(t,n,cls='')=>`<h3 class="frh${cls}"><span>${t}</span>${n==null?'':`<em>${grp(n)}</em>`}</h3>`;
-const frAv=(p,s)=>`<span class="frav">${av(p,s)}${isOnline(p.id)?'<i class="frdot"></i>':''}</span>`;
+const frAv=(p,s)=>`<span class="frav">${avR(p,s)}${isOnline(p.id)?'<i class="frdot"></i>':''}</span>`;
 function frCard(p,kin){const on=isOnline(p.id),sub=on?'ონლაინ':[p.username?'@'+esc(p.username):'',p.city?esc(p.city):''].filter(Boolean).join(' · ');
  return `<div class="frc" data-a="user" data-u="${p.id}" role="button" tabindex="0">${frAv(p,50)}<span class="frct"><b class="frn">${esc(p.name)}${vb(p)}</b>${sub||kin?`<span class="frs">${kin?`<em class="frkin">${esc(kin)}</em>`:''}<span class="${on?'on':''}">${sub}</span></span>`:''}</span><button class="frmsg" data-a="chatwith" data-u="${p.id}" aria-label="მიწერა">${ic('msg')}</button><span class="frch">${ic('chev')}</span></div>`}
 function frRender(){const top=$('#frtop');if(top){top.innerHTML=frSegs();requestAnimationFrame(frSegMove)}frBody()}
@@ -246,8 +255,8 @@ function frBody(){const el=$('#frb');if(!el)return;const P=id=>prof(id)||{id,nam
   frAll();const qi=$('#frq');if(qi)qi.oninput=()=>{FRS.find=qi.value;frAll()};staggerIn($$('.frc,.fron',el).slice(0,10),30,40);return}
  if(FRS.seg===1){const asks=[...[...FRS.acc].filter(id=>FRIENDS.has(id)),...PENDING_IN].map(P),out=[...PENDING_OUT].map(P);
   el.innerHTML=!asks.length&&!out.length?empty('მოთხოვნები არ არის','ვინც მეგობრობას გთხოვს, აქ გამოჩნდება.',`<button class="btn ghost" data-a="frseg" data-i="2">${ic('search')}ნახე, ვის შეიძლება იცნობდე</button>`)
-   :(asks.length?frHead('მეგობრობას გთხოვენ',PENDING_IN.size,' first')+asks.map(p=>{const done=FRS.acc.has(p.id)&&FRIENDS.has(p.id);return `<div class="frq${done?' done':''}" data-a="user" data-u="${p.id}" role="button" tabindex="0"><span class="frqav">${av(p,66)}<i class="frqb">${ic(done?'check':'uadd')}</i></span><span class="frqt"><b class="frn">${esc(p.name)}${vb(p)}</b><span class="frs${done?' ok':''}">${done?'ახლა მეგობრები ხართ 🎉':['მეგობრობას გთხოვს',p.city?esc(p.city):''].filter(Boolean).join(' · ')}</span><span class="frqk">${done?`<button class="btn sm ghost" data-a="chatwith" data-u="${p.id}">${ic('msg')}მიწერა</button>`:`<button class="btn sm" data-a="fracc" data-u="${p.id}">დადასტურება</button><button class="btn sm ghost" data-a="frdec" data-u="${p.id}">უარყოფა</button>`}</span></span></div>`}).join(''):'')
-   +(out.length?frHead('შენ გაგზავნე',out.length)+out.map(p=>`<div class="frc" data-a="user" data-u="${p.id}" role="button" tabindex="0">${av(p,46)}<span class="frct"><b class="frn">${esc(p.name)}${vb(p)}</b><span class="frs"><span>${ic('clock')}ელოდება პასუხს</span></span></span><button class="btn sm ghost frcx" data-a="frcan" data-u="${p.id}">გაუქმება</button></div>`).join(''):'');
+   :(asks.length?frHead('მეგობრობას გთხოვენ',PENDING_IN.size,' first')+asks.map(p=>{const done=FRS.acc.has(p.id)&&FRIENDS.has(p.id);return `<div class="frq${done?' done':''}" data-a="user" data-u="${p.id}" role="button" tabindex="0"><span class="frqav">${avR(p,64)}<i class="frqb">${ic(done?'check':'uadd')}</i></span><span class="frqt"><b class="frn">${esc(p.name)}${vb(p)}</b><span class="frs${done?' ok':''}">${done?'ახლა მეგობრები ხართ 🎉':['მეგობრობას გთხოვს',p.city?esc(p.city):''].filter(Boolean).join(' · ')}</span><span class="frqk">${done?`<button class="btn sm ghost" data-a="chatwith" data-u="${p.id}">${ic('msg')}მიწერა</button>`:`<button class="btn sm" data-a="fracc" data-u="${p.id}">დადასტურება</button><button class="btn sm ghost" data-a="frdec" data-u="${p.id}">უარყოფა</button>`}</span></span></div>`}).join(''):'')
+   +(out.length?frHead('შენ გაგზავნე',out.length)+out.map(p=>`<div class="frc" data-a="user" data-u="${p.id}" role="button" tabindex="0">${avR(p,46)}<span class="frct"><b class="frn">${esc(p.name)}${vb(p)}</b><span class="frs"><span>${ic('clock')}ელოდება პასუხს</span></span></span><button class="btn sm ghost frcx" data-a="frcan" data-u="${p.id}">გაუქმება</button></div>`).join(''):'');
   staggerIn($$('.frq,.frc',el).slice(0,10),30,40);return}
  if(FRS.sug==null){el.innerHTML=skel(3);return}const hid=sugHidden(),l=FRS.sug.filter(p=>!hid.has(p.id)&&p.id!==ME.id);
  el.innerHTML=l.length?frHead('შეიძლება იცნობდე',l.length,' first')+`<div class="frgrid">${l.map((p,i)=>frSug(p,i)).join('')}</div>`:empty('ჯერ არავის გთავაზობ','როცა მეგობრები გეყოლება, მათ ნაცნობებს აქ ნახავ.');staggerIn($$('.frsg',el).slice(0,8),30,40)}

@@ -42,7 +42,7 @@ function renderTabs(){const v=visTabs(),el=$('#tabs');el.style.setProperty('--tn
 function markTabs(tab){$$('#tabs .tab:not(.tmid)').forEach(b=>{const on=b.dataset.tab===tab,p=$('.tpic',b);b.setAttribute('aria-current',String(on));
  if(p&&BARIC[TABPIC[b.dataset.tab]]){const svg=$('svg.bic',p);if(svg&&svg.classList.contains('on')!==on)svg.outerHTML=barIc(TABPIC[b.dataset.tab],on)}});$('#tabs')?.classList.toggle('onme',tab==='me')}
 function renderBadges(){const set=(id,n)=>{const d=$('#'+id);if(!d)return;const was=d.hidden?0:parseInt(d.textContent,10)||0;d.hidden=!n;d.textContent=n>99?'99+':String(n);if(n>was)pop(d)};
- set('dn',S.unreadNotes);set('dm',S.unreadMsgs);set('dn2',S.unreadNotes);set('dm2',S.unreadMsgs);set('df',typeof PENDING_IN!=='undefined'?PENDING_IN.size:0);set('dg',S.newGuests||0);
+ set('dn',S.unreadNotes);set('dm',S.unreadMsgs);set('dn2',S.unreadNotes);set('dm2',S.unreadMsgs);set('df',typeof PENDING_IN!=='undefined'?PENDING_IN.size:0);set('df2',typeof PENDING_IN!=='undefined'?PENDING_IN.size:0);set('dg',S.newGuests||0);
  const me=$('.tab[data-tab="me"] .tdot');if(me){const bon=typeof bonusWaits==='function'&&bonusWaits();me.hidden=!bon;me.classList.toggle('gold',bon)}
  const tot=(S.unreadNotes||0)+(S.unreadMsgs||0);document.title=tot?`(${tot}) Peera`:'Peera';
  try{if(tot&&navigator.setAppBadge)navigator.setAppBadge(tot);else if(navigator.clearAppBadge)navigator.clearAppBadge()}catch(e){}}
@@ -139,13 +139,20 @@ A.cgchat=()=>A.newgroupchat();
 const WIDE=matchMedia('(min-width:1000px)');
 function renderSide(){const on=WIDE.matches&&!!ME;document.body.classList.toggle('wide',on);if(!on){$('#sidel')?.remove();$('#sider')?.remove();return}
  let L=$('#sidel');if(!L){L=document.createElement('aside');L.id='sidel';L.className='side-l';L.setAttribute('aria-label','ნავიგაცია');document.body.appendChild(L)}
- L.innerHTML=`<button class="logo" data-a="home" aria-label="Peera">${kLogo()}</button><nav class="snavs">${visTabs().filter(t=>t[0]!==TABMID).map(([k,l,i])=>`<button class="snav" data-tab2="${k}">${ic(i)}<span>${l}</span></button>`).join('')}
-  <button class="snav" data-a="chats">${ic('msg')}<span>მიმოწერა</span><i class="sdot" id="dm2" hidden></i></button><button class="snav" data-a="notifs">${ic('bell')}<span>შეტყობინებები</span><i class="sdot" id="dn2" hidden></i></button>
-  <span class="snavsep"></span>${SVC.filter(x=>pageOk(x[0])).slice(0,8).map(([p,i,l,a])=>`<button class="snav sm" data-a="${R[p]&&!PG[p]?'tabgo':'page'}" data-p="${p}"${a?` data-arg="${a}"`:''}>${ic(i)}<span>${l}</span></button>`).join('')}<button class="snav sm" data-a="menu">${ic('grid')}<span>ყველა სერვისი</span></button></nav>
-  <button class="btn wide" data-a="create">${ic('plus')}შექმნა</button><button class="smine" data-tab2="me">${av('me',40)}<span class="grow"><b>${esc(ME.name)}</b><small>${ME.username?'@'+esc(ME.username):'პროფილი'}</small></span></button>`;
+ /* as the app, on a wide screen: me at the top in my ring, the tabs with the app's own icons (filled when open), the
+    conversations and the bell, then the services by the app's groups (each a coloured tile that opens to its pages),
+    all of them in the cover flow, and "შექმნა" */
+ const tabs=visTabs().filter(t=>t[0]!==TABMID&&t[0]!=='me'),open=new Set(store.get('sideg',['study']));
+ L.innerHTML=`<button class="smine" data-tab2="me">${avR('me',44)}<span class="grow"><b>${esc(ME.name)}</b><small>${ME.username?'@'+esc(ME.username):'პროფილი'}</small></span></button>
+  <nav class="snavs">${tabs.map(([k,l])=>`<button class="snav" data-tab2="${k}"><span class="spic">${tabPic(k,false)}</span><span class="grow">${l}</span>${k==='friends'?'<i class="scount" id="df2" hidden></i>':''}</button>`).join('')}
+  <button class="snav" data-a="chats" data-tab3="chats"><span class="spic">${ic('msg')}</span><span class="grow">მიმოწერა</span><i class="scount" id="dm2" hidden></i></button><button class="snav" data-a="notifs"><span class="spic">${ic('bell')}</span><span class="grow">შეტყობინებები</span><i class="scount" id="dn2" hidden></i></button></nav>
+  <h4 class="sgh">სერვისები</h4><nav class="sgroups">${menuGroups().map(g=>`<div class="sgr${open.has(g[0])?' open':''}" data-g="${g[0]}"><button class="sgb" data-a="sideg" data-g="${g[0]}" aria-expanded="${open.has(g[0])}"><span class="sgt" style="--a:${g[4][0]};--b:${g[4][1]}">${ic(g[1])}</span><span class="grow">${esc(g[2])}</span><span class="sgc">${ic('chev')}</span></button><div class="sgl">${g[6].map(it=>`<button class="sgi2" data-a="mnugo" data-p="${it[0]}"${it[4]?` data-arg="${it[4]}"`:''}>${ic(it[1])}<span>${esc(it[2])}</span></button>`).join('')}</div></div>`).join('')}</nav>
+  <button class="snav sall" data-a="menu"><span class="spic">${ic('grid')}</span><span class="grow">ყველა სერვისი</span></button>
+  <button class="screate" data-a="create">${ic('plus')}შექმნა</button>`;
  let Rr=$('#sider');if(!Rr){Rr=document.createElement('aside');Rr.id='sider';Rr.className='side-r';Rr.setAttribute('aria-label','აღმოაჩინე');document.body.appendChild(Rr);loadSideR()}
  markSide();renderBadges()}
-function markSide(){$$('#sidel [data-tab2]').forEach(b=>b.setAttribute('aria-current',String(!S.page&&b.dataset.tab2===S.tab)))}
+function markSide(){$$('#sidel [data-tab2],#sidel [data-tab3]').forEach(b=>{const k=b.dataset.tab2||b.dataset.tab3,on=!S.page&&k===S.tab;b.setAttribute('aria-current',String(on));const pic=$('.spic',b);if(pic&&TABPIC[k]&&TABPIC[k]!=='mark'&&TABPIC[k]!=='me')pic.innerHTML=tabPic(k,on);else if(pic&&k==='chats')pic.innerHTML=on?barIc('chat',true):ic('msg')})}
+A.sideg=t=>{const g=t.dataset.g,box=t.closest('.sgr'),on=!box.classList.contains('open');box.classList.toggle('open',on);t.setAttribute('aria-expanded',String(on));let l=[];try{l=store.get('sideg',['study'])}catch(e){}l=l.filter(x=>x!==g);if(on)l.push(g);try{store.set('sideg',l)}catch(e){}}
 async function loadSideR(){const el=$('#sider');if(!el)return;
  el.innerHTML=`<form class="ssearch" id="ssf" role="search">${ic('search')}<input id="ssq" type="search" placeholder="ძიება Peera-ზე" aria-label="ძიება"></form><section class="scard" id="sr_live"></section><section class="scard" id="sr_sg"></section><section class="scard" id="sr_bd"></section><p class="sfoot"><button class="trb" data-a="rules">წესები</button> · <button class="trb" data-a="privacy">კონფიდენციალურობა</button> · Peera ${new Date().getFullYear()}</p>`;
  $('#ssf').onsubmit=e=>{e.preventDefault();openPage('search',$('#ssq').value.trim())};

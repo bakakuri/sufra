@@ -38,6 +38,8 @@ const prof=id=>id&&ME&&id===ME.id?ME:PC.get(id)||{id,name:'მომხმარ
 const pname=id=>prof(id).name;
 function av(p,s=40){if(p==='me')p=ME;else if(typeof p==='string')p=prof(p);p=p||{};const st=`--s:${s}px;--h:${(p.hue??200)%360}`;
  return p.avatar_url?`<img class="av" style="${st}" src="${esc(p.avatar_url)}" alt="" loading="lazy">`:`<span class="av" style="${st}" aria-hidden="true">${esc((String(p.name||'?').trim()[0])||'?')}</span>`}
+/* a picture in the app's ring (the accent going round through pink, gold and teal), as the app draws people in lists */
+function avR(p,s=40){return `<span class="avr" style="--s:${s}px">${av(p,s)}</span>`}
 /* the drawn characters at the card tables: their faces are one strip of pictures */
 const CASTI=['m1','m2','m3','m4','m5','f1','f2','f3','f4','f5'];
 const castAv=(id,s)=>`<span class="av cav" style="--s:${s}px;background-position:${CASTI.indexOf(id)*100/9}% 0" aria-hidden="true"></span>`;
