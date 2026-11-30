@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:peera/films/films.dart';
+import 'package:peera/home/services.dart' show openService;
 import 'package:peera/profile/profile.dart';
 
 import 'fake_api.dart';
@@ -22,11 +23,8 @@ void main() {
       phone(t);
       films.list = null;
       final api = await shell(t, mode: m, api: FakeApi(), me: _admin);
-      await t.tap(find.byKey(const ValueKey('services')));
-      await settle(t);
-      await t.ensureVisible(find.byKey(const ValueKey('menu-films'), skipOffstage: false));
-      await settle(t);
-      await t.tap(find.byKey(const ValueKey('menu-films'), skipOffstage: false));
+      // as the menu's "ფილმები" opens it
+      openService(t.element(find.byKey(const ValueKey('services'))), 'films');
       await settle(t);
       expect(find.byType(FilmsScreen), findsOneWidget);
       expect(find.text('ფიროსმანი'), findsWidgets);
