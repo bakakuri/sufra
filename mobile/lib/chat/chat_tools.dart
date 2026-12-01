@@ -94,7 +94,7 @@ Future<void> forwardMessage(BuildContext context, Message m, String fromName) as
                   key: ValueKey('fw-${ch.convId}'),
                   leading: ch.other != null
                       ? Avatar(p: app.people[ch.other!] ?? Profile(id: ch.other!, name: '…'), size: 40)
-                      : GroupAvatar(id: ch.convId, size: 40),
+                      : GroupAvatar(id: ch.convId, size: 40, pic: ch.pic),
                   title: Text(ch.isGroup ? ((ch.title ?? '').isEmpty ? 'ჯგუფი' : ch.title!) : (app.people[ch.other ?? '']?.name ?? ''),
                       maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
                   trailing: sent.contains(ch.convId) ? Text('გაიგზავნა', style: TextStyle(color: c.accent, fontWeight: FontWeight.w700)) : PIcon('send', size: 20, color: c.accent),

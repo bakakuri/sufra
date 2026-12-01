@@ -1174,10 +1174,26 @@ class SupaApi implements PeeraApi {
   @override
   Future<List<Chat>> chats() async {
     final r = await sb.rpc('my_chats');
-    return [
+    final list = [
       for (final c in (r as List? ?? const []))
         if (c is Map) Chat.fromJson(Map<String, dynamic>.from(c)),
     ];
+    // a group's own chat wears the group's picture
+    final ids = [for (final c in list) if (c.isGroup) c.convId];
+    if (ids.isNotEmpty) {
+      try {
+        final gs = await sb.from('groups').select('id,conv_id,avatar_url,cover_url').inFilter('conv_id', ids.take(200).toList());
+        final by = {for (final g in gs) asInt(g['conv_id']): g};
+        for (final c in list) {
+          final g = by[c.convId];
+          if (g == null) continue;
+          c.groupId = asInt(g['id']);
+          final u = (g['avatar_url'] as String?)?.isNotEmpty == true ? g['avatar_url'] as String : g['cover_url'] as String?;
+          c.pic = (u ?? '').isEmpty ? null : u;
+        }
+      } catch (_) {}
+    }
+    return list;
   }
 
   @override

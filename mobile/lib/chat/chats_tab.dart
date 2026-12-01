@@ -7,6 +7,7 @@ import '../profile/profile.dart';
 import '../ui/format.dart';
 import '../ui/icons.dart';
 import '../ui/motion.dart';
+import '../ui/net_image.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'chat_screen.dart';
@@ -207,7 +208,7 @@ class ChatRow extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 14, 8),
           child: Row(children: [
-            if (other != null) Avatar(p: other, size: 58, online: other.online) else GroupAvatar(id: chat.convId, size: 58),
+            if (other != null) Avatar(p: other, size: 58, online: other.online) else GroupAvatar(id: chat.convId, size: 58, pic: chat.pic),
             const SizedBox(width: 13),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -263,12 +264,32 @@ class ChatRow extends StatelessWidget {
 
 /// A group's round picture: the people icon on a colour of its own.
 class GroupAvatar extends StatelessWidget {
-  const GroupAvatar({super.key, required this.id, this.size = 48});
+  const GroupAvatar({super.key, required this.id, this.size = 48, this.pic});
   final int id;
   final double size;
+
+  /// the group's picture, when the chat is a group's own
+  final String? pic;
   @override
   Widget build(BuildContext context) {
     final h = ((id * 47) % 360).toDouble();
+    final plain = _plain(h);
+    final u = pic;
+    if (u == null || u.isEmpty) return plain;
+    return ClipOval(
+      child: Image(
+        image: netImage(u),
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        gaplessPlayback: true,
+        errorBuilder: (_, __, ___) => plain,
+        frameBuilder: (_, child, frame, sync) => sync || frame != null ? child : plain,
+      ),
+    );
+  }
+
+  Widget _plain(double h) {
     return Container(
       width: size,
       height: size,

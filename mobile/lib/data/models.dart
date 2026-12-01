@@ -318,6 +318,10 @@ class Chat {
   final List<String> members;
   final bool archived;
 
+  /// a group's own chat (groups.conv_id): the group and its picture, filled in after my_chats
+  int? groupId;
+  String? pic;
+
   bool get muted => mutedUntil != null && mutedUntil!.isAfter(DateTime.now());
   String? get other => !isGroup && members.isNotEmpty ? members.first : null;
 

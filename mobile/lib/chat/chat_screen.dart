@@ -832,7 +832,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 behavior: HitTestBehavior.opaque,
                 onTap: _openOther,
                 child: Row(children: [
-                  if (other != null) Avatar(p: other, size: 40, online: other.online) else GroupAvatar(id: widget.convId, size: 40),
+                  if (other != null) Avatar(p: other, size: 40, online: other.online) else GroupAvatar(id: widget.convId, size: 40, pic: ch?.pic),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [

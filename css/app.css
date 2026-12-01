@@ -5340,3 +5340,8 @@ body.wide .intro{bottom:24px}
 body.wide .dov{left:50%;right:auto;width:min(460px,calc(100vw - 40px));transform:translateX(-50%);bottom:24px}
 .dsw{padding:6px 18px}.dsw small{display:block}
 .gh-two>.gh-card:only-child{grid-column:1/-1}
+
+/* a group's chat with the group's picture */
+.chgav.pic,.av.gav.pic{overflow:hidden;padding:0}
+.chgav.pic img,.av.gav.pic img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+button.av.gav{border:0;cursor:pointer}
