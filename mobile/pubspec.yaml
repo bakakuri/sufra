@@ -38,6 +38,7 @@ flutter:
     - assets/joker/
     - assets/joker/scene/
     - assets/bg/
+    - assets/langs/
   fonts:
     - family: NotoSansGeorgian
       fonts:

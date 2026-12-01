@@ -1,0 +1,79 @@
+# de|გერმანული|🇩🇪|de-DE
+## მისალმება და გაცნობა
+! გერმანულში ყველა არსებითი სახელი დიდი ასოთი იწერება. „ვარ“ — ich bin (იხ ბინ), „ხარ“ — du bist (დუ ბისტ), „არის“ — er/sie ist (ერ/ზი ისტ). თავაზიანი „თქვენ“ — Sie (ზი).
+w Hallo|ჰალო|გამარჯობა
+w Tschüss|ჩიუს|ნახვამდის
+w Bitte|ბიტე|გეთაყვა
+w Danke|დანკე|გმადლობ
+w Ja|ია|კი
+w Nein|ნაინ|არა
+w der Name|დერ ნამე|სახელი
+w der Freund|დერ ფროინდ|მეგობარი
+p Wie geht es dir?|ვი გეიტ ეს დირ?|როგორ ხარ?
+p Ich heiße Nino.|იხ ჰაისე ნინო.|მე ნინო მქვია.
+p Freut mich.|ფროიტ მიხ.|სასიამოვნოა.
+## რიცხვები
+! 21-დან ერთეული წინ თქმა: einundzwanzig (აინ-უნდ-ცვანციხ) — „ერთი და ოცი“ = 21.
+w eins|აინს|ერთი
+w zwei|ცვაი|ორი
+w drei|დრაი|სამი
+w vier|ფირ|ოთხი
+w fünf|ფიუნფ|ხუთი
+w sechs|ზექს|ექვსი
+w sieben|ზიბენ|შვიდი
+w zehn|ცეინ|ათი
+p Was kostet das?|ვას კოსტეტ დას?|რა ღირს ეს?
+p Ich bin zwanzig Jahre alt.|იხ ბინ ცვანციხ იარე ალტ.|ოცი წლის ვარ.
+p Zwei Kaffee, bitte.|ცვაი კაფე, ბიტე.|ორი ყავა, გეთაყვა.
+## ოჯახი
+! არტიკლი სქესს აჩვენებს: der (მამრ.), die (მდედრ.), das (საშ.). მრავლობითში ყოველთვის die. mein — ჩემი, meine — ჩემი (მდედრ./მრ.).
+w die Mutter|დი მუტერ|დედა
+w der Vater|დერ ფატერ|მამა
+w die Schwester|დი შვესტერ|და
+w der Bruder|დერ ბრუდერ|ძმა
+w der Sohn|დერ ზონ|ვაჟი
+w die Tochter|დი ტოხტერ|ქალიშვილი
+w die Familie|დი ფამილიე|ოჯახი
+w das Kind|დას კინდ|ბავშვი
+p Das ist meine Schwester.|დას ისტ მაინე შვესტერ.|ეს ჩემი დაა.
+p Ich habe zwei Brüder.|იხ ჰაბე ცვაი ბრიუდერ.|ორი ძმა მყავს.
+p Hast du Kinder?|ჰასტ დუ კინდერ?|შვილები გყავს?
+## საჭმელი და სასმელი
+! თავაზიანი „მსურს“ — Ich möchte (იხ მიოხტე). Ich möchte einen Tee — ჩაი მსურს.
+w das Wasser|დას ვასერ|წყალი
+w das Brot|დას ბროტ|პური
+w der Kaffee|დერ კაფე|ყავა
+w der Tee|დერ ტეე|ჩაი
+w die Milch|დი მილხ|რძე
+w der Apfel|დერ აპფელ|ვაშლი
+w der Käse|დერ კეზე|ყველი
+w das Fleisch|დას ფლაიშ|ხორცი
+p Ich habe Hunger.|იხ ჰაბე ჰუნგერ.|მშია.
+p Die Rechnung, bitte.|დი რეხნუნგ, ბიტე.|ანგარიში, გეთაყვა.
+p Das schmeckt sehr gut.|დას შმეკტ ზეერ გუტ.|ძალიან გემრიელია.
+## დრო და დღეები
+! დღეებთან „-ს“ — am: am Montag — ორშაბათს. ყველა დღე მამრობითია (der).
+w der Montag|დერ მონტაკ|ორშაბათი
+w der Dienstag|დერ დინსტაკ|სამშაბათი
+w der Mittwoch|დერ მიტვოხ|ოთხშაბათი
+w der Donnerstag|დერ დონერსტაკ|ხუთშაბათი
+w der Freitag|დერ ფრაიტაკ|პარასკევი
+w der Samstag|დერ ზამსტაკ|შაბათი
+w der Sonntag|დერ ზონტაკ|კვირა
+w heute|ჰოიტე|დღეს
+p Wie spät ist es?|ვი შპეტ ისტ ეს?|რომელი საათია?
+p Bis morgen.|ბის მორგენ.|ხვალამდე.
+p Ich arbeite am Montag.|იხ არბაიტე ამ მონტაკ.|ორშაბათს ვმუშაობ.
+## ქალაქში
+! სად? — Wo (ვო)? Wo ist…? — სად არის…? links (ლინკს) — მარცხნივ, rechts (რეხტს) — მარჯვნივ, geradeaus (გერადეაუს) — პირდაპირ.
+w die Straße|დი შტრასე|ქუჩა
+w der Laden|დერ ლადენ|მაღაზია
+w der Bahnhof|დერ ბანჰოფ|სადგური
+w das Hotel|დას ჰოტელ|სასტუმრო
+w das Krankenhaus|დას კრანკენჰაუს|საავადმყოფო
+w der Bus|დერ ბუს|ავტობუსი
+w links|ლინკს|მარცხნივ
+w rechts|რეხტს|მარჯვნივ
+p Wo ist der Bahnhof?|ვო ისტ დერ ბანჰოფ?|სად არის სადგური?
+p Gehen Sie geradeaus.|გეენ ზი გერადეაუს.|იარეთ პირდაპირ.
+p Ist es weit?|ისტ ეს ვაიტ?|შორსაა?
