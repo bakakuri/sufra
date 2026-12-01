@@ -1,16 +1,16 @@
 {
- "build": 168,
- "name": "168",
- "notes": "ახალი: დღის გამოწვევები 🔥 (3 მცირე დავალება დღეში, XP და სერია), უკეთესი ძებნა (სერვისები, ფილმები, უცხო სიტყვები, ბოლო ძიებები), ენის არჩევა პირველ ნაბიჯებში, ბმულების ლამაზი გაზიარება. თუ განახლება არ დაყენდა, წაშალე ძველი Peera და დააყენე ეს.",
+ "build": 170,
+ "name": "170",
+ "notes": "ახალი: დღის გამოწვევები ახლა პატარა გამჭირვალე ბარათია ფიდის ქვედა ნაწილში, X-ით იხურება (გვერდზე გადამრთველია). თუ განახლება არ დაყენდა, წაშალე ძველი Peera და დააყენე ეს.",
  "apks": {
   "arm64-v8a": {
    "url": "https://raw.githubusercontent.com/bakakuri/sufra/app-dist/Peera-arm64.apk",
-   "sha256": "850b6addf97c8804034a843adeb0f596ebab82f6795460f360d2b0dabc788144",
+   "sha256": "cc07a2c8de09e4a2eb82e741c84faf24513675a0f0ae6248258bd98447f815f2",
    "size": 42110195
   },
   "armeabi-v7a": {
    "url": "https://raw.githubusercontent.com/bakakuri/sufra/app-dist/Peera-arm32.apk",
-   "sha256": "bed352f587c49cc2769abc9fa75199e2b9f16abfa7934e17a84ac41ee83903ab",
+   "sha256": "0d93bcf37221b9da563fa5e3f75827bbee89573ea4143b666e13fcf384af1080",
    "size": 35622141
   }
  }
