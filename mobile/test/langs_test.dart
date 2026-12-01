@@ -19,10 +19,11 @@ void main() {
     final m = dark ? ThemeMode.dark : ThemeMode.light, k = dark ? 'dark' : 'light';
     testWidgets('a course, a lesson read aloud, the exercises ($k)', (t) async {
       phone(t);
-      langs.courses.clear();
       langs.cur = '';
       said.clear();
       await shell(t, mode: m, api: FakeApi());
+      final ctx = t.element(find.byKey(const ValueKey('services')));
+      await t.runAsync(() => langs.course(ctx, 'de'));
       openService(t.element(find.byKey(const ValueKey('services'))), 'langs', arg: 'de');
       await settle(t);
       expect(find.byType(LangsScreen), findsOneWidget);
