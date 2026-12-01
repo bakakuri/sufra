@@ -2,7 +2,6 @@
 // services and the words of the courses and keeps the recent searches, a moderator's warning, the traffic numbers.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:peera/admin/admin.dart';
 import 'package:peera/home/daily.dart';
 import 'package:peera/home/services.dart';
 import 'package:peera/langs/langs.dart';

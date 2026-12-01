@@ -1874,14 +1874,6 @@ class _NotifyState extends State<_Notify> {
           },
         ),
       ],
-      SwitchListTile(
-        key: const ValueKey('an-banner'),
-        contentPadding: EdgeInsets.zero,
-        value: banner,
-        onChanged: (v) => setState(() => banner = v),
-        title: const Text('ბანერადაც მთავარ გვერდზე'),
-        subtitle: Text('საიტზეც და აპშიც, სანამ არ გამორთავ', style: TextStyle(color: c.muted, fontSize: 12.5)),
-      ),
       Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(children: [
@@ -1889,6 +1881,14 @@ class _NotifyState extends State<_Notify> {
           const SizedBox(width: 6),
           Text(n == null ? '…' : 'მიიღებს $n ადამიანი', key: const ValueKey('an-n'), style: const TextStyle(fontWeight: FontWeight.w700)),
         ]),
+      ),
+      SwitchListTile(
+        key: const ValueKey('an-banner'),
+        contentPadding: EdgeInsets.zero,
+        value: banner,
+        onChanged: (v) => setState(() => banner = v),
+        title: const Text('ბანერადაც მთავარ გვერდზე'),
+        subtitle: Text('საიტზეც და აპშიც, სანამ არ გამორთავ', style: TextStyle(color: c.muted, fontSize: 12.5)),
       ),
       Row(children: [
         Expanded(

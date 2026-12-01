@@ -238,6 +238,8 @@ final openedLinks = <String>[];
 /// The signed-in app on the fake server.
 Future<FakeApi> shell(WidgetTester t, {ThemeMode mode = ThemeMode.light, VoidCallback? exit, FakeApi? api, PushService? push, Profile? me}) async {
   final a = api ?? FakeApi();
+  // the first steps' wizard never opens by itself in a test (one that wants it opens it)
+  firstStepsAuto = false;
   postOverrides.reset();
   ErrorReporter.reset();
   await t.pumpWidget(PeeraApp(mode: mode, home: HomeShell(me: me ?? nino, api: a, push: push, onSignOut: () async {}, exit: exit)));

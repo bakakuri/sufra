@@ -275,7 +275,7 @@ void main() {
     expect(_k('at-reports'), findsOneWidget);
     expect(_k('at-notify'), findsNothing);
     expect(_k('at-site'), findsNothing);
-    await t.drag(find.text('1,520'), const Offset(0, -2000));
+    await reveal(t, find.text('ღია საჩივარი', skipOffstage: false));
     await settle(t);
     expect(_k('ao-promo'), findsNothing);
     expect(_k('ao-notify'), findsNothing);
