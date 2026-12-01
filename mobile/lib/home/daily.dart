@@ -22,15 +22,19 @@ bool dailyShowLoaded = false; // the tests start over
 Future<void> loadDailyShow() async {
   if (dailyShowLoaded) return;
   dailyShowLoaded = true;
-  final p = await SharedPreferences.getInstance();
-  dailyShow.value = !(p.getBool('daily.off') ?? false);
+  try {
+    final p = await SharedPreferences.getInstance();
+    dailyShow.value = !(p.getBool('daily.off') ?? false);
+  } catch (_) {}
 }
 
 Future<void> setDailyShow(bool on) async {
   dailyShowLoaded = true;
   dailyShow.value = on;
-  final p = await SharedPreferences.getInstance();
-  await p.setBool('daily.off', !on);
+  try {
+    final p = await SharedPreferences.getInstance();
+    await p.setBool('daily.off', !on);
+  } catch (_) {}
 }
 
 int _n(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
@@ -188,7 +192,7 @@ class DailyCardState extends State<DailyCard> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     daily.addListener(_changed);
     dailyShow.addListener(_changed);
-    loadDailyShow();
+    if (dailyCardOn) loadDailyShow();
   }
 
   @override
