@@ -674,6 +674,7 @@ class _LessonScreenState extends State<LessonScreen> {
 
   Widget _card(BuildContext context, List<Widget> kids) => Container(
         key: ValueKey('ls-card-$step-$i-$qi'),
+        width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
         decoration: BoxDecoration(color: context.pc.surface, borderRadius: BorderRadius.circular(24), border: Border.all(color: context.pc.line)),
         child: Column(mainAxisSize: MainAxisSize.min, children: kids),
@@ -742,6 +743,7 @@ class _LessonScreenState extends State<LessonScreen> {
         onTap: done ? null : () => _answer(isAns, pick: v),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
+          width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 14),
           decoration: BoxDecoration(
             color: good ? const Color(0xFFDCFCE7) : (bad ? const Color(0xFFFFE4E6) : c.surface),
