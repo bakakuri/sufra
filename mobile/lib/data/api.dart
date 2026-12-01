@@ -824,6 +824,16 @@ abstract class PeeraApi {
   Future<Map<String, dynamic>> saveFilm(int? id, Map<String, dynamic> row);
   Future<void> deleteFilm(int id);
 
+  // ---- languages (langs.js): the admin's lessons; my progress, XP and streak; the week's board among friends ----
+  Future<List<Map<String, dynamic>>> langLessons(String lang);
+  Future<({Map<String, int> best, Map<String, dynamic>? stats})> langMine();
+
+  /// a lesson finished: {gain, xp, week_xp, streak, best_streak}
+  Future<Map<String, dynamic>> langDone(String lesson, String lang, int score);
+  Future<List<Map<String, dynamic>>> langBoard();
+  Future<void> saveLangLesson(int? id, Map<String, dynamic> row);
+  Future<void> deleteLangLesson(int id);
+
   /// coins given (+) or taken (−) by the admin, with the reason; their balance after
   Future<int> adminCoins(String uid, int amount, String note);
   Future<void> adminBan(String uid, bool banned);
@@ -3377,6 +3387,31 @@ class SupaApi implements PeeraApi {
 
   @override
   Future<void> deleteFilm(int id) => sb.from('films').delete().eq('id', id);
+
+  @override
+  Future<List<Map<String, dynamic>>> langLessons(String lang) async =>
+      await sb.from('lang_lessons').select('id,level,ord,title,grammar,items,hidden').eq('lang', lang).order('level').order('ord');
+
+  @override
+  Future<({Map<String, int> best, Map<String, dynamic>? stats})> langMine() async {
+    final p = await sb.from('lang_progress').select('lesson,best').eq('user_id', myId);
+    final s = await sb.from('lang_stats').select('xp,week_xp,week_start,streak,best_streak,last_day,langs').eq('user_id', myId).maybeSingle();
+    return (best: {for (final r in p) '${r['lesson']}': asInt(r['best'])}, stats: s);
+  }
+
+  @override
+  Future<Map<String, dynamic>> langDone(String lesson, String lang, int score) async =>
+      Map<String, dynamic>.from(await sb.rpc('lang_done', params: {'p_lesson': lesson, 'p_lang': lang, 'p_score': score}) as Map);
+
+  @override
+  Future<List<Map<String, dynamic>>> langBoard() async => [for (final r in (await sb.rpc('lang_board') as List? ?? const [])) Map<String, dynamic>.from(r as Map)];
+
+  @override
+  Future<void> saveLangLesson(int? id, Map<String, dynamic> row) =>
+      id == null ? sb.from('lang_lessons').insert(row) : sb.from('lang_lessons').update(row).eq('id', id);
+
+  @override
+  Future<void> deleteLangLesson(int id) => sb.from('lang_lessons').delete().eq('id', id);
 
   @override
   Future<int> adminCoins(String uid, int amount, String note) async => asInt(await sb.rpc('admin_coins', params: {'p_user': uid, 'p_amount': amount, 'p_note': note}));

@@ -68,13 +68,14 @@ const siteFeatures = [
   ('groups', 'ჯგუფები'), ('pages', 'არხები და გვერდები'), ('tree', 'ოჯახის ხე'), ('namedays', 'სახელის დღეები'),
   ('map', 'ლაივ რუკა და ლოკაციის გაზიარება'), ('calendar', 'კალენდარი და შეხსენებები'), ('study', 'სწავლა: ცხრილი, გამოცდები, კონსპექტები, კლასელები, რჩევები'),
   ('stories', 'ისტორიები'), ('memories', 'მოგონებები'), ('polls', 'გამოკითხვები'),
-  ('gchat', 'ჯგუფური ჩატები'), ('gifts', 'საჩუქრები'), ('clips', 'კლიპები'), ('date', 'გაცნობა'), ('films', 'ფილმები'),
+  ('gchat', 'ჯგუფური ჩატები'), ('gifts', 'საჩუქრები'), ('clips', 'კლიპები'), ('date', 'გაცნობა'), ('films', 'ფილმები'), ('langs', 'უცხო ენები'),
 ];
 
 /// all content by kind (admin.js CT): key, name, table, columns, owner, text, can be hidden
 const contentKinds = [
   ('post', 'პოსტები', 'posts', 'id,author,body,media,hidden,created_at', 'author', 'body', true),
   ('comment', 'კომენტარები', 'comments', 'id,author,body,post_id,hidden,created_at', 'author', 'body', true),
+  ('langlesson', 'ენების გაკვეთილები', 'lang_lessons', 'id,created_by,lang,title,hidden,created_at', 'created_by', 'title', false),
   ('film', 'ფილმები', 'films', 'id,created_by,title,year,poster_url,hidden,created_at', 'created_by', 'title', false),
   ('page', 'არხები და გვერდები', 'pages', 'id,owner,name,category,avatar_url,created_at', 'owner', 'name', false),
   ('pagereview', 'არხის შეფასებები', 'page_reviews', 'id,page_id,author,rating,body,created_at', 'author', 'body', false),
@@ -95,7 +96,7 @@ const contentKinds = [
 
 const _delTable = {
   'post': 'posts', 'comment': 'comments', 'listing': 'listings', 'story': 'stories', 'event': 'events', 'place': 'places', //
-  'review': 'place_reviews', 'toast': 'toasts', 'help': 'help_requests', 'page': 'pages', 'pagereview': 'page_reviews', 'film': 'films',
+  'review': 'place_reviews', 'toast': 'toasts', 'help': 'help_requests', 'page': 'pages', 'pagereview': 'page_reviews', 'film': 'films', 'langlesson': 'lang_lessons',
 };
 
 String? _img(Map<String, dynamic> x) {

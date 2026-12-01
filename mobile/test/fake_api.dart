@@ -1001,6 +1001,36 @@ class FakeApi implements PeeraApi {
   @override
   Future<void> deleteFilm(int id) async => calls.add('fdel $id');
 
+  final langBest = <String, int>{'de-1': 80};
+
+  @override
+  Future<List<Map<String, dynamic>>> langLessons(String lang) async => [];
+
+  @override
+  Future<({Map<String, int> best, Map<String, dynamic>? stats})> langMine() async {
+    final d = DateTime.now().toUtc().add(const Duration(hours: 4)), day = '${d.year}-${'${d.month}'.padLeft(2, '0')}-${'${d.day}'.padLeft(2, '0')}';
+    return (best: {...langBest}, stats: <String, dynamic>{'xp': 140, 'week_xp': 0, 'week_start': null, 'streak': 3, 'best_streak': 5, 'last_day': day});
+  }
+
+  @override
+  Future<Map<String, dynamic>> langDone(String lesson, String lang, int score) async {
+    calls.add('langdone $lesson $lang $score');
+    langBest[lesson] = score;
+    return {'gain': 10 + score ~/ 10, 'xp': 160, 'week_xp': 20, 'streak': 4, 'best_streak': 5};
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> langBoard() async => [
+        {'user_id': mariam.id, 'week_xp': 120, 'streak': 6},
+        {'user_id': 'u1', 'week_xp': 40, 'streak': 3},
+      ];
+
+  @override
+  Future<void> saveLangLesson(int? id, Map<String, dynamic> row) async => calls.add('lsave ${id ?? 'new'} ${row['title']}');
+
+  @override
+  Future<void> deleteLangLesson(int id) async => calls.add('ldel $id');
+
   @override
   Future<int> adminCoins(String uid, int amount, String note) async {
     calls.add('coins $uid $amount $note');

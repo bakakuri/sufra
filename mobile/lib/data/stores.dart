@@ -475,7 +475,7 @@ const featOfPage = {
   'event': 'events', 'evnew': 'events', 'albums': 'albums', 'album': 'albums', 'groups': 'groups', 'group': 'groups', 'pages': 'pages',
   'pagev': 'pages', 'tree': 'tree', 'surname': 'tree', 'namedays': 'namedays', 'map': 'map', 'calendar': 'calendar', 'study': 'study',
   'schedule': 'study', 'exams': 'study', 'notes': 'study', 'classmates': 'study', 'tips': 'study', 'edu': 'study', 'storyarch': 'stories',
-  'memories': 'memories', 'tour': 'games', 'jktable': 'games', 'films': 'films', 'film': 'films',
+  'memories': 'memories', 'tour': 'games', 'jktable': 'games', 'films': 'films', 'film': 'films', 'langs': 'langs', 'lesson': 'langs',
 };
 
 /// whether a section or a single page's switch hides it from this person
@@ -521,7 +521,7 @@ const _screenPage = {
   'TreeScreen': 'tree', 'SurnameScreen': 'surname', 'NamedaysScreen': 'namedays', 'LiveMapScreen': 'map', 'CalendarScreen': 'calendar',
   'StudyScreen': 'study', 'ScheduleScreen': 'schedule', 'ExamsScreen': 'exams', 'ClassmatesScreen': 'classmates', 'EduScreen': 'edu',
   'SavedScreen': 'saved', 'StoryArchiveScreen': 'storyarch', 'DraftsScreen': 'drafts', 'CoinsScreen': 'coins', 'VerifyScreen': 'verify',
-  'MemoriesScreen': 'memories', 'FilmsScreen': 'films', 'FilmScreen': 'film', 'FilmPlayerScreen': 'film',
+  'MemoriesScreen': 'memories', 'FilmsScreen': 'films', 'FilmScreen': 'film', 'FilmPlayerScreen': 'film', 'LangsScreen': 'langs', 'LessonScreen': 'lesson',
 };
 
 /// Opens a screen one step deeper. Inside the tab (its bar stays) or, with [full], over the whole app — a
