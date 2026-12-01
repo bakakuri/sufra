@@ -184,7 +184,9 @@ A.vote=async t=>{const id=pidOf(t),i=+t.dataset.i,s=STAT.get(id)||blankStat(id);
  try{await q(sb.from('poll_votes').upsert({post_id:id,user_id:ME.id,opt:i},{onConflict:'post_id,user_id'}))}catch(e){toast(errMsg(e))}};
 A.save=async t=>{const id=pidOf(t),s=STAT.get(id)||blankStat(id);s.saved=!s.saved;STAT.set(id,s);rerenderPost(id);if(!s.saved)toast('შენახულიდან ამოიშალა');
  try{if(s.saved){await q(sb.from('saves').insert({user_id:ME.id,post_id:id}));savedBanner(id)}else await q(sb.from('saves').delete().eq('user_id',ME.id).eq('post_id',id))}catch(e){toast(errMsg(e))}};
-async function shareLink(url,title){try{if(navigator.share){await navigator.share({title:title||'Peera',url});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);toast('ბმული დაკოპირდა')}catch(e){toast(url)}}
+/* links to things anyone may see go through /s/… so that Messenger and Facebook show their title and picture */
+const shareUrl=u=>String(u).replace(/^(https?:\/\/[^/]+)\/#((?:post|user|group|pagev|film|event|job|place|helpreq|ride)-[\w-]+)$/,'$1/s/$2');
+async function shareLink(url,title){url=shareUrl(url);try{if(navigator.share){await navigator.share({title:title||'Peera',url});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);toast('ბმული დაკოპირდა')}catch(e){toast(url)}}
 /* sharing: repost, quote, story, message, link */
 A.share=t=>{const id=pidOf(t),p=POSTS.get(id);if(!p)return;const r=RS.get(id)||{n:0,mine:null},own=p.author===ME.id,canRp=!p.group_id&&!own&&!p.hidden&&!p.draft;
  sheet(head('გაზიარება')+`<div class="shgrid">${canRp?`<button data-a="${r.mine?'unrepost':'repost'}" data-pid="${id}"${r.mine?` data-rid="${r.mine}"`:''}><span class="shi${r.mine?' on':''}">${ic('repost')}</span>${r.mine?'გაუქმება':'რეპოსტი'}</button><button data-a="quote" data-pid="${id}"><span class="shi">${ic('edit')}</span>ციტირებით</button>`:''}

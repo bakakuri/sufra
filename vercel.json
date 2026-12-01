@@ -127,5 +127,11 @@
       "destination": "https://www.peera.my/:path*",
       "permanent": true
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/s/:slug",
+      "destination": "/api/s?slug=:slug"
+    }
   ]
 }

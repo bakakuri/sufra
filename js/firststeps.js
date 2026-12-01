@@ -9,15 +9,16 @@ async function fsProgress(){const out={photo:!!ME.avatar_url,edu:false,place:!!(
    sb.from('posts').select('id',{count:'exact',head:true}).eq('author',ME.id).eq('draft',false)]);
   out.people=f.count||0;out.post=(p.count||0)>0}catch(e){}
  try{if(typeof kuEduOf==='function')out.edu=(await kuEduOf(ME.id)).length>0}catch(e){}
- out.done=[out.photo,out.edu,out.place,out.people>=5,out.post].filter(Boolean).length;return out}
+ out.lang=!!store.get('lang.cur','')||hid('langs');
+ out.done=[out.photo,out.edu,out.place,out.people>=5,out.lang,out.post].filter(Boolean).length;return out}
 
-/* the card on the home feed, until the four steps are done or it is hidden */
+/* the card on the home feed, until the six steps are done or it is hidden */
 async function loadFirstSteps(){const el=$('#fsteps');if(!el||!ME||store.get(fsKey('hide'),0))return;const p=await fsProgress();const box=$('#fsteps');if(!box)return;
- if(p.done>=5){if(!store.get(fsKey('cheer'),0)&&store.get(fsKey('seen'),0)){store.set(fsKey('cheer'),1);box.innerHTML=`<section class="fsc done"><span class="fsic">${ic('check')}</span><div class="grow"><b>ყოჩაღ! პირველი ნაბიჯები გადადგმულია</b><span class="sub">Peera უკვე შენია.</span></div><button class="ibtn sm" data-a="fshide" aria-label="დახურვა">${ic('x')}</button></section>`}else box.innerHTML='';return}
+ if(p.done>=6){if(!store.get(fsKey('cheer'),0)&&store.get(fsKey('seen'),0)){store.set(fsKey('cheer'),1);box.innerHTML=`<section class="fsc done"><span class="fsic">${ic('check')}</span><div class="grow"><b>ყოჩაღ! პირველი ნაბიჯები გადადგმულია</b><span class="sub">Peera უკვე შენია.</span></div><button class="ibtn sm" data-a="fshide" aria-label="დახურვა">${ic('x')}</button></section>`}else box.innerHTML='';return}
  store.set(fsKey('seen'),1);
- const items=[['photo','camera','პროფილის ფოტო',p.photo,''],['edu','school','სკოლა ან უნივერსიტეტი',p.edu,''],['place','pin','ქალაქი და კუთხე',p.place,''],['people','users','დაამატე 5 ადამიანი',p.people>=5,`${Math.min(p.people,5)}/5`],['post','edit','პირველი პოსტი',p.post,'']];
- box.innerHTML=`<section class="fsc"><div class="fshead"><div class="grow"><b>პირველი ნაბიჯები</b><span class="sub">${p.done} / 5 შესრულებულია</span></div><button class="ibtn sm" data-a="fshide" aria-label="დამალვა">${ic('x')}</button></div>
-  <div class="fsbar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${p.done}"><i style="width:${p.done*20}%"></i></div>
+ const items=[['photo','camera','პროფილის ფოტო',p.photo,''],['edu','school','სკოლა ან უნივერსიტეტი',p.edu,''],['place','pin','ქალაქი და კუთხე',p.place,''],['people','users','დაამატე 5 ადამიანი',p.people>=5,`${Math.min(p.people,5)}/5`],['lang','globe','აირჩიე ენა სასწავლად',p.lang,''],['post','edit','პირველი პოსტი',p.post,'']];
+ box.innerHTML=`<section class="fsc"><div class="fshead"><div class="grow"><b>პირველი ნაბიჯები</b><span class="sub">${p.done} / 6 შესრულებულია</span></div><button class="ibtn sm" data-a="fshide" aria-label="დამალვა">${ic('x')}</button></div>
+  <div class="fsbar" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="${p.done}"><i style="width:${Math.round(p.done*100/6)}%"></i></div>
   <div class="fslist">${items.map(([,i,l,ok,n],ix)=>`<button class="fsi${ok?' ok':''}" data-a="fsgo" data-s="${ix}"${ok?' aria-disabled="true"':''}><span class="fsic">${ic(ok?'check':i)}</span><span class="grow">${l}${n&&!ok?` <em>${n}</em>`:''}</span>${ok?'':`<span class="fsgo">${ic('back')}</span>`}</button>`).join('')}</div></section>`}
 A.fshide=()=>{store.set(fsKey('hide'),1);const el=$('#fsteps');if(el)el.innerHTML=''};
 A.fsgo=t=>{if(t.getAttribute('aria-disabled')==='true')return;firstSteps(+t.dataset.s)};
@@ -26,7 +27,7 @@ A.fsgo=t=>{if(t.getAttribute('aria-disabled')==='true')return;firstSteps(+t.data
 let FSW=null;
 async function firstSteps(step=0){const w=FSW={step,p:null};w.p=await fsProgress();if(FSW===w)drawFS()}
 function drawFS(){const w=FSW;if(!w)return;const i=w.step;
- const dots=`<div class="fsdots" aria-hidden="true">${[0,1,2,3,4].map(k=>`<i class="${k<i?'done':k===i?'on':''}"></i>`).join('')}</div>`;
+ const dots=`<div class="fsdots" aria-hidden="true">${[0,1,2,3,4,5].map(k=>`<i class="${k<i?'done':k===i?'on':''}"></i>`).join('')}</div>`;
  let body='',main='';
  if(i===0){body=`<div class="fsstep"><button class="fsav" data-a="fsphoto" aria-label="ფოტოს არჩევა">${ME.avatar_url?av('me',120):`<span class="fsph">${ic('camera')}</span>`}<i>${ic('camera')}</i></button><h3>${ME.avatar_url?'კარგი ფოტოა!':'დაამატე პროფილის ფოტო'}</h3><p class="muted">ფოტოთი მეგობრები და ნაცნობები უფრო ადვილად გიცნობენ.</p></div>`;
   main=ME.avatar_url?`<button class="btn" data-a="fsnext">შემდეგი</button>`:`<button class="btn" data-a="fsphoto">ფოტოს არჩევა</button>`}
@@ -39,13 +40,16 @@ function drawFS(){const w=FSW;if(!w)return;const i=w.step;
   main=`<button class="btn" data-a="fsplace">შენახვა</button>`}
  else if(i===3){body=`<div class="fsstep left"><div class="fsrow"><div class="grow"><h3>დაამატე 5 ადამიანი</h3><p class="muted">მეგობრები, ნათესავები, თანასოფლელები. მათი პოსტები შენს ფიდში გამოჩნდება.</p></div><div class="fscount" aria-live="polite"><b id="fs_n">${Math.min(w.p?.people||0,5)}</b><span>/5</span></div></div><div class="list" id="fs_l">${skel(3)}</div></div>`;
   main=`<button class="btn" data-a="fsnext">შემდეგი</button>`}
+ else if(i===4){body=`<div class="fsstep"><span class="fsph">${ic('globe')}</span><h3>რომელი ენა გინდა ისწავლო?</h3><p class="muted">ყოველდღე 5 წუთი: სიტყვები ქართული წარმოთქმით, ხმით და სავარჯიშოებით. უფასოა.</p><div class="fslangs">${LGLANGS.map(([c,n,f])=>`<button class="fslang${store.get('lang.cur','')===c?' on':''}" data-a="fslang" data-c="${c}"><span>${f}</span><small>${n}</small></button>`).join('')}</div></div>`;
+  main=`<button class="btn" data-a="fsnext">შემდეგი</button>`}
  else{body=`<div class="fsstep"><span class="fsph">${ic('edit')}</span><h3>დაწერე პირველი პოსტი</h3><p class="muted">მიესალმე კურსელებს ან გაუზიარე ფოტო. აირჩიე იდეა ან დაწერე შენი.</p><div class="fsideas">${FS_IDEAS().map((x,k)=>`<button class="tchip" data-a="fspost" data-k="${k}">${esc(x)}</button>`).join('')}</div></div>`;
   main=`<button class="btn" data-a="fspost">პოსტის დაწერა</button>`}
  w.redraw=true;
- sheet(lpgHead('პირველი ნაბიჯები')+dots+`<div class="ph-body fsbody">${body}</div><div class="ph-foot fsfoot"><button class="fsskip" data-a="fsnext">${i===4?'მოგვიანებით':'გამოტოვება'}</button>${main}</div>`,'fspanel',()=>{if(FSW===w&&!w.redraw){FSW=null;loadFirstSteps()}});
+ sheet(lpgHead('პირველი ნაბიჯები')+dots+`<div class="ph-body fsbody">${body}</div><div class="ph-foot fsfoot"><button class="fsskip" data-a="fsnext">${i===5?'მოგვიანებით':'გამოტოვება'}</button>${main}</div>`,'fspanel',()=>{if(FSW===w&&!w.redraw){FSW=null;loadFirstSteps()}});
  w.redraw=false;if(i===3)fsPeople();if(i===1&&typeof eduDraw==='function'){w.edu=w.edu||eduNew();eduDraw(w.edu);const f=$('#eduf');if(f)f.onsubmit=ev=>{ev.preventDefault();A.fsedu($('.fspanel [data-a="fsedu"]')||document.createElement('button'))}}}
-function fsNext(){const w=FSW;if(!w)return;if(w.step>=4){FSW=null;closeSheet();loadFirstSteps();return}w.step++;drawFS()}
+function fsNext(){const w=FSW;if(!w)return;if(w.step>=5){FSW=null;closeSheet();loadFirstSteps();return}w.step++;if(w.step===4&&hid('langs'))w.step++;drawFS()}
 A.fsnext=()=>fsNext();
+A.fslang=t=>{store.set('lang.cur',t.dataset.c);if(typeof LG!=='undefined')LG.cur=t.dataset.c;if(FSW&&FSW.p)FSW.p.lang=true;toast('ენა არჩეულია: „უცხო ენები“ სერვისებშია');fsNext()};
 A.fsedu=async t=>{const w=FSW;if(!w||!w.edu)return;const o=eduBuild(w.edu);if(typeof o==='string'){toast(o);return}t.disabled=true;
  try{const E=(await kuEduOf(ME.id)).filter(x=>x.key!==o.key);E.push(o);const db=await kuEduSave(E);KUR.cache.edu=E;w.p.edu=true;
   /* no group is made or joined by itself: a person makes one when they want it */

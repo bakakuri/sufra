@@ -96,6 +96,8 @@ function text(kind: string, name: string, ref: Record<string, string>): string {
     case "repost": return `${name} · ${String(ref.quote) === "true" ? "გააზიარა შენი პოსტი თავისი სიტყვით" : "გააზიარა შენი პოსტი"}`;
     case "promo": return `${ref.text ?? ""}`;
     case "admin_msg": return `Peera-ს გუნდი: ${ref.text ?? ""}`;
+    case "warn": return `⚠️ გაფრთხილება Peera-ს გუნდისგან: ${ref.text ?? ""}`;
+    case "daily": return `🔥 შენი ${ref.streak ?? ""} დღიანი სერია ამაღამ წყდება! შეასრულე დღის ერთი გამოწვევა`;
     case "admin_coins": return `${Number(ref.coins) > 0 ? "+" : ""}${ref.coins ?? ""} მონეტა · ${ref.note ?? ""}`;
     case "story_mention": return `${name} მოგნიშნა თავის ისტორიაზე`;
     case "recipe_cook": return `${name} · შენი კონსპექტით ისწავლა 📚`;
@@ -166,6 +168,7 @@ function route(kind: string, ref: Record<string, string>): string {
   if (kind === "msg_react" && ref.conv) return `/#chat-${ref.conv}`;
   if (kind === "promo" && /^#[a-z]+(-[^\s"'<>()]+)?$/.test(String(ref.link ?? ""))) return `/${ref.link}`;
   if (kind === "admin_coins") return "/#coins";
+  if (kind === "daily") return "/#daily";
   if (kind === "recipe_cook" && ref.recipe) return `/#recipe-${ref.recipe}`;
   if (kind === "jk_invite" && ref.table) return `/#jktable-${ref.table}`;
   if (kind === "story_mention" && ref.story) return `/#storyv-${ref.story}`;
