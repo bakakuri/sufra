@@ -171,7 +171,7 @@ function banner(html,onTap){const b=$('#inapp');b.innerHTML=html;b.hidden=false;
 function listenNotes(){sb.channel('notes-'+ME.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+ME.id},({new:n})=>onNote(n)).subscribe()}
 async function onNote(n){const r=n.ref||{};if(n.actor)try{await loadProfiles([n.actor])}catch(e){}
  const who=n.actor?`${av(n.actor,36)}<span class="grow"><b>${esc(pname(n.actor))}</b>`:kAv(36)+'<span class="grow">';
- if(n.kind==='message'){if(S.openConv===r.conv)return;S.unreadMsgs++;renderBadges();banner(`${who}<span>${esc(r.text||'ახალი შეტყობინება')}</span></span>`,()=>openChat(+r.conv));return}
+ if(n.kind==='message'){if(typeof chatListPing==='function')chatListPing(r,n.actor);if(S.openConv===r.conv)return;S.unreadMsgs++;renderBadges();banner(`${who}<span>${esc(r.text||'ახალი შეტყობინება')}</span></span>`,()=>openChat(+r.conv));return}
  if(n.kind==='friend_req'&&n.actor){PENDING_IN.add(n.actor);if(S.page?.id==='friends')rp();else if(!S.page&&S.tab==='friends')R.friends()}else if(n.kind==='friend_ok'&&n.actor){FRIENDS.add(n.actor);PENDING_OUT.delete(n.actor)}else if(n.kind==='verified'){ME.verified=true}
  if(S.page?.id==='notifs'&&n.kind!=='message'){NTF.rows.unshift({...n,ref:r});ntDraw();store.set(ntSeenKey(),new Date().toISOString())}else{S.unreadNotes++;renderBadges()}
  banner(`${who}<span>${esc((NOTE_TXT[n.kind]||(()=>'ახალი შეტყობინება'))(r))}</span></span>`,()=>{const t=document.createElement('button');t.dataset.k=n.kind;t.dataset.r=JSON.stringify(r);t.dataset.u=n.actor||'';t.dataset.g=String(n.id||'');A.note(t)})}
@@ -230,7 +230,7 @@ async function enterApp(){if(ENTERED)return;ENTERED=true;
  if(!ME.offline){invClaim();setTimeout(welcomeGift,1800);setTimeout(glPrefetch,4000);setTimeout(()=>{try{locResume()}catch(e){}},1200)}
  if(ME.offline){toast('ინტერნეტი არ არის. ბოტებთან თამაში მაინც მუშაობს');return}
  if(ME.banned)toast('შენი ანგარიში შეზღუდულია: პოსტები და შეტყობინებები დროებით გამორთულია');
- try{netInit()}catch(e){}try{listenCalls()}catch(e){}try{listenNotes()}catch(e){}try{coinsInit()}catch(e){}
+ try{netInit()}catch(e){}try{listenCalls()}catch(e){}try{listenTyping()}catch(e){}try{listenNotes()}catch(e){}try{coinsInit()}catch(e){}
  loadAppSettings();countUnread();touchSeen();setInterval(touchSeen,120000);registerSW();loadTagFollows();setTimeout(()=>checkBadges(),6000);
  if(store.get('fsw',null)===ME.id){store.set('fsw',null);setTimeout(()=>firstSteps(ME.avatar_url?1:0),700)}}
 bootAuth().catch(e=>{if(netDown(e)&&bootOffline())return;toast(errMsg(e));showAuth('in')});
