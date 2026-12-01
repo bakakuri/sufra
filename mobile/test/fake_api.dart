@@ -1037,6 +1037,64 @@ class FakeApi implements PeeraApi {
     return 1000 + amount;
   }
 
+  Map<String, dynamic> daily = {
+    'day': '2026-12-01',
+    'tasks': [
+      {'k': 'post', 'title': 'დაწერე პოსტი', 'goal': 1, 'have': 1, 'xp': 30, 'done': true},
+      {'k': 'react', 'title': 'მოიწონე 5 პოსტი', 'goal': 5, 'have': 2, 'xp': 10, 'done': false},
+      {'k': 'lesson', 'title': 'გაიარე ენის ერთი გაკვეთილი', 'goal': 1, 'have': 0, 'xp': 30, 'done': false},
+    ],
+    'fresh': <String>[], 'bonus': 50, 'all': false, 'xp': 340, 'days': 12, 'best': 9, 'streak': 6, 'today': true,
+    'week': [true, false, true, true, true, true, true],
+  };
+
+  @override
+  Future<Map<String, dynamic>> dailyTasks() async => daily;
+
+  @override
+  Future<List<Map<String, dynamic>>> dailyBoard() async => [
+        {'user_id': mariam.id, 'streak': 14, 'xp': 820},
+        {'user_id': nino.id, 'streak': 6, 'xp': 340},
+      ];
+
+  final hits = <String>[];
+  @override
+  Future<void> hit(String page) async => hits.add(page);
+
+  @override
+  Future<int> adminWarn(String uid, String reason, {int? report}) async {
+    calls.add('warn $uid $reason ${report ?? ''}');
+    return 2;
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> userWarnings(String uid) async => [
+        {'reason': 'სპამი ან რეკლამა', 'created_at': DateTime.now().subtract(const Duration(days: 2)).toIso8601String()},
+      ];
+
+  @override
+  Future<Map<String, int>> warningCounts(List<String> uids) async => {for (final u in uids) u: 1};
+
+  @override
+  Future<Map<String, dynamic>> adminTraffic({int days = 14}) async => {
+        'days': [
+          for (var i = 0; i < days; i++)
+            {'d': DateTime(2026, 11, 18 + i).toIso8601String().substring(0, 10), 'active': 20 + i * 3, 'users': i % 4, 'views': 200 + i * 25, 'daily': 5 + i},
+        ],
+        'pages': [
+          {'p': 'home', 'n': 900},
+          {'p': 'chats', 'n': 410},
+          {'p': 'langs', 'n': 220},
+        ],
+        'back': 7, 'joined': 11, 'streaks': 4, 'warnings': 1,
+      };
+
+  @override
+  Future<List<Map<String, dynamic>>> searchFilms(String q) async => [
+        for (final f in await films())
+          if ('${f['title']}'.toLowerCase().contains(q.toLowerCase())) f,
+      ];
+
   @override
   Future<int> createAd(int postId, int budget) async {
     calls.add('ad $postId $budget');

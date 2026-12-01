@@ -30,6 +30,10 @@ String noteText(String kind, Map r) {
       return _s(r, 'text');
     case 'admin_msg':
       return 'Peera-ს გუნდი: ${_s(r, 'text')}';
+    case 'warn':
+      return '⚠️ გაფრთხილება Peera-ს გუნდისგან: ${_s(r, 'text')}';
+    case 'daily':
+      return '🔥 შენი ${asInt(r['streak'])} დღიანი სერია ამაღამ წყდება! შეასრულე დღის ერთი გამოწვევა';
     case 'admin_coins':
       return '${asInt(r['coins']) > 0 ? '+' : ''}${asInt(r['coins'])} მონეტა · ${_s(r, 'note')}';
     case 'story_mention':

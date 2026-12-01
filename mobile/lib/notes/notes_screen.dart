@@ -270,7 +270,11 @@ class _NotesScreenState extends State<NotesScreen> {
       return;
     }
     if (k == 'weekly') return weekSheet(context, r);
-    if (k == 'admin_msg' || k == 'verified') return;
+    if (k == 'admin_msg' || k == 'verified' || k == 'warn') return;
+    if (k == 'daily') {
+      await openService(context, 'daily');
+      return;
+    }
     // the parts the app has itself; the rest still opens on the site
     final Widget? here = k.startsWith('album_') && id('album') > 0
         ? AlbumScreen(id: id('album'))

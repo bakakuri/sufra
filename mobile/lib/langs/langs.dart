@@ -9,6 +9,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/stores.dart';
 import '../ui/format.dart';
@@ -63,6 +64,22 @@ class LangStore extends ChangeNotifier {
   Map<String, int> best = {};
   Map<String, dynamic>? stats;
   String cur = '';
+
+  /// the language chosen (here or in the first steps), kept for the next time
+  Future<void> remember(String code) async {
+    cur = code;
+    try {
+      await (await SharedPreferences.getInstance()).setString('lang.cur', code);
+    } catch (_) {}
+  }
+
+  Future<String> saved() async {
+    try {
+      return (await SharedPreferences.getInstance()).getString('lang.cur') ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
 
   Future<Course> course(BuildContext context, String code) async {
     if (courses[code] != null) return courses[code]!;
@@ -141,13 +158,15 @@ class _LangsScreenState extends State<LangsScreen> {
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    if (widget.code != null) langs.cur = widget.code!;
+    if (widget.code != null) langs.remember(widget.code!);
     _load();
   }
 
   Future<void> _load() async {
     try {
       await langs.mine(context);
+      if (!mounted) return;
+      if (langs.cur.isEmpty) langs.cur = await langs.saved();
       if (!mounted) return;
       if (langs.cur.isNotEmpty) course = await langs.course(context, langs.cur);
       if (mounted) setState(() => error = null);
@@ -161,7 +180,7 @@ class _LangsScreenState extends State<LangsScreen> {
   }
 
   Future<void> _pick(String code) async {
-    langs.cur = code;
+    langs.remember(code);
     setState(() => course = null);
     try {
       final c = await langs.course(context, code);

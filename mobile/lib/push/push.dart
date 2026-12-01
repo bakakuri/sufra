@@ -9,8 +9,11 @@ import '../data/api.dart';
 
 /// What a tapped notification opens: a conversation, a post, or the friends tab.
 class PushTarget {
-  const PushTarget({this.conv, this.post, this.tab, this.jk});
+  const PushTarget({this.conv, this.post, this.tab, this.jk, this.service});
   final int? conv, post;
+
+  /// a page of the services (the daily challenges)
+  final String? service;
 
   /// a Joker table someone invited me to
   final int? jk;
@@ -27,6 +30,7 @@ class PushTarget {
     if (jk != null) return PushTarget(jk: int.parse(jk.group(1)!));
     if (kind == 'match' || kind == 'super' || url.endsWith('#date')) return const PushTarget(tab: 'date');
     if (kind == 'friend_req' || kind == 'friend_ok') return const PushTarget(tab: 'friends');
+    if (kind == 'daily' || url.endsWith('#daily')) return const PushTarget(service: 'daily');
     return null;
   }
 }

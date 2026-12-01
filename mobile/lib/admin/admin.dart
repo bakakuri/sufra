@@ -69,6 +69,7 @@ const siteFeatures = [
   ('map', 'ლაივ რუკა და ლოკაციის გაზიარება'), ('calendar', 'კალენდარი და შეხსენებები'), ('study', 'სწავლა: ცხრილი, გამოცდები, კონსპექტები, კლასელები, რჩევები'),
   ('stories', 'ისტორიები'), ('memories', 'მოგონებები'), ('polls', 'გამოკითხვები'),
   ('gchat', 'ჯგუფური ჩატები'), ('gifts', 'საჩუქრები'), ('clips', 'კლიპები'), ('date', 'გაცნობა'), ('films', 'ფილმები'), ('langs', 'უცხო ენები'),
+  ('challenge', 'დღის გამოწვევები'),
 ];
 
 /// all content by kind (admin.js CT): key, name, table, columns, owner, text, can be hidden
@@ -183,7 +184,7 @@ class _AdminScreenState extends State<AdminScreen> {
 
   /// the tabs opened before this one: back goes to them one at a time, then out of the panel
   final _trail = <String>[];
-  Map<String, dynamic> stats = {};
+  Map<String, dynamic> stats = {}, traffic = {};
   bool _started = false;
 
   bool get admin => context.me.role == 'admin';
@@ -198,9 +199,14 @@ class _AdminScreenState extends State<AdminScreen> {
   }
 
   Future<void> refresh() async {
+    final api = context.app.api;
     try {
-      final s = await context.app.api.adminStats();
+      final s = await api.adminStats();
       if (mounted) setState(() => stats = s);
+    } catch (_) {}
+    try {
+      final t = await api.adminTraffic();
+      if (mounted) setState(() => traffic = t);
     } catch (_) {}
   }
 
@@ -227,7 +233,7 @@ class _AdminScreenState extends State<AdminScreen> {
       'words' => const _Words(),
       'errors' => const _Errors(),
       'log' => const _Log(),
-      _ => _Overview(stats: stats, onRefresh: refresh, go: go),
+      _ => _Overview(stats: stats, traffic: traffic, onRefresh: refresh, go: go),
     };
     return PopScope(
       canPop: _trail.isEmpty,
@@ -252,8 +258,8 @@ class _AdminScreenState extends State<AdminScreen> {
 
 // ---------- the numbers ----------
 class _Overview extends StatelessWidget {
-  const _Overview({required this.stats, required this.onRefresh, required this.go});
-  final Map<String, dynamic> stats;
+  const _Overview({required this.stats, this.traffic = const {}, required this.onRefresh, required this.go});
+  final Map<String, dynamic> stats, traffic;
   final Future<void> Function() onRefresh;
   final void Function(String) go;
 
@@ -283,8 +289,10 @@ class _Overview extends StatelessWidget {
             ],
           ),
         );
-    final days = [for (final d in (s['days'] is List ? s['days'] as List : const [])) if (d is Map) Map<String, dynamic>.from(d)];
-    Widget chart(String k, String title) {
+    List<Map<String, dynamic>> daysOf(Map<String, dynamic> m) => [for (final d in (m['days'] is List ? m['days'] as List : const [])) if (d is Map) Map<String, dynamic>.from(d)];
+    final sDays = daysOf(s), tDays = daysOf(traffic);
+    Widget chart(String k, String title, {List<Map<String, dynamic>>? of}) {
+      final days = of ?? sDays;
       if (days.isEmpty) return const SizedBox.shrink();
       final vals = [for (final d in days) asInt(d[k])], top = vals.reduce((a, b) => a > b ? a : b), mx = top < 1 ? 1 : top;
       return Container(
@@ -331,6 +339,14 @@ class _Overview extends StatelessWidget {
           ('groups', 'ჯგუფი'), ('pages', 'გვერდი'), ('events_soon', 'ღონისძიება წინ'), ('rooms_live', 'ცოცხალი ოთახი'), //
           ('listings', 'განცხადება'), ('promos_live', 'აქტიური რეკლამა'), ('banned', 'შეზღუდული'), ('open_reports', 'ღია საჩივარი'),
         ]),
+        if (tDays.isNotEmpty) ...[
+          const SecHead('ტრაფიკი'),
+          _TrafficTiles(t: traffic, today: tDays.last),
+          chart('active', 'სტუმრები დღეში', of: tDays),
+          chart('views', 'გვერდის ნახვები', of: tDays),
+          const SecHead('ყველაზე პოპულარული, 7 დღე'),
+          _TopPages(pages: [for (final x in (traffic['pages'] as List? ?? const [])) Map<String, dynamic>.from(x as Map)]),
+        ],
         if (admin)
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
@@ -351,6 +367,102 @@ class _Overview extends StatelessWidget {
   }
 }
 
+/// the traffic in numbers: visits and views today, who came back the next day, the daily challenges
+class _TrafficTiles extends StatelessWidget {
+  const _TrafficTiles({required this.t, required this.today});
+  final Map<String, dynamic> t, today;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.pc, joined = asInt(t['joined']), back = asInt(t['back']);
+    final l = [
+      ('t-active', thousands(asInt(today['active'])), 'სტუმარი დღეს'),
+      ('t-views', thousands(asInt(today['views'])), 'გვერდის ნახვა დღეს'),
+      ('t-back', joined > 0 ? '${(back * 100 / joined).round()}%' : '—', 'დაბრუნდა მეორე დღეს ($back/$joined)'),
+      ('t-daily', thousands(asInt(today['daily'])), 'დღის გამოწვევა დღეს'),
+      ('t-streaks', thousands(asInt(t['streaks'])), '🔥 3+ დღიანი სერია'),
+      ('t-warn', thousands(asInt(t['warnings'])), 'გაფრთხილება, 7 დღე'),
+    ];
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: GridView.count(
+        crossAxisCount: 2,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+        childAspectRatio: 2.3,
+        children: [
+          for (final (k, v, label) in l)
+            Container(
+              key: ValueKey('ast-$k'),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: c.line)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                Text(v, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.muted, fontSize: 12.5)),
+              ]),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+const _tabNames = {'home': 'მთავარი', 'friends': 'მეგობრები', 'date': 'გაცნობა', 'chats': 'მიმოწერა', 'clips': 'კლიპები', 'games': 'თამაშები', 'joker': 'თამაშები', 'me': 'პროფილი'};
+const _otherNames = {'lesson': 'ენის გაკვეთილი', 'film': 'ფილმი', 'search': 'ძიება', 'group': 'ჯგუფი', 'pagev': 'არხი', 'admin': 'ადმინ პანელი'};
+
+/// a page's name as the menu calls it
+String pageName(String p) {
+  if (_tabNames[p] != null) return _tabNames[p]!;
+  for (final g in serviceGroups) {
+    for (final i in g.items) {
+      if (i.page == p) return i.title;
+    }
+  }
+  return _otherNames[p] ?? p;
+}
+
+/// the most opened pages of the week, each with a bar
+class _TopPages extends StatelessWidget {
+  const _TopPages({required this.pages});
+  final List<Map<String, dynamic>> pages;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.pc;
+    if (pages.isEmpty) return Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text('მონაცემები დღეიდან გროვდება.', style: TextStyle(color: c.muted)));
+    final top = asInt(pages.first['n']).clamp(1, 1 << 30);
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: c.line)),
+      child: Column(children: [
+        for (final (i, x) in pages.indexed)
+          Padding(
+            key: ValueKey('atop-${x['p']}'),
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(children: [
+              SizedBox(width: 22, child: Text('${i + 1}', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w800, color: c.muted))),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(pageName('${x['p']}'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 5),
+                  FractionallySizedBox(
+                    alignment: Alignment.centerLeft,
+                    widthFactor: (asInt(x['n']) / top).clamp(.04, 1).toDouble(),
+                    child: Container(height: 6, decoration: BoxDecoration(borderRadius: BorderRadius.circular(3), gradient: LinearGradient(colors: [c.accent, const Color(0xFF9B5CF6)]))),
+                  ),
+                ]),
+              ),
+              const SizedBox(width: 10),
+              Text(thousands(asInt(x['n'])), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+            ]),
+          ),
+      ]),
+    );
+  }
+}
+
 // ---------- reports ----------
 class _Reports extends StatefulWidget {
   const _Reports({required this.onChange});
@@ -363,6 +475,7 @@ class _ReportsState extends State<_Reports> {
   String status = 'open';
   List<({String type, String id, List<Map<String, dynamic>> list})>? groups;
   Map<String, Map<String, dynamic>> targets = {};
+  Map<String, int> warns = {};
   Object? error;
   bool _started = false;
 
@@ -395,10 +508,16 @@ class _ReportsState extends State<_Reports> {
         for (final x in t.values)
           if (owner(x) case final o? when o.isNotEmpty) o,
       ]);
+      final owners = {...by['user'] ?? const <String>[], for (final x in t.values) if (owner(x) case final o? when o.isNotEmpty) o}.toList();
+      var w = <String, int>{};
+      try {
+        w = await app.api.warningCounts(owners);
+      } catch (_) {}
       if (!mounted) return;
       setState(() {
         groups = [...g.values]..sort((a, b) => b.list.length.compareTo(a.list.length));
         targets = t;
+        warns = w;
         error = null;
       });
     } catch (e) {
@@ -466,6 +585,8 @@ class _ReportsState extends State<_Reports> {
                                 const Spacer(),
                                 Text(ago(asTime(x.list.last['created_at'])), style: TextStyle(color: c.muted, fontSize: 12)),
                               ]),
+                              if (owner != null && (warns[owner] ?? 0) > 0)
+                                Padding(padding: const EdgeInsets.only(top: 6), child: PTag('⚠️ ავტორს ${warns[owner]} გაფრთხილება აქვს', kind: 'warn')),
                               const SizedBox(height: 6),
                               Wrap(spacing: 5, runSpacing: 5, children: [for (final r in reasons) PTag(r, kind: 'warn')]),
                               for (final r in x.list.where((r) => '${r['details'] ?? ''}'.isNotEmpty).take(3))
@@ -518,6 +639,16 @@ class _ReportsState extends State<_Reports> {
                                     if (!await confirm(context, title: 'სამუდამოდ წაშლა', text: '${targetNames[k]} წაიშლება და ვეღარ აღდგება.', yes: 'წაშლა', danger: true) || !context.mounted) return;
                                     if (!await attempt(context, () => app.api.adminDelete(_delTable[k]!, asInt(tv['id']))) || !context.mounted) return;
                                     toast(context, 'წაიშალა');
+                                    if (status == 'open') {
+                                      _resolve(x.list, 'resolved');
+                                    } else {
+                                      _load();
+                                    }
+                                  }),
+                                if (owner != null && owner.isNotEmpty && owner != me)
+                                  sm('rep-warn', 'flag', 'გაფრთხილება', () async {
+                                    final n = await warnSheet(context, owner, report: asInt(x.list.first['id']));
+                                    if (n == null || !context.mounted) return;
                                     if (status == 'open') {
                                       _resolve(x.list, 'resolved');
                                     } else {
@@ -837,7 +968,7 @@ Future<void> userSheet(BuildContext context, String uid) async {
   await app.people.ensure([uid]);
   if (!context.mounted) return;
   final p = app.people[uid] ?? Profile(id: uid, name: '…'), admin = me.role == 'admin', self = uid == me.id;
-  final info = app.api.adminUserInfo(uid);
+  final info = app.api.adminUserInfo(uid), warnings = app.api.userWarnings(uid).catchError((_) => <Map<String, dynamic>>[]);
   final k = await showModalBottomSheet<String>(
     context: context,
     useRootNavigator: true,
@@ -873,10 +1004,28 @@ Future<void> userSheet(BuildContext context, String uid) async {
               );
             },
           ),
+          FutureBuilder<List<Map<String, dynamic>>>(
+            future: warnings,
+            builder: (s, snap) {
+              final w = snap.data ?? const [];
+              if (w.isEmpty) return const SizedBox.shrink();
+              return Container(
+                key: const ValueKey('aus-warns'),
+                margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: const Color(0x1FF59E0B), borderRadius: BorderRadius.circular(12)),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('⚠️ ${w.length >= 5 ? '5+' : w.length} გაფრთხილება', style: const TextStyle(fontWeight: FontWeight.w800)),
+                  for (final x in w) Text('${x['reason']} · ${ago(asTime(x['created_at']))}', style: TextStyle(color: s.pc.muted, fontSize: 12.5)),
+                ]),
+              );
+            },
+          ),
           ListTile(key: const ValueKey('aus-profile'), leading: const PIcon('user'), title: const Text('პროფილის ნახვა'), onTap: () => Navigator.of(s).pop('profile')),
           ListTile(key: const ValueKey('aus-msg'), leading: const PIcon('msg'), title: const Text('შეტყობინება გუნდის სახელით'), onTap: () => Navigator.of(s).pop('msg')),
           if (admin) ListTile(key: const ValueKey('aus-coins'), leading: const PIcon('coin'), title: const Text('მონეტების მიცემა ან ჩამოჭრა'), onTap: () => Navigator.of(s).pop('coins')),
           if (p.verified) ListTile(key: const ValueKey('aus-unv'), leading: const PIcon('shield'), title: const Text('ვერიფიკაციის მოხსნა'), onTap: () => Navigator.of(s).pop('unv')),
+          if (!self && p.role != 'admin') ListTile(key: const ValueKey('aus-warn'), leading: const PIcon('flag'), title: const Text('გაფრთხილება'), onTap: () => Navigator.of(s).pop('warn')),
           if (!self && p.role != 'admin')
             ListTile(
               key: const ValueKey('aus-ban'),
@@ -898,6 +1047,8 @@ Future<void> userSheet(BuildContext context, String uid) async {
     final t = await askLine(context, title: 'შეტყობინება · ${p.name.split(' ').first}', hint: 'მაგ. შენი პოსტი წაიშალა, რადგან წესებს არღვევდა', note: 'მივა მის შეტყობინებებში „Peera-ს გუნდის“ სახელით. ამ ტიპს ვერ გამორთავს, ამიტომ გამოიყენე მნიშვნელოვანი საკითხისთვის.', max: 300);
     if (t == null || !context.mounted) return;
     if (await attempt(context, () => app.api.adminNotifyUser(uid, t)) && context.mounted) toast(context, 'გაიგზავნა');
+  } else if (k == 'warn') {
+    await warnSheet(context, uid);
   } else if (k == 'coins') {
     await _coinsSheet(context, uid, p.name);
   } else if (k == 'unv') {
@@ -921,6 +1072,58 @@ Future<void> userSheet(BuildContext context, String uid) async {
       app.people.ensure([uid], fresh: true);
       toast(context, 'როლი შეიცვალა');
     }
+  }
+}
+
+const warnWhy = ['სპამი ან რეკლამა', 'შეურაცხყოფა', 'ყალბი ინფორმაცია', 'შეუსაბამო ფოტო ან ვიდეო', 'სხვისი პირადი ინფორმაცია'];
+
+/// a warning: the person is told in their notifications and it is kept (three or more is a reason to limit them);
+/// how many they have now, or null when none was sent
+Future<int?> warnSheet(BuildContext context, String uid, {int? report}) async {
+  final app = context.app, c = context.pc, f = TextEditingController();
+  final name = (app.people[uid]?.name ?? '').split(' ').first;
+  final t = await showModalBottomSheet<String>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    showDragHandle: true,
+    backgroundColor: c.surface,
+    builder: (s) => Padding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(s).bottom),
+      child: StatefulBuilder(
+        builder: (s, set) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('გაფრთხილება · $name', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          Text('მივა მის შეტყობინებებში. გაფრთხილებები ინახება და ჩანს მის ბარათზე.', style: TextStyle(color: c.muted)),
+          const SizedBox(height: 10),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final (i, w) in warnWhy.indexed)
+              ActionChip(key: ValueKey('warn-why-$i'), label: Text(w), onPressed: () => set(() => f.text = '$w. განმეორების შემთხვევაში ანგარიში შეიზღუდება.')),
+          ]),
+          const SizedBox(height: 10),
+          TextField(key: const ValueKey('warn-text'), controller: f, maxLength: 300, maxLines: 3, decoration: const InputDecoration(labelText: 'მიზეზი')),
+          const SizedBox(height: 6),
+          FilledButton(
+            key: const ValueKey('warn-send'),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 46)),
+            onPressed: () {
+              if (f.text.trim().length < 2) return;
+              Navigator.of(s).pop(f.text.trim());
+            },
+            child: const Text('⚠️ გაფრთხილების გაგზავნა'),
+          ),
+        ]),
+      ),
+    ),
+  );
+  if (t == null || !context.mounted) return null;
+  try {
+    final n = await app.api.adminWarn(uid, t, report: report);
+    if (context.mounted) toast(context, 'გაფრთხილება გაიგზავნა · სულ $n${n >= 3 ? ' · დროა შეზღუდვაზე იფიქრო' : ''}');
+    return n;
+  } catch (e) {
+    if (context.mounted) toast(context, errText(e));
+    return null;
   }
 }
 
@@ -1550,6 +1753,9 @@ class _NotifyState extends State<_Notify> {
   int? n;
   List<Map<String, dynamic>>? sent;
   int _tk = 0;
+
+  /// the same words as the banner on top of the home page, on the site and in the app
+  bool banner = true;
   bool _started = false;
 
   @override
@@ -1606,9 +1812,15 @@ class _NotifyState extends State<_Notify> {
     }
     if (!mounted) return;
     try {
-      final k = await context.app.api.broadcast(text: t, link: l.isEmpty ? null : l, aud: a, region: a == 'region' ? region : null);
+      final app = context.app;
+      final k = await app.api.broadcast(text: t, link: l.isEmpty ? null : l, aud: a, region: a == 'region' ? region : null);
+      final asBanner = a != 'me' && banner;
+      if (asBanner) {
+        await app.api.setAppSetting('banner', {'on': true, 'text': t, 'link': l, 'tone': 'info', 'cta': l.isEmpty ? '' : 'ნახვა'});
+        unawaited(app.home.load(force: true).catchError((_) {}));
+      }
       if (!mounted) return;
-      toast(context, a == 'me' ? 'ტესტი გამოგეგზავნა. ნახე შეტყობინებებში' : 'გაეგზავნა $k ადამიანს');
+      toast(context, a == 'me' ? 'ტესტი გამოგეგზავნა. ნახე შეტყობინებებში' : 'გაეგზავნა $k ადამიანს${asBanner ? ' · ბანერიც დაიდო' : ''}');
       if (a != 'me') {
         text.clear();
         link.clear();
@@ -1662,6 +1874,14 @@ class _NotifyState extends State<_Notify> {
           },
         ),
       ],
+      SwitchListTile(
+        key: const ValueKey('an-banner'),
+        contentPadding: EdgeInsets.zero,
+        value: banner,
+        onChanged: (v) => setState(() => banner = v),
+        title: const Text('ბანერადაც მთავარ გვერდზე'),
+        subtitle: Text('საიტზეც და აპშიც, სანამ არ გამორთავ', style: TextStyle(color: c.muted, fontSize: 12.5)),
+      ),
       Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(children: [
@@ -2212,7 +2432,7 @@ class _ErrorsState extends State<_Errors> {
 
 // ---------- the team's log ----------
 const _logWords = {
-  'ban': 'შეზღუდა', 'unban': 'შეზღუდვა მოუხსნა', 'role': 'როლი შეცვალა', 'verify': 'ვერიფიკაცია დაუდასტურა', 'unverify': 'ვერიფიკაცია მოუხსნა', //
+  'warn': 'გააფრთხილა', 'ban': 'შეზღუდა', 'unban': 'შეზღუდვა მოუხსნა', 'role': 'როლი შეცვალა', 'verify': 'ვერიფიკაცია დაუდასტურა', 'unverify': 'ვერიფიკაცია მოუხსნა', //
   'hide': 'დამალა', 'unhide': 'ისევ გამოაჩინა', 'delete': 'წაშალა', 'coins': 'მონეტები', 'message': 'მისწერა გუნდის სახელით', 'broadcast': 'შეტყობინება გაგზავნა',
   'settings': 'შეცვალა საიტის პარამეტრები', 'promo_new': 'შექმნა რეკლამა', 'promo_on': 'გაუშვა რეკლამა', 'promo_off': 'დააპაუზა რეკლამა', 'promo_del': 'წაშალა რეკლამა',
   'coin_rule': 'შეცვალა მონეტის წესი', 'payout_paid': 'გადაიხადა გატანა', 'payout_rejected': 'უარყო გატანა',

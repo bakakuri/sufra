@@ -8,6 +8,7 @@ import 'package:peera/data/stores.dart';
 import 'package:peera/home/calendar.dart';
 import 'package:peera/home/home_cards.dart';
 import 'package:peera/home/saved.dart';
+import 'package:peera/langs/langs.dart';
 import 'package:peera/people/albums.dart';
 import 'package:peera/people/cards.dart';
 import 'package:peera/people/family.dart';
@@ -243,7 +244,7 @@ void main() {
     expect(find.byType(AlbumScreen), findsOneWidget);
   });
 
-  testWidgets('first steps: the card, a photo, where I am from, a person added, a first post from an idea', (t) async {
+  testWidgets('first steps: the card, a photo, where I am from, a person added, a language, a first post from an idea', (t) async {
     phone(t);
     SharedPreferences.setMockInitialValues({});
     firstStepsOn = true;
@@ -251,7 +252,7 @@ void main() {
     final api = FakeApi();
     await shell(t, api: api);
     expect(find.byKey(const ValueKey('fsteps')), findsOneWidget);
-    expect(find.text('2 / 5 შესრულებულია'), findsOneWidget);
+    expect(find.text('2 / 6 შესრულებულია'), findsOneWidget);
     await _tap(t, 'fs-photo');
     expect(find.text('დაამატე პროფილის ფოტო'), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('fs-main')));
@@ -274,6 +275,11 @@ void main() {
     await _calm(t);
     await t.tap(find.byKey(const ValueKey('fs-main')));
     await settle(t);
+    // a language to learn
+    expect(find.text('რომელი ენა გინდა ისწავლო?'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('fs-lang-de')));
+    await settle(t);
+    expect(langs.cur, 'de');
     // a first post from an idea
     await t.tap(find.byKey(const ValueKey('fs-idea-0')));
     await settle(t);
@@ -283,8 +289,8 @@ void main() {
     await settle(t);
     expect(api.calls, contains('post გამარჯობა, კურსელებო! 👋 0'));
     await _calm(t);
-    // the card counted the photo; hidden with its cross
-    expect(find.text('3 / 5 შესრულებულია'), findsOneWidget);
+    // the card counted the photo and the language; hidden with its cross
+    expect(find.text('4 / 6 შესრულებულია'), findsOneWidget);
     await _tap(t, 'fs-hide');
     expect(find.byKey(const ValueKey('fsteps')), findsNothing);
   });

@@ -34,6 +34,7 @@ String profileLink(String uid) => '$siteUrl/#user-$uid';
 
 /// the phone's own "share" (any app), the site's shareLink
 Future<void> shareText(BuildContext context, String text) async {
+  text = shareForm(text);
   try {
     await const MethodChannel('peera/share').invokeMethod('text', {'text': text});
   } catch (_) {

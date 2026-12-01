@@ -200,7 +200,7 @@ Future<void> shareSheet(BuildContext context, Post p) async {
     case 'send':
       await sendPostSheet(context, p);
     case 'link':
-      await Clipboard.setData(ClipboardData(text: postLink(p.id)));
+      await Clipboard.setData(ClipboardData(text: shareForm(postLink(p.id))));
       if (context.mounted) toast(context, 'ბმული დაკოპირდა');
   }
 }

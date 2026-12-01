@@ -13,3 +13,10 @@ const appBuild = int.fromEnvironment('PEERA_BUILD');
 /// where the app's newest version is announced: its number, what changed, the files and their checksums (the
 /// repository's "app-dist" branch holds the newest signed files and this list, nothing else)
 const updateFeed = 'https://raw.githubusercontent.com/bakakuri/sufra/app-dist/version.json';
+
+/// a link to the site's page of something anyone may see becomes its shared form (/s/post-12): Messenger, Facebook
+/// and the like show its title and picture
+String shareForm(String text) => text.replaceAllMapped(
+      RegExp(r'https://(?:www\.)?peera\.my/#((?:post|user|group|pagev|film|event|job|place|helpreq|ride)-[\w-]+)'),
+      (m) => '$siteUrl/s/${m.group(1)}',
+    );

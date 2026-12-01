@@ -13,6 +13,7 @@ import 'package:peera/calls/rtc.dart';
 import 'package:peera/ui/bits.dart';
 import 'package:peera/feed/feed_tab.dart';
 import 'package:peera/feed/post_actions.dart';
+import 'package:peera/home/daily.dart';
 import 'package:peera/home/home_cards.dart';
 import 'package:peera/home/services.dart';
 import 'package:peera/joker/scene.dart';
@@ -107,6 +108,8 @@ void useTestImages() {
   currentBuild = () => 0;
   // the first steps card stays away unless a test asks for it; the feed starts with the newest, the services stand still
   firstStepsOn = false;
+  firstStepsAuto = false;
+  dailyCardOn = false;
   feedStartMode = 'new';
   stripTurns = false;
   jokerRandom = () => Random(7);

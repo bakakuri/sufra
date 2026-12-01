@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/models.dart';
 import '../data/stores.dart';
 import '../home/calendar.dart';
+import '../home/daily.dart';
 import '../home/home_cards.dart';
 import '../home/promos.dart';
 import '../home/services.dart';
@@ -111,6 +112,7 @@ class FeedTabState extends State<FeedTab> with WidgetsBindingObserver {
   List<Promo> promoStories = const [];
   Set<int> seenPromos = {};
   final _steps = GlobalKey<FirstStepsCardState>();
+  final _daily = GlobalKey<DailyCardState>();
 
   @override
   void initState() {
@@ -294,6 +296,7 @@ class FeedTabState extends State<FeedTab> with WidgetsBindingObserver {
   Future<void> _refresh() async {
     _extras(force: true);
     _steps.currentState?.reload();
+    _daily.currentState?.reload();
     await load(true);
   }
 
@@ -304,6 +307,7 @@ class FeedTabState extends State<FeedTab> with WidgetsBindingObserver {
     context.app.posts.load([p]);
     toast(context, 'გამოქვეყნდა');
     _steps.currentState?.reload();
+    _daily.currentState?.reload();
   }
 
   Future<void> _topics() async {
@@ -366,6 +370,14 @@ class FeedTabState extends State<FeedTab> with WidgetsBindingObserver {
             ),
           ),
           SliverToBoxAdapter(child: FirstStepsCard(key: _steps, onWrite: (t) => _write(text: t))),
+          SliverToBoxAdapter(
+            child: DailyCard(
+              key: _daily,
+              onWrite: () => _write(),
+              // the posts start under the cards: a screen further down
+              onFeed: () => scroll.animateTo(scroll.offset + MediaQuery.sizeOf(context).height * .7, duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic),
+            ),
+          ),
           SliverToBoxAdapter(child: MemoriesCard(onShare: (t) => _write(text: t))),
           SliverToBoxAdapter(
             child: _Prompt(

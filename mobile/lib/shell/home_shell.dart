@@ -13,6 +13,7 @@ import '../feed/feed_tab.dart';
 import '../feed/comments_sheet.dart';
 import '../dating/dating_tab.dart';
 import '../games/games_tab.dart';
+import '../home/services.dart';
 import '../joker/online_screen.dart';
 import '../map/live_map.dart';
 import '../map/loc_device.dart';
@@ -92,6 +93,7 @@ class HomeShellState extends State<HomeShell> {
     app.banner.addListener(_showBanner);
     // a tab the admin switches off leaves the bar (and the app goes home from it)
     loadAdminPreview();
+    pageHit(app.api, 'home');
     app.home.addListener(_tabGuard);
     adminPreview.addListener(_tabGuard);
     app.calls.addListener(_callChanged);
@@ -212,6 +214,8 @@ class HomeShellState extends State<HomeShell> {
       } else if (to.tab != null) {
         final i = tabs.indexWhere((t) => t.id == to.tab);
         if (i >= 0 && i != index) select(i);
+      } else if (to.service != null) {
+        await openService(ctx, to.service!);
       }
     });
     WidgetsBinding.instance.scheduleFrame();
@@ -315,6 +319,7 @@ class HomeShellState extends State<HomeShell> {
     if (_trail.length > 30) _trail.removeAt(0);
     setState(() => index = i);
     app.tab.value = i;
+    pageHit(app.api, tabs[i].id);
   }
 
   /// the logo: pages over the app close, and the feed opens (at its top when it is already open)

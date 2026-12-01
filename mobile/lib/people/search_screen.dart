@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/models.dart';
 import '../data/stores.dart';
 import '../feed/post_card.dart';
 import '../feed/tag_screen.dart';
 import '../home/services.dart';
+import '../home/services_menu.dart';
+import '../langs/langs.dart';
 import '../profile/profile.dart';
 import '../ui/format.dart';
 import '../ui/icons.dart';
@@ -15,18 +18,28 @@ import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'person_screen.dart';
 
-/// Searching (home.js PG.search): people, posts, pages and channels, groups, as you type; "#…" opens a topic. Before
-/// anything is typed: the topics in fashion and people I may know.
+/// Searching (home.js PG.search): the services by name, people, posts, pages and channels, groups, films and the words of
+/// the language courses, as you type; "#…" opens a topic. Before anything is typed: my recent searches, the topics in
+/// fashion and people I may know.
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key, this.tab = 'all'});
 
-  /// all, people, posts, pages or groups
+  /// all, people, posts, pages, groups, films or learn
   final String tab;
   @override
   State<SearchScreen> createState() => _SearchScreenState();
 }
 
-typedef _Found = ({List<Profile> people, List<Post> posts, List<Map<String, dynamic>> pages, List<Map<String, dynamic>> groups});
+typedef _Word = ({Course course, Lesson lesson, LItem x});
+typedef _Found = ({
+  List<Profile> people,
+  List<Post> posts,
+  List<Map<String, dynamic>> pages,
+  List<Map<String, dynamic>> groups,
+  List<SvcItem> services,
+  List<Map<String, dynamic>> films,
+  List<_Word> words,
+});
 
 class _SearchScreenState extends State<SearchScreen> {
   final field = TextEditingController();
@@ -40,7 +53,8 @@ class _SearchScreenState extends State<SearchScreen> {
   int _gen = 0;
   bool _started = false;
 
-  static const tabs = [('all', 'ყველა'), ('people', 'ადამიანები'), ('posts', 'პოსტები'), ('pages', 'გვერდები'), ('groups', 'ჯგუფები')];
+  static const tabs = [('all', 'ყველა'), ('people', 'ადამიანები'), ('posts', 'პოსტები'), ('groups', 'ჯგუფები'), ('pages', 'გვერდები'), ('films', 'ფილმები'), ('learn', 'სიტყვები')];
+  List<String> recent = const [];
 
   @override
   void didChangeDependencies() {
@@ -53,6 +67,14 @@ class _SearchScreenState extends State<SearchScreen> {
     }).catchError((_) {
       if (mounted) setState(() => trends = const []);
     });
+    if (pageOk(context, 'langs')) {
+      for (final x in langList) {
+        unawaited(langs.course(context, x.$1).then((_) {}).catchError((_) {}));
+      }
+    }
+    SharedPreferences.getInstance().then((p) {
+      if (mounted) setState(() => recent = p.getStringList('srch.recent') ?? const []);
+    }).catchError((_) {});
     api.suggestions().then((s) {
       if (mounted) setState(() => maybe = s.take(8).toList());
     }).catchError((_) {
@@ -63,6 +85,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void dispose() {
     _wait?.cancel();
+    _keep?.cancel();
     field.dispose();
     super.dispose();
   }
@@ -85,13 +108,32 @@ class _SearchScreenState extends State<SearchScreen> {
   Future<void> _run(String q) async {
     final g = ++_gen, api = context.app.api, app = context.app;
     setState(() => busy = true);
-    final k = tab, s = q.startsWith('@') ? q.substring(1) : q;
+    final k = tab, s = q.startsWith('@') ? q.substring(1) : q, l = q.toLowerCase();
+    // the services, and the courses asked for before anything is awaited
+    final services = k == 'all'
+        ? [for (final grp in menuGroups(context)) ...grp.items].where((i) => '${i.title} ${i.about}'.toLowerCase().contains(l)).take(4).toList()
+        : <SvcItem>[];
+    final filmsOn = pageOk(context, 'films'), wordsOn = pageOk(context, 'langs');
+    // the words come from the courses already read (they are read in the background when the search opens)
+    final courses = (k == 'all' || k == 'learn') && wordsOn ? [for (final x in langList) if (langs.courses[x.$1] != null) langs.courses[x.$1]!] : <Course>[];
     try {
       final people = k == 'all' || k == 'people' ? api.search(s) : Future.value(<Profile>[]);
       final posts = k == 'all' || k == 'posts' ? api.searchPosts(q) : Future.value(<Post>[]);
       final pages = k == 'all' || k == 'pages' ? api.searchPages(q) : Future.value(<Map<String, dynamic>>[]);
       final groups = k == 'all' || k == 'groups' ? api.searchGroups(q) : Future.value(<Map<String, dynamic>>[]);
+      final films = (k == 'all' || k == 'films') && filmsOn ? api.searchFilms(q) : Future.value(<Map<String, dynamic>>[]);
       final r = (people: await people, posts: await posts, pages: await pages, groups: await groups);
+      final words = <_Word>[];
+      for (final co in courses) {
+        for (final ls in co.lessons) {
+          for (final x in ls.items) {
+            if (words.length < (k == 'all' ? 4 : 30) && ('${x['t'] ?? ''}'.toLowerCase().contains(l) || '${x['tr'] ?? ''}'.toLowerCase().contains(l))) {
+              words.add((course: co, lesson: ls, x: x));
+            }
+          }
+        }
+      }
+      final fs = await films;
       await app.posts.load(r.posts);
       if (!mounted || g != _gen) return;
       setState(() {
@@ -100,10 +142,14 @@ class _SearchScreenState extends State<SearchScreen> {
           posts: r.posts,
           pages: k == 'all' ? r.pages.take(4).toList() : r.pages,
           groups: k == 'all' ? r.groups.take(4).toList() : r.groups,
+          services: services,
+          films: k == 'all' ? fs.take(4).toList() : fs,
+          words: words,
         );
         busy = false;
         error = null;
       });
+      if (services.isNotEmpty || words.isNotEmpty || fs.isNotEmpty || r.people.isNotEmpty || r.posts.isNotEmpty || r.groups.isNotEmpty || r.pages.isNotEmpty) _remember(q);
     } catch (e) {
       if (!mounted || g != _gen) return;
       setState(() {
@@ -111,6 +157,33 @@ class _SearchScreenState extends State<SearchScreen> {
         error = e;
       });
     }
+  }
+
+  Timer? _keep;
+
+  /// a search that found something is kept among the recent ones (after a little pause, not every letter)
+  void _remember(String q) {
+    _keep?.cancel();
+    _keep = Timer(const Duration(milliseconds: 1500), () async {
+      final list = [q, ...recent.where((x) => x != q)].take(8).toList();
+      if (mounted) setState(() => recent = list);
+      try {
+        await (await SharedPreferences.getInstance()).setStringList('srch.recent', list);
+      } catch (_) {}
+    });
+  }
+
+  Future<void> _forget() async {
+    setState(() => recent = const []);
+    try {
+      await (await SharedPreferences.getInstance()).remove('srch.recent');
+    } catch (_) {}
+  }
+
+  void _again(String q) {
+    field.text = q;
+    field.selection = TextSelection.collapsed(offset: q.length);
+    _changed(q);
   }
 
   void _tab(String k) {
@@ -162,6 +235,22 @@ class _SearchScreenState extends State<SearchScreen> {
     } else if (error != null) {
       body.add(Empty(icon: 'search', title: 'ძიება ვერ მოხერხდა', text: errText(error!)));
     } else if (f == null) {
+      if (recent.isNotEmpty) {
+        body.add(Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: Row(children: [
+            Expanded(child: _sec('ბოლო ძიებები')),
+            TextButton(key: const ValueKey('s-forget'), onPressed: _forget, child: const Text('გასუფთავება')),
+          ]),
+        ));
+        body.add(Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final r in recent)
+              ActionChip(key: ValueKey('recent-$r'), avatar: PIcon('search', size: 16, color: c.muted), label: Text(r), onPressed: () => _again(r)),
+          ]),
+        ));
+      }
       if ((trends ?? const []).isNotEmpty) {
         body.add(_sec('ტრენდები'));
         body.add(Padding(
@@ -183,9 +272,27 @@ class _SearchScreenState extends State<SearchScreen> {
         }
       }
       if (body.isEmpty && trends != null && maybe != null) body.add(const Empty(icon: 'search', title: 'დაიწყე წერა', text: 'მოძებნე ადამიანები, პოსტები ან #ჰეშთეგები.'));
-    } else if (f.people.isEmpty && f.posts.isEmpty && f.pages.isEmpty && f.groups.isEmpty) {
+    } else if (f.people.isEmpty && f.posts.isEmpty && f.pages.isEmpty && f.groups.isEmpty && f.services.isEmpty && f.films.isEmpty && f.words.isEmpty) {
       body.add(Empty(icon: 'search', title: 'ვერაფერი მოიძებნა', text: '„$q“ — სცადე სხვა სიტყვით.'));
     } else {
+      if (f.services.isNotEmpty) {
+        body.add(_sec('სერვისები'));
+        for (final i in f.services) {
+          body.add(ListTile(
+            key: ValueKey('ssv-${i.page}'),
+            leading: Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), gradient: LinearGradient(colors: [c.accent, const Color(0xFF9B5CF6)])),
+              child: PIcon(i.icon, size: 20, color: Colors.white),
+            ),
+            title: Text(i.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+            subtitle: Text(i.about, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.muted)),
+            onTap: () => openService(context, i.page, arg: i.kind),
+          ));
+        }
+      }
       if (f.people.isNotEmpty) {
         body.add(_sec('ადამიანები'));
         for (final p in f.people) {
@@ -202,6 +309,47 @@ class _SearchScreenState extends State<SearchScreen> {
         body.add(_sec('ჯგუფები'));
         for (final g in f.groups) {
           body.add(_box(g, group: true));
+        }
+      }
+      if (f.films.isNotEmpty) {
+        body.add(_sec('ფილმები'));
+        for (final m in f.films) {
+          final poster = '${m['poster_url'] ?? ''}';
+          body.add(ListTile(
+            key: ValueKey('sfilm-${m['id']}'),
+            leading: Container(
+              width: 44,
+              height: 58,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(color: c.sunk, borderRadius: BorderRadius.circular(10)),
+              child: poster.startsWith('http') ? PImage(poster) : Center(child: PIcon('play', size: 18, color: c.muted)),
+            ),
+            title: Text('${m['title']}', style: const TextStyle(fontWeight: FontWeight.w700)),
+            subtitle: Text('ფილმი${m['year'] != null ? ' · ${m['year']}' : ''}', style: TextStyle(color: c.muted)),
+            onTap: () => openService(context, 'film', arg: '${m['id']}'),
+          ));
+        }
+      }
+      if (f.words.isNotEmpty) {
+        body.add(_sec('უცხო ენები'));
+        for (final w in f.words) {
+          final ph = '${w.x['ph'] ?? ''}';
+          body.add(ListTile(
+            key: ValueKey('sword-${w.lesson.key}-${w.x['t']}'),
+            leading: Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: c.sunk, borderRadius: BorderRadius.circular(12)),
+              child: Text(langInfo(w.course.code).$3, style: const TextStyle(fontSize: 24)),
+            ),
+            title: Text.rich(TextSpan(children: [
+              TextSpan(text: '${w.x['t']}', style: const TextStyle(fontWeight: FontWeight.w700)),
+              if (ph.isNotEmpty) TextSpan(text: '  [$ph]', style: const TextStyle(color: Color(0xFFD97706), fontWeight: FontWeight.w600, fontSize: 13)),
+            ])),
+            subtitle: Text('${w.x['tr']} · ${w.lesson.title}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.muted)),
+            onTap: () => openPage(context, LessonScreen(course: w.course, lesson: w.lesson), full: true),
+          ));
         }
       }
       if (f.posts.isNotEmpty) {
@@ -224,7 +372,7 @@ class _SearchScreenState extends State<SearchScreen> {
           onChanged: _changed,
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
-            hintText: 'ადამიანები, პოსტები, #ჰეშთეგები',
+            hintText: 'ადამიანები, ჯგუფები, ფილმები, სიტყვები…',
             isDense: true,
             prefixIcon: Padding(padding: const EdgeInsets.all(11), child: PIcon('search', size: 20, color: c.muted)),
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
@@ -239,7 +387,7 @@ class _SearchScreenState extends State<SearchScreen> {
             height: 48,
             child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(12, 4, 12, 8), children: [
               for (final (k, l) in tabs)
-                if (!(k == 'pages' && !pageOk(context, 'pagev')) && !(k == 'groups' && !pageOk(context, 'group')))
+                if (!(k == 'pages' && !pageOk(context, 'pagev')) && !(k == 'groups' && !pageOk(context, 'group')) && !(k == 'films' && !pageOk(context, 'films')) && !(k == 'learn' && !pageOk(context, 'langs')))
                 Padding(
                   padding: const EdgeInsets.only(right: 6),
                   child: ChoiceChip(

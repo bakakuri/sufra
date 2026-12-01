@@ -13,6 +13,7 @@ import '../data/photos.dart';
 import '../data/stores.dart';
 import '../feed/compose_screen.dart';
 import '../feed/post_card.dart';
+import '../langs/langs.dart';
 import '../people/edu.dart';
 import '../people/person_screen.dart';
 import '../people/people_cards.dart';
@@ -36,12 +37,13 @@ Future<SharedPreferences?> _prefs() async {
 
 // ---------- first steps ----------
 
-/// how far someone new has come: a photo, school, where from, five people, a first post
+/// how far someone new has come: a photo, school, where from, five people, a language to learn, a first post
 class FsProgress {
-  FsProgress({required this.photo, required this.edu, required this.place, required this.people, required this.post});
-  bool photo, edu, place, post;
+  FsProgress({required this.photo, required this.edu, required this.place, required this.people, required this.post, this.lang = false});
+  bool photo, edu, place, post, lang;
   int people;
-  int get done => [photo, edu, place, people >= 5, post].where((x) => x).length;
+  List<bool> get steps => [photo, edu, place, people >= 5, lang, post];
+  int get done => steps.where((x) => x).length;
 }
 
 Future<FsProgress> fsProgress(BuildContext context) async {
@@ -55,8 +57,9 @@ Future<FsProgress> fsProgress(BuildContext context) async {
   try {
     (people, post) = await api.firstStepsCounts();
   } catch (_) {}
-  final edu = m['edu'];
+  final edu = m['edu'], langOff = featHidden(context, 'langs'), lang = langOff || (await langs.saved()).isNotEmpty;
   return FsProgress(
+    lang: lang,
     photo: t('avatar_url').isNotEmpty,
     edu: edu is List && edu.isNotEmpty,
     place: t('city').isNotEmpty && (t('home_region').isNotEmpty || t('home_place').isNotEmpty || t('abroad').isNotEmpty),
@@ -86,11 +89,15 @@ const _fsItems = [
   ('edu', 'school', 'სკოლა ან უნივერსიტეტი'),
   ('place', 'pin', 'ქალაქი და კუთხე'),
   ('people', 'users', 'დაამატე 5 ადამიანი'),
+  ('lang', 'globe', 'აირჩიე ენა სასწავლად'),
   ('post', 'edit', 'პირველი პოსტი'),
 ];
 
 /// whether the first steps card may show at all (the tests keep it away unless one asks for it)
 bool firstStepsOn = true;
+
+/// whether the wizard opens by itself for someone new (the tests open it themselves)
+bool firstStepsAuto = true;
 
 /// The card on the home page until the five steps are done or it is hidden; once done, a "well done" once.
 class FirstStepsCard extends StatefulWidget {
@@ -126,19 +133,26 @@ class FirstStepsCardState extends State<FirstStepsCard> {
     final x = await fsProgress(context);
     if (!mounted) return;
     var ch = false;
-    if (x.done >= 5) {
+    if (x.done >= 6) {
       if (!(prefs?.getBool(_k('cheer')) ?? false) && (prefs?.getBool(_k('seen')) ?? false)) {
         ch = true;
         await prefs?.setBool(_k('cheer'), true);
       }
     } else {
+      // someone new: the first time the card shows, the wizard opens by itself (once)
+      final first = !(prefs?.getBool(_k('seen')) ?? false);
       await prefs?.setBool(_k('seen'), true);
+      if (first && firstStepsAuto && x.done < 4) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _open(x.steps.indexOf(false));
+        });
+      }
     }
     if (mounted) {
       setState(() {
         p = x;
         cheer = ch;
-        hidden = x.done >= 5 && !ch;
+        hidden = x.done >= 6 && !ch;
       });
     }
   }
@@ -179,20 +193,20 @@ class FirstStepsCardState extends State<FirstStepsCard> {
         IconBtn('x', key: const ValueKey('fs-hide'), label: 'დახურვა', size: 18, onTap: _hide),
       ]));
     }
-    final ok = [x.photo, x.edu, x.place, x.people >= 5, x.post];
+    final ok = x.steps;
     return box(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('პირველი ნაბიჯები', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-            Text('${x.done} / 5 შესრულებულია', style: TextStyle(color: c.muted, fontSize: 13)),
+            Text('${x.done} / 6 შესრულებულია', style: TextStyle(color: c.muted, fontSize: 13)),
           ]),
         ),
         IconBtn('x', key: const ValueKey('fs-hide'), label: 'დამალვა', size: 18, onTap: _hide),
       ]),
       Padding(
         padding: const EdgeInsets.fromLTRB(0, 8, 10, 6),
-        child: ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(value: x.done / 5, minHeight: 6, backgroundColor: c.sunk, color: c.vine)),
+        child: ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(value: x.done / 6, minHeight: 6, backgroundColor: c.sunk, color: c.vine)),
       ),
       for (final (i, (k, icon, label)) in _fsItems.indexed)
         InkWell(
@@ -288,11 +302,12 @@ class _FirstStepsScreenState extends State<FirstStepsScreen> {
   }
 
   void _next() {
-    if (step >= 4) {
+    if (step >= 5) {
       Navigator.of(context).pop();
       return;
     }
     setState(() => step++);
+    if (step == 4 && featHidden(context, 'langs')) setState(() => step++);
     if (step == 3 && people == null) _people();
   }
 
@@ -492,6 +507,43 @@ class _FirstStepsScreenState extends State<FirstStepsScreen> {
         ]);
         mainLabel = 'შემდეგი';
         main = _next;
+      case 4:
+        body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          title('რომელი ენა გინდა ისწავლო?', 'ყოველდღე 5 წუთი: სიტყვები ქართული წარმოთქმით, ხმით და სავარჯიშოებით. უფასოა.'),
+          GridView.count(
+            crossAxisCount: 4,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            childAspectRatio: .9,
+            children: [
+              for (final (code, name, flag, _) in langList)
+                Material(
+                  color: langs.cur == code ? c.accentSoft : c.surface,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: langs.cur == code ? c.accent : c.line, width: 1.5)),
+                  child: InkWell(
+                    key: ValueKey('fs-lang-$code'),
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () async {
+                      await langs.remember(code);
+                      p?.lang = true;
+                      if (!mounted) return;
+                      toast(context, 'ენა არჩეულია: „უცხო ენები“ სერვისებშია');
+                      _next();
+                    },
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Text(flag, style: const TextStyle(fontSize: 26)),
+                      const SizedBox(height: 4),
+                      Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                    ]),
+                  ),
+                ),
+            ],
+          ),
+        ]);
+        mainLabel = 'შემდეგი';
+        main = _next;
       default:
         final ideas = fsIdeas('${me['city'] ?? ''}', '${me['home_region'] ?? ''}');
         body = Column(children: [
@@ -517,7 +569,7 @@ class _FirstStepsScreenState extends State<FirstStepsScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  for (var k = 0; k < 5; k++)
+                  for (var k = 0; k < 6; k++)
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
                       margin: const EdgeInsets.symmetric(horizontal: 3),
@@ -533,7 +585,7 @@ class _FirstStepsScreenState extends State<FirstStepsScreen> {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                   child: Row(children: [
-                    TextButton(key: const ValueKey('fs-skip'), onPressed: busy ? null : _next, child: Text(step == 4 ? 'მოგვიანებით' : 'გამოტოვება')),
+                    TextButton(key: const ValueKey('fs-skip'), onPressed: busy ? null : _next, child: Text(step == 5 ? 'მოგვიანებით' : 'გამოტოვება')),
                     const SizedBox(width: 8),
                     Expanded(
                       child: FilledButton(

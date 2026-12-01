@@ -836,6 +836,24 @@ abstract class PeeraApi {
 
   /// coins given (+) or taken (−) by the admin, with the reason; their balance after
   Future<int> adminCoins(String uid, int amount, String note);
+
+  /// today's three challenges, the finished ones counted at once (daily_tasks):
+  /// {day, tasks: [{k, title, goal, have, xp, done}], fresh, bonus, all, xp, days, best, streak, today, week}
+  Future<Map<String, dynamic>> dailyTasks();
+  /// friends' streaks, me among them: [{user_id, streak, xp}]
+  Future<List<Map<String, dynamic>>> dailyBoard();
+  /// a page or tab opened (the admin's traffic numbers)
+  Future<void> hit(String page);
+  /// a moderator's warning; how many the person has now
+  Future<int> adminWarn(String uid, String reason, {int? report});
+  /// the newest warnings of one person: [{reason, created_at}]
+  Future<List<Map<String, dynamic>>> userWarnings(String uid);
+  /// how many warnings each of these people has
+  Future<Map<String, int>> warningCounts(List<String> uids);
+  /// visits a day, the most opened pages, who came back (admin_traffic)
+  Future<Map<String, dynamic>> adminTraffic({int days = 14});
+  /// films by title
+  Future<List<Map<String, dynamic>>> searchFilms(String q);
   Future<void> adminBan(String uid, bool banned);
 
   /// verification requests waiting, each with a selfie link good for ten minutes
@@ -3415,6 +3433,49 @@ class SupaApi implements PeeraApi {
 
   @override
   Future<int> adminCoins(String uid, int amount, String note) async => asInt(await sb.rpc('admin_coins', params: {'p_user': uid, 'p_amount': amount, 'p_note': note}));
+
+  @override
+  Future<Map<String, dynamic>> dailyTasks() async => Map<String, dynamic>.from(await sb.rpc('daily_tasks') as Map);
+
+  @override
+  Future<List<Map<String, dynamic>>> dailyBoard() async => [for (final r in (await sb.rpc('daily_board') as List? ?? const [])) Map<String, dynamic>.from(r as Map)];
+
+  @override
+  Future<void> hit(String page) async {
+    try {
+      await sb.rpc('hit', params: {'p_page': page});
+    } catch (_) {}
+  }
+
+  @override
+  Future<int> adminWarn(String uid, String reason, {int? report}) async =>
+      asInt(await sb.rpc('admin_warn', params: {'p_user': uid, 'p_reason': reason, 'p_report': report}));
+
+  @override
+  Future<List<Map<String, dynamic>>> userWarnings(String uid) async => [
+        for (final r in await sb.from('user_warnings').select('reason,created_at').eq('user_id', uid).order('created_at', ascending: false).limit(5))
+          Map<String, dynamic>.from(r),
+      ];
+
+  @override
+  Future<Map<String, int>> warningCounts(List<String> uids) async {
+    if (uids.isEmpty) return {};
+    final out = <String, int>{};
+    for (final r in await sb.from('user_warnings').select('user_id').inFilter('user_id', uids)) {
+      final u = '${r['user_id']}';
+      out[u] = (out[u] ?? 0) + 1;
+    }
+    return out;
+  }
+
+  @override
+  Future<Map<String, dynamic>> adminTraffic({int days = 14}) async => Map<String, dynamic>.from(await sb.rpc('admin_traffic', params: {'p_days': days}) as Map);
+
+  @override
+  Future<List<Map<String, dynamic>>> searchFilms(String q) async => [
+        for (final r in await sb.from('films').select('id,title,year,poster_url').ilike('title', '%${q.replaceAll(RegExp(r'[%_,()]'), ' ')}%').eq('hidden', false).limit(30))
+          Map<String, dynamic>.from(r),
+      ];
 
   @override
   Future<void> adminBan(String uid, bool banned) => sb.rpc('admin_ban', params: {'p_user': uid, 'p_banned': banned});

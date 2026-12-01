@@ -475,7 +475,7 @@ const featOfPage = {
   'event': 'events', 'evnew': 'events', 'albums': 'albums', 'album': 'albums', 'groups': 'groups', 'group': 'groups', 'pages': 'pages',
   'pagev': 'pages', 'tree': 'tree', 'surname': 'tree', 'namedays': 'namedays', 'map': 'map', 'calendar': 'calendar', 'study': 'study',
   'schedule': 'study', 'exams': 'study', 'notes': 'study', 'classmates': 'study', 'tips': 'study', 'edu': 'study', 'storyarch': 'stories',
-  'memories': 'memories', 'tour': 'games', 'jktable': 'games', 'films': 'films', 'film': 'films', 'langs': 'langs', 'lesson': 'langs',
+  'memories': 'memories', 'tour': 'games', 'jktable': 'games', 'films': 'films', 'film': 'films', 'langs': 'langs', 'lesson': 'langs', 'daily': 'challenge',
 };
 
 /// whether a section or a single page's switch hides it from this person
@@ -521,7 +521,7 @@ const _screenPage = {
   'TreeScreen': 'tree', 'SurnameScreen': 'surname', 'NamedaysScreen': 'namedays', 'LiveMapScreen': 'map', 'CalendarScreen': 'calendar',
   'StudyScreen': 'study', 'ScheduleScreen': 'schedule', 'ExamsScreen': 'exams', 'ClassmatesScreen': 'classmates', 'EduScreen': 'edu',
   'SavedScreen': 'saved', 'StoryArchiveScreen': 'storyarch', 'DraftsScreen': 'drafts', 'CoinsScreen': 'coins', 'VerifyScreen': 'verify',
-  'MemoriesScreen': 'memories', 'FilmsScreen': 'films', 'FilmScreen': 'film', 'FilmPlayerScreen': 'film', 'LangsScreen': 'langs', 'LessonScreen': 'lesson',
+  'MemoriesScreen': 'memories', 'FilmsScreen': 'films', 'FilmScreen': 'film', 'FilmPlayerScreen': 'film', 'LangsScreen': 'langs', 'LessonScreen': 'lesson', 'DailyScreen': 'daily',
 };
 
 /// Opens a screen one step deeper. Inside the tab (its bar stays) or, with [full], over the whole app — a
@@ -530,6 +530,7 @@ Future<T?> openPage<T>(BuildContext context, Widget page, {bool full = false, bo
   final s = AppScope.of(context);
   final id = _screenPage[page.runtimeType.toString()];
   if (id != null && !pageOk(context, id)) return Future.value();
+  if (id != null) pageHit(s.app.api, id);
   return Navigator.of(context, rootNavigator: full).push<T>(
     MaterialPageRoute(
       builder: (_) => AppScope(
@@ -540,6 +541,16 @@ Future<T?> openPage<T>(BuildContext context, Widget page, {bool full = false, bo
       ),
     ),
   );
+}
+
+final _hits = <String, DateTime>{};
+
+/// a page or tab opened, for the admin's traffic numbers: each once a minute at most
+void pageHit(PeeraApi api, String page) {
+  final now = DateTime.now(), at = _hits[page];
+  if (at != null && now.difference(at) < const Duration(minutes: 1)) return;
+  _hits[page] = now;
+  api.hit(page).catchError((_) {});
 }
 
 /// the site's bar put over a page opened over the whole app (set by the shell, so this file needs no screens)

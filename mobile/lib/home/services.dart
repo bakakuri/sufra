@@ -19,6 +19,7 @@ import '../community/rides.dart';
 import '../community/sport.dart';
 import '../data/models.dart';
 import '../langs/langs.dart';
+import 'daily.dart';
 import '../films/films.dart';
 import '../data/stores.dart';
 import '../feed/post_actions.dart';
@@ -180,6 +181,8 @@ Future<void> openService(BuildContext context, String k, {String? arg}) async {
       await openPage(context, const MyJobsScreen(), full: true);
     case 'cv':
       await openPage(context, const CvEditScreen(), full: true);
+    case 'daily':
+      await openPage(context, const DailyScreen(), full: true);
     case 'langs':
       await openPage(context, LangsScreen(code: arg), full: true);
     case 'films':

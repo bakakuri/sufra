@@ -21,7 +21,9 @@ bool isSiteLink(String url) {
 Future<void> openSiteLink(BuildContext context, String url) async {
   final u = Uri.tryParse(url.trim());
   if (u == null) return;
-  final f = u.fragment;
+  // a shared link (/s/post-12) is the same page as #post-12
+  final shared = RegExp(r'^/s/([a-z]+-[\w-]+)$').firstMatch(u.path);
+  final f = shared != null ? shared.group(1)! : u.fragment;
   if (f.isEmpty) {
     context.app.goHome?.call();
     return;
