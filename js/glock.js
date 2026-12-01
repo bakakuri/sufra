@@ -32,6 +32,14 @@ function gHideOff(){if(gAdm())return;const rm=sel=>$$(sel,view).forEach(x=>x.rem
  const sh=$('.gs-shelf',view);if(sh&&!$('.gs-post.big',sh)){const f=$('.gs-post',sh);if(f)f.classList.add('big')}if(sh&&!$('.gs-post',sh))sh.innerHTML=`<p class="hint glock-none">სამაგიდო თამაშები დროებით გამორთულია.</p>`;
  if(gOff('career'))rm('[data-p="career"]');if(gOff('daily'))rm('[data-a="gdaily"]');if(gOff('puzzles'))rm('[data-a="pzplay"],[data-a="sprint"]');
  if(gOff('corrs'))rm('[data-p="corrs"]');if(gOff('cups'))rm('[data-p="cups"]');if(gOff('tables'))rm('[data-a="gtablepick"]');if(gOff('tour'))rm('.gs-tour,[data-p="tour"]')}
+/* the games tab as the app has it (games_tab.dart): nardi off takes the big card and its own card with it, Joker off takes
+   its card and the friends' banner, and with both off there is one line saying so */
+function gHideHome(){if(gAdm()||!$('.gh',view))return;const rm=sel=>$$(sel,view).forEach(x=>x.remove());
+ const nr=gOff('nardi'),jk=gOff('joker');
+ if(nr){rm('.gh-hero');rm('.gh-card[data-p="gnardi"]')}
+ if(jk){rm('.gh-card[data-a="ghjoker"]');rm('.gh-friends')}
+ if(nr&&jk){const h=$('.gh',view);if(h)h.innerHTML=`<h2 class="gh-t">${barIc('games',true)}თამაშები</h2><p class="hint glock-none">თამაშები დროებით გამორთულია. მალე დაბრუნდება.</p>`}}
+{const g0=gamesHome;gamesHome=function(...a){const r=g0.apply(this,a);gHideHome();return r}}
 {const gh=gHub;gHub=function(...a){if(gLocked()){go('games');return}return gh.apply(this,a)}}
 {const sg=startGame;startGame=function(id,ctx,...a){if(gLocked()){toast('თამაშები დროებით მხოლოდ ადმინისტრატორისთვისაა');if(S.tab!=='games'||S.page)go('games');return}
  if(gOff(id)){gOffMsg(id);if(S.tab!=='games'||S.page)go('games');return}

@@ -5339,3 +5339,4 @@ body.wide .intro{bottom:24px}
 .dov-x{flex:none;width:34px;height:34px;margin-right:4px;display:grid;place-items:center;border-radius:99px;background:none;color:var(--muted)}.dov-x svg{width:16px;height:16px}
 body.wide .dov{left:50%;right:auto;width:min(460px,calc(100vw - 40px));transform:translateX(-50%);bottom:24px}
 .dsw{padding:6px 18px}.dsw small{display:block}
+.gh-two>.gh-card:only-child{grid-column:1/-1}

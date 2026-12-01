@@ -75,7 +75,7 @@ A.gjnew=t=>{const m=JSEQ[t.dataset.m]?t.dataset.m:'quick',sv=gSaved('joker'),go2
  if(sv&&sv.s&&sv.s.phase!=='over')confirmSheet('ახალი თამაში დავიწყოთ?','დაწყებული თამაში დასრულდება და აღარ გაგრძელდება.','დაწყება',async()=>go2());else go2()};
 A.gjgo=()=>{const sv=gSaved('joker');if(!sv)return gjDraw();gFromPage('gjoker',()=>startGame('joker',null,sv))};
 A.gjquit=()=>confirmSheet('თამაში დავასრულოთ?','ეს თამაში აღარ გაგრძელდება.','დასრულება',async()=>{gUnsave('joker');setTimeout(gjDraw,60)},true);
-{const r0=R.games;R.games=function(...a){if(!S.game){gamesHome();return}if(!GLZ.ready){glWait(()=>{if(S.tab==='games'&&!S.page)R.games(...a)});return}return r0.apply(this,a)}}
+{const r0=R.games;R.games=function(...a){if(!S.game){/* the tab's cards follow what the admin switched off, which js/glock.js knows: so not before it has loaded */if(GLZ.ready){gamesHome();return}glWait(()=>{if(S.tab==='games'&&!S.page)R.games(...a)});return}if(!GLZ.ready){glWait(()=>{if(S.tab==='games'&&!S.page)R.games(...a)});return}return r0.apply(this,a)}}
 /* backgammon's own page, as the app's: who is here to play now, or one of four people at the computer */
 PG.gnardi={r(){view.innerHTML=pgHead('ნარდი')+`<div class="view-pad gnp" id="gnp">${skel(3)}</div>`;glWait(()=>gnDraw(),$('#gnp'))}};
 function gnDraw(){const el=$('#gnp');if(!el)return;const lv=bLvl('nardi'),peers=(NET.peers||[]).filter(p=>!BLOCKED.has(p.id));
