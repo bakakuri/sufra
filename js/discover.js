@@ -4,7 +4,7 @@
    - an "ახალი" mark on newly added services (menu, side panel) for two weeks or until opened
    What a person has opened is kept on this device (store 'seen.p'). Switched off by the admin with the "discover" switch.
    To take all of it out: git revert the commit "Discover: ..." (or reset to the tag before-discover). */
-const DS_NEW={daily:'2026-12-01',langs:'2026-12-01',films:'2026-12-01'}; /* page → the day it was added */
+const DS_NEW={daily:'2026-12-01',langs:'2026-12-01'}; /* page → the day it was added */
 const DS_DAYS=14;
 /* pages that never get promoted or explained (own things, settings, money) */
 const DS_SKIP=['friends','settings','admin','saved','drafts','storyarch','verify','coins'];

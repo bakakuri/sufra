@@ -342,133 +342,139 @@ class FeedTabState extends State<FeedTab> with WidgetsBindingObserver {
         duration: const Duration(milliseconds: 180),
         child: _CreateButton(onTap: () => createMenu(context, write: ({bool photos = false, bool poll = false}) => _write(photos: photos, poll: poll))),
       ),
-      body: RefreshIndicator(
-        onRefresh: _refresh,
-        child: CustomScrollView(controller: scroll, physics: const AlwaysScrollableScrollPhysics(), slivers: [
-          const SliverToBoxAdapter(child: HomeBanner()),
-          // the stories and the services on one pane of glass, so they do not stand on the bare picture
-          SliverToBoxAdapter(
-            child: GlassBand(
-              key: const ValueKey('feed-head'),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                if (!featHidden(context, 'stories')) StoriesBar(extra: [
-                  if (remind.isNotEmpty) ReminderRing(days: remind, onTap: () => remindersSheet(context, remind)),
-                  for (final p in promoStories)
-                    PromoRing(
-                      p: p,
-                      seen: seenPromos.contains(p.id),
-                      onTap: () async {
-                        await openPromoStory(context, p);
-                        if (mounted) setState(() => seenPromos = {...seenPromos, p.id});
-                      },
-                    ),
-                ]),
-                // the thin line between the stories and the services, as on the site
-                if (!featHidden(context, 'stories')) Divider(key: const ValueKey('feed-head-line'), height: 1, thickness: 1, color: context.pc.line),
-                const ServicesStrip(),
-              ]),
-            ),
-          ),
-          SliverToBoxAdapter(child: FirstStepsCard(key: _steps, onWrite: (t) => _write(text: t))),
-          SliverToBoxAdapter(
-            child: DailyCard(
-              key: _daily,
-              onWrite: () => _write(),
-              // the posts start under the cards: a screen further down
-              onFeed: () => scroll.animateTo(scroll.offset + MediaQuery.sizeOf(context).height * .7, duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic),
-            ),
-          ),
-          SliverToBoxAdapter(child: MemoriesCard(onShare: (t) => _write(text: t))),
-          SliverToBoxAdapter(
-            child: _Prompt(
-              // my picture is the way to my profile (it has no button on the bar)
-              onMe: () => context.app.goTab?.call('me'),
-              onWrite: () => _write(),
-              onPhoto: () => _write(photos: true),
-              onPoll: () => _write(poll: true),
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 2, 4, 10),
-              child: Row(children: [
-                Expanded(
-                  child: Container(
-                    height: 42,
-                    padding: const EdgeInsets.all(3),
-                    decoration: BoxDecoration(color: c.sunk, borderRadius: BorderRadius.circular(21)),
-                    child: Row(children: [
-                      for (final (k, l) in const [('for', 'შენთვის'), ('friends', 'მეგობრები'), ('new', 'ახალი')])
-                        Expanded(child: _Chip(l, key: ValueKey('feed-$k'), on: mode == k, onTap: () => _mode(k))),
+      body: Stack(children: [
+    RefreshIndicator(
+            onRefresh: _refresh,
+            child: CustomScrollView(controller: scroll, physics: const AlwaysScrollableScrollPhysics(), slivers: [
+              const SliverToBoxAdapter(child: HomeBanner()),
+              // the stories and the services on one pane of glass, so they do not stand on the bare picture
+              SliverToBoxAdapter(
+                child: GlassBand(
+                  key: const ValueKey('feed-head'),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    if (!featHidden(context, 'stories')) StoriesBar(extra: [
+                      if (remind.isNotEmpty) ReminderRing(days: remind, onTap: () => remindersSheet(context, remind)),
+                      for (final p in promoStories)
+                        PromoRing(
+                          p: p,
+                          seen: seenPromos.contains(p.id),
+                          onTap: () async {
+                            await openPromoStory(context, p);
+                            if (mounted) setState(() => seenPromos = {...seenPromos, p.id});
+                          },
+                        ),
                     ]),
-                  ),
+                    // the thin line between the stories and the services, as on the site
+                    if (!featHidden(context, 'stories')) Divider(key: const ValueKey('feed-head-line'), height: 1, thickness: 1, color: context.pc.line),
+                    const ServicesStrip(),
+                  ]),
                 ),
-                IconBtn('star', key: const ValueKey('topics'), label: 'ჩემი თემები', size: 22, color: c.gold, onTap: _topics),
-              ]),
-            ),
-          ),
-          if (loading)
-            SliverList.list(children: const [SkeletonPost(), SkeletonPost(photo: false)])
-          else if (error != null && items.isEmpty)
-            SliverToBoxAdapter(child: Empty(icon: 'globe', title: 'ფიდი ვერ ჩაიტვირთა', text: errText(error!), action: 'ხელახლა ცდა', onAction: () => load(true)))
-          else if (empty)
-            SliverToBoxAdapter(
-              child: Column(children: [
-                Empty(
-                  icon: mode == 'friends' ? 'users' : 'home',
-                  title: mode == 'friends' ? 'მეგობრების პოსტები ჯერ არ არის' : 'აქ ჯერ ცარიელია',
-                  text: mode == 'friends' ? 'დაამატე მეგობრები და მათი პოსტები აქ გამოჩნდება.' : 'დაწერე პირველი პოსტი ან მოიწვიე მეგობრები.',
+              ),
+              SliverToBoxAdapter(child: FirstStepsCard(key: _steps, onWrite: (t) => _write(text: t))),
+              SliverToBoxAdapter(child: MemoriesCard(onShare: (t) => _write(text: t))),
+              SliverToBoxAdapter(
+                child: _Prompt(
+                  // my picture is the way to my profile (it has no button on the bar)
+                  onMe: () => context.app.goTab?.call('me'),
+                  onWrite: () => _write(),
+                  onPhoto: () => _write(photos: true),
+                  onPoll: () => _write(poll: true),
                 ),
-                Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
-                  FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(0, 44)), onPressed: () => _write(), child: const Text('პოსტის დაწერა')),
-                  OutlinedButton(
-                    key: const ValueKey('empty-invite'),
-                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
-                    onPressed: () => inviteSheet(context),
-                    child: const Text('მეგობრის მოწვევა'),
-                  ),
-                ]),
-                const SizedBox(height: 24),
-              ]),
-            )
-          else
-            SliverList.builder(
-              itemCount: items.length + 1,
-              itemBuilder: (_, i) {
-                if (i == items.length) {
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-                    child: Center(
-                      child: more
-                          ? const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2.4))
-                          : error != null
-                              ? TextButton(onPressed: () => load(false), child: const Text('ვერ ჩაიტვირთა — ხელახლა'))
-                              : done && _count > 0
-                                  ? Text('ყველაფერი ნახე', style: TextStyle(color: c.muted))
-                                  : const SizedBox(height: 24),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 2, 4, 10),
+                  child: Row(children: [
+                    Expanded(
+                      child: Container(
+                        height: 42,
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(color: c.sunk, borderRadius: BorderRadius.circular(21)),
+                        child: Row(children: [
+                          for (final (k, l) in const [('for', 'შენთვის'), ('friends', 'მეგობრები'), ('new', 'ახალი')])
+                            Expanded(child: _Chip(l, key: ValueKey('feed-$k'), on: mode == k, onTap: () => _mode(k))),
+                        ]),
+                      ),
                     ),
-                  );
-                }
-                final it = items[i];
-                if (it.suggest) return const SuggestRow();
-                if (it.reels) return const ReelsRow();
-                if (it.match != null) return MixMatchCard(key: ValueKey('mix-m-${it.match}'), id: it.match!);
-                if (it.album != null) return MixAlbumCard(key: ValueKey('mix-a-${it.album}'), id: it.album!);
-                if (it.promo != null) {
-                  final pr = it.promo!;
-                  return PromoCard(p: pr, onHidden: () => setState(() => items.removeWhere((x) => x.promo?.id == pr.id)));
-                }
-                final p = it.post!;
-                return PostCard(
-                  key: ValueKey(it.ad != null ? 'ad-${it.ad}' : 'post-${p.id}'),
-                  post: p,
-                  sponsored: it.ad != null,
-                  onDeleted: () => setState(() => items.removeWhere((x) => x.post?.id == p.id)),
-                );
-              },
-            ),
-        ]),
-      ),
+                    IconBtn('star', key: const ValueKey('topics'), label: 'ჩემი თემები', size: 22, color: c.gold, onTap: _topics),
+                  ]),
+                ),
+              ),
+              if (loading)
+                SliverList.list(children: const [SkeletonPost(), SkeletonPost(photo: false)])
+              else if (error != null && items.isEmpty)
+                SliverToBoxAdapter(child: Empty(icon: 'globe', title: 'ფიდი ვერ ჩაიტვირთა', text: errText(error!), action: 'ხელახლა ცდა', onAction: () => load(true)))
+              else if (empty)
+                SliverToBoxAdapter(
+                  child: Column(children: [
+                    Empty(
+                      icon: mode == 'friends' ? 'users' : 'home',
+                      title: mode == 'friends' ? 'მეგობრების პოსტები ჯერ არ არის' : 'აქ ჯერ ცარიელია',
+                      text: mode == 'friends' ? 'დაამატე მეგობრები და მათი პოსტები აქ გამოჩნდება.' : 'დაწერე პირველი პოსტი ან მოიწვიე მეგობრები.',
+                    ),
+                    Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
+                      FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(0, 44)), onPressed: () => _write(), child: const Text('პოსტის დაწერა')),
+                      OutlinedButton(
+                        key: const ValueKey('empty-invite'),
+                        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
+                        onPressed: () => inviteSheet(context),
+                        child: const Text('მეგობრის მოწვევა'),
+                      ),
+                    ]),
+                    const SizedBox(height: 24),
+                  ]),
+                )
+              else
+                SliverList.builder(
+                  itemCount: items.length + 1,
+                  itemBuilder: (_, i) {
+                    if (i == items.length) {
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+                        child: Center(
+                          child: more
+                              ? const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2.4))
+                              : error != null
+                                  ? TextButton(onPressed: () => load(false), child: const Text('ვერ ჩაიტვირთა — ხელახლა'))
+                                  : done && _count > 0
+                                      ? Text('ყველაფერი ნახე', style: TextStyle(color: c.muted))
+                                      : const SizedBox(height: 24),
+                        ),
+                      );
+                    }
+                    final it = items[i];
+                    if (it.suggest) return const SuggestRow();
+                    if (it.reels) return const ReelsRow();
+                    if (it.match != null) return MixMatchCard(key: ValueKey('mix-m-${it.match}'), id: it.match!);
+                    if (it.album != null) return MixAlbumCard(key: ValueKey('mix-a-${it.album}'), id: it.album!);
+                    if (it.promo != null) {
+                      final pr = it.promo!;
+                      return PromoCard(p: pr, onHidden: () => setState(() => items.removeWhere((x) => x.promo?.id == pr.id)));
+                    }
+                    final p = it.post!;
+                    return PostCard(
+                      key: ValueKey(it.ad != null ? 'ad-${it.ad}' : 'post-${p.id}'),
+                      post: p,
+                      sponsored: it.ad != null,
+                      onDeleted: () => setState(() => items.removeWhere((x) => x.post?.id == p.id)),
+                    );
+                  },
+                ),
+            ]),
+          ),
+        // the day's challenges: a thin glass card over the bottom of the feed, clear of the round "+" (it has its own cross)
+        Positioned(
+          left: 12,
+          right: 84,
+          bottom: 10,
+          child: DailyCard(
+            key: _daily,
+            onWrite: () => _write(),
+            // the posts start under the cards: a screen further down
+            onFeed: () => scroll.animateTo(scroll.offset + MediaQuery.sizeOf(context).height * .7, duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic),
+          ),
+        ),
+      ]),
     );
   }
 }

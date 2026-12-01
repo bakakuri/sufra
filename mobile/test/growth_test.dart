@@ -36,12 +36,17 @@ void main() {
     testWidgets('the daily challenges: the card on the home page opens their page; the week, the tasks, friends ($k)', (t) async {
       phone(t);
       dailyCardOn = true;
-      addTearDown(() => dailyCardOn = false);
+      SharedPreferences.setMockInitialValues({});
+      dailyShowLoaded = false;
+      dailyShow.value = true;
+      addTearDown(() {
+        dailyCardOn = false;
+        dailyShow.value = true;
+      });
       daily.data = null;
       await shell(t, mode: m, api: FakeApi());
       expect(_k('daily-card'), findsOneWidget);
-      expect(find.text('სერია შენარჩუნებულია · 1/3'), findsOneWidget);
-      expect(find.descendant(of: _k('daily-card'), matching: _k('daily-react')), findsOneWidget);
+      expect(find.descendant(of: _k('daily-card'), matching: find.textContaining('დღის გამოწვევები · 1/3')), findsOneWidget);
       await _tap(t, 'daily-open');
       expect(find.byType(DailyScreen), findsOneWidget);
       expect(_k('daily-hero'), findsOneWidget);
@@ -53,9 +58,13 @@ void main() {
       await settle(t);
       expect(_k('daily-board-${mariam.id}'), findsOneWidget);
       expect(find.text('🔥 14'), findsOneWidget);
+      expect(_k('daily-card-switch'), findsOneWidget);
       await t.binding.handlePopRoute();
       await settle(t);
       expect(find.byType(DailyScreen), findsNothing);
+      // the cross closes the card over the feed (the page can bring it back)
+      await _tap(t, 'daily-x');
+      expect(_k('daily-card'), findsNothing);
     });
   }
 

@@ -3,8 +3,10 @@
 // (daily_tasks); the third one adds a bonus. A card on the home page and a page of its own with the week and the
 // streaks of friends; in the evening a reminder comes when the streak would break (daily_remind).
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/stores.dart';
 import '../stories/stories.dart';
@@ -13,6 +15,23 @@ import '../ui/icons.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
 import 'services.dart';
+
+/// the card over the feed: shown unless the person closed it (kept on the phone; the page can bring it back)
+final dailyShow = ValueNotifier<bool>(true);
+bool dailyShowLoaded = false; // the tests start over
+Future<void> loadDailyShow() async {
+  if (dailyShowLoaded) return;
+  dailyShowLoaded = true;
+  final p = await SharedPreferences.getInstance();
+  dailyShow.value = !(p.getBool('daily.off') ?? false);
+}
+
+Future<void> setDailyShow(bool on) async {
+  dailyShowLoaded = true;
+  dailyShow.value = on;
+  final p = await SharedPreferences.getInstance();
+  await p.setBool('daily.off', !on);
+}
 
 int _n(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 
@@ -168,12 +187,15 @@ class DailyCardState extends State<DailyCard> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     daily.addListener(_changed);
+    dailyShow.addListener(_changed);
+    loadDailyShow();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     daily.removeListener(_changed);
+    dailyShow.removeListener(_changed);
     super.dispose();
   }
 
@@ -201,57 +223,60 @@ class DailyCardState extends State<DailyCard> with WidgetsBindingObserver {
     if (d != null && mounted) dailyCheer(context, d);
   }
 
-  Future<void> _go(String k) async {
-    await dailyGo(context, k, onWrite: widget.onWrite, onFeed: widget.onFeed);
-    if (mounted && k != 'post' && k != 'comment' && k != 'react') reload();
-  }
-
   @override
   Widget build(BuildContext context) {
     final d = daily.data;
-    if (!dailyCardOn || d == null || !pageOk(context, 'daily')) return const SizedBox.shrink();
+    if (!dailyCardOn || d == null || !pageOk(context, 'daily') || !dailyShow.value) return const SizedBox.shrink();
     final c = context.pc, ts = _tasks(d), n = ts.where((x) => x['done'] == true).length, streak = _n(d['streak']), today = d['today'] == true, all = d['all'] == true;
-    return Container(
-      key: const ValueKey('daily-card'),
-      margin: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-      padding: const EdgeInsets.fromLTRB(4, 4, 4, 6),
-      decoration: BoxDecoration(
-        color: c.surface,
-        gradient: all ? LinearGradient(colors: [Color.alphaBlend(const Color(0x24F59E0B), c.surface), c.surface]) : null,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: c.line),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        InkWell(
-          key: const ValueKey('daily-open'),
-          borderRadius: BorderRadius.circular(14),
-          onTap: () => openService(context, 'daily'),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 8, 10, 6),
-            child: Row(children: [
-              _Flame(streak: streak, lit: today),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('დღის გამოწვევები', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                  Text(
-                    all
-                        ? 'დღეს ყველაფერი შესრულდა, ყოჩაღ!'
-                        : today
-                            ? 'სერია შენარჩუნებულია · $n/3'
-                            : streak > 0
-                                ? 'შეასრულე ერთი მაინც, რომ სერია არ გაწყდეს'
-                                : 'შეასრულე ერთი და დაიწყე სერია',
-                    style: TextStyle(color: c.muted, fontSize: 12.5),
-                  ),
-                ]),
-              ),
-              Text('${grouped(_n(d['xp']))} XP', style: const TextStyle(color: Color(0xFFD97706), fontWeight: FontWeight.w800, fontSize: 13)),
-            ]),
+    final next = ts.where((x) => x['done'] != true).firstOrNull;
+    // a thin pane of glass over the bottom of the feed: the streak, the next task, a cross to close it
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        child: Container(
+          key: const ValueKey('daily-card'),
+          decoration: BoxDecoration(
+            color: c.surface.withValues(alpha: .74),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: c.line.withValues(alpha: .8)),
           ),
+          child: Row(children: [
+            Expanded(
+              child: InkWell(
+                key: const ValueKey('daily-open'),
+                borderRadius: BorderRadius.circular(18),
+                onTap: () => openService(context, 'daily'),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 7, 4, 7),
+                  child: Row(children: [
+                    _Flame(streak: streak, lit: today),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                        Text(
+                          all ? 'დღეს ყველაფერი შესრულდა, ყოჩაღ!' : '${next?['title'] ?? 'დღის გამოწვევები'}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+                        ),
+                        Text('დღის გამოწვევები · $n/3', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.muted, fontSize: 11.5)),
+                      ]),
+                    ),
+                  ]),
+                ),
+              ),
+            ),
+            IconButton(
+              key: const ValueKey('daily-x'),
+              tooltip: 'დახურვა',
+              visualDensity: VisualDensity.compact,
+              icon: const PIcon('x', size: 18),
+              onPressed: () => setDailyShow(false),
+            ),
+          ]),
         ),
-        for (final x in ts) _Task(x, onTap: () => _go('${x['k']}')),
-      ]),
+      ),
     );
   }
 }
@@ -459,6 +484,17 @@ class _DailyScreenState extends State<DailyScreen> {
                   ? '🎉 სამივე შესრულდა. ხვალ ახალი გამოწვევები გელოდება!'
                   : 'სამივეს შესრულებაზე ბონუსი: +${_n(d['bonus'])} XP. სერია რომ არ გაწყდეს, დღეში ერთი მაინც შეასრულე. საღამოს შეგახსენებთ.',
               style: TextStyle(color: c.muted, fontSize: 13, height: 1.5),
+            ),
+          ),
+          ValueListenableBuilder<bool>(
+            valueListenable: dailyShow,
+            builder: (_, on, __) => SwitchListTile(
+              key: const ValueKey('daily-card-switch'),
+              value: on,
+              onChanged: setDailyShow,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 18),
+              title: const Text('ბარათი მთავარზე', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+              subtitle: const Text('პატარა გამჭირვალე ბარათი ფიდის ქვემოთ, X-ით იხურება'),
             ),
           ),
           const Padding(padding: EdgeInsets.fromLTRB(16, 14, 16, 6), child: Text('მეგობრების სერიები', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
