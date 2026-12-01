@@ -93,11 +93,11 @@ const firstName=()=>esc(String(ME.name||'').split(' ')[0]);
 R.home=()=>{
  view.innerHTML=`<div id="annc"></div><div class="fhead"><div class="stories" id="stories" role="list">${'<span class="story sk" aria-hidden="true"><span class="ring seen"><span class="av" style="--s:58px"></span></span><span></span></span>'.repeat(5)}</div>
  <section class="svstrip" aria-label="სერვისები"><div class="svhd"><h3>სერვისები</h3><span class="sp"></span><button class="ibtn sm svarr" data-a="svscroll" data-d="-1" aria-label="წინა">${ic('back')}</button><button class="ibtn sm svarr nx" data-a="svscroll" data-d="1" aria-label="შემდეგი">${ic('back')}</button><button class="svall" data-a="menu">ყველა</button></div><div class="svtrack cf" id="svtrack" tabindex="0" role="group" aria-roledescription="კარუსელი" aria-label="სერვისები: გადაფურცლე გვერდზე, შუა ბარათი იხსნება"></div></section></div>
- <div id="fsteps"></div><div id="daily"></div><div id="memo"></div>
+ <div id="fsteps"></div><div id="daily"></div><div id="disc"></div><div id="memo"></div>
  <button class="compose cbtn" data-a="compose">${av('me')}<span class="cph">რა ხდება, ${firstName()}?</span><span class="cq" aria-hidden="true">${ic('image')}${ic('poll')}</span></button>
  <div class="feedbar"><div class="seg feedsw" role="group" aria-label="ფიდის რეჟიმი">${[['for','შენთვის'],['friends','მეგობრები'],['new','ახალი']].map(([k,l])=>`<button data-a="feed" data-f="${k}" aria-pressed="${S.feed===k}">${l}</button>`).join('')}</div><button class="ibtn sq" data-a="topics" aria-label="ჩემი თემები" title="ჩემი თემები">${ic('star')}</button></div>
  <div id="feed">${skel(3)}</div><div id="more" class="morebox" aria-live="polite"></div>`;
- drawBanner();loadStories();loadFirstSteps();if(typeof loadDaily==='function')loadDaily();loadMemories();loadFeed(true);cfInit();svcCounts();
+ drawBanner();loadStories();Promise.resolve(loadFirstSteps()).then(()=>{if(typeof loadDisc==='function')loadDisc()},()=>{});if(typeof loadDaily==='function')loadDaily();loadMemories();loadFeed(true);cfInit();svcCounts();
  /* the next ten come when the eighth of the last ten is on the screen; the end of the list is a fallback for a fast flick */
  FEED.io&&FEED.io.disconnect();FEED.io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))loadFeed(false)},{root:view,rootMargin:'0px 0px 120px 0px'});FEED.io.observe($('#more'))};
 const FEED_N=10,FEED_AT=8;
