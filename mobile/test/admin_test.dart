@@ -221,6 +221,8 @@ void main() {
     await _yes(t, 'გაგზავნა');
     expect(api.calls, contains('broadcast all Peera-ზე ახალი რეცეპტებია 🍲'));
     await reveal(t, find.byKey(const ValueKey('bc-2'), skipOffstage: false));
+    await t.ensureVisible(find.byKey(const ValueKey('bc-2'), skipOffstage: false));
+    await settle(t);
     expect(_k('bc-2'), findsOneWidget);
 
     await _tap(t, 'at-site');
@@ -276,6 +278,7 @@ void main() {
     expect(_k('at-notify'), findsNothing);
     expect(_k('at-site'), findsNothing);
     await reveal(t, find.text('ღია საჩივარი', skipOffstage: false));
+    await t.ensureVisible(find.text('ღია საჩივარი', skipOffstage: false));
     await settle(t);
     expect(_k('ao-promo'), findsNothing);
     expect(_k('ao-notify'), findsNothing);
