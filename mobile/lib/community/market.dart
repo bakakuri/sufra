@@ -323,8 +323,8 @@ class _ListingScreenState extends State<ListingScreen> {
                   key: const ValueKey('mk-del'),
                   style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), foregroundColor: c.nope),
                   onPressed: () async {
-                    if (!await confirm(context, title: 'განცხადების წაშლა', text: 'განცხადება წაიშლება.', yes: 'წაშლა', danger: true) || !mounted) return;
-                    if (await attempt(context, () => app.api.deleteListing(widget.id)) && mounted) Navigator.of(context).pop(true);
+                    if (!await confirm(context, title: 'განცხადების წაშლა', text: 'განცხადება წაიშლება.', yes: 'წაშლა', danger: true) || !mounted || !context.mounted) return;
+                    if (await attempt(context, () => app.api.deleteListing(widget.id)) && mounted && context.mounted) Navigator.of(context).pop(true);
                   },
                   icon: PIcon('trash', size: 17, color: c.nope),
                   label: const Text('წაშლა'),
@@ -358,7 +358,7 @@ class _ListingScreenState extends State<ListingScreen> {
                     key: const ValueKey('mk-hide'),
                     style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
                     onPressed: () async {
-                      if (await attempt(context, () => app.api.modHide('listing', widget.id, true)) && mounted) {
+                      if (await attempt(context, () => app.api.modHide('listing', widget.id, true)) && mounted && context.mounted) {
                         toast(context, 'დაიმალა ყველასთვის');
                         Navigator.of(context).pop(true);
                       }

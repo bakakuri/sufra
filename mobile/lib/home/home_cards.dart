@@ -48,6 +48,7 @@ class FsProgress {
 
 Future<FsProgress> fsProgress(BuildContext context) async {
   final api = context.app.api;
+  final langOff = featHidden(context, 'langs');
   Map<String, dynamic> m = const {};
   try {
     m = await api.mySettings();
@@ -57,7 +58,7 @@ Future<FsProgress> fsProgress(BuildContext context) async {
   try {
     (people, post) = await api.firstStepsCounts();
   } catch (_) {}
-  final edu = m['edu'], langOff = featHidden(context, 'langs'), lang = langOff || (await langs.saved()).isNotEmpty;
+  final edu = m['edu'], lang = langOff || (await langs.saved()).isNotEmpty;
   return FsProgress(
     lang: lang,
     photo: t('avatar_url').isNotEmpty,
@@ -528,7 +529,7 @@ class _FirstStepsScreenState extends State<FirstStepsScreen> {
                     onTap: () async {
                       await langs.remember(code);
                       p?.lang = true;
-                      if (!mounted) return;
+                      if (!mounted || !context.mounted) return;
                       toast(context, 'ენა არჩეულია: „უცხო ენები“ სერვისებშია');
                       _next();
                     },

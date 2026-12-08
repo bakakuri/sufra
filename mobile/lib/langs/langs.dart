@@ -170,6 +170,7 @@ class _LangsScreenState extends State<LangsScreen> {
       if (!mounted) return;
       if (langs.cur.isNotEmpty) course = await langs.course(context, langs.cur);
       if (mounted) setState(() => error = null);
+      if (!mounted) return;
       final b = await context.app.api.langBoard();
       if (!mounted) return;
       await context.app.people.ensure([for (final x in b) '${x['user_id']}']);

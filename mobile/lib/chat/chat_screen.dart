@@ -365,6 +365,7 @@ class _ChatScreenState extends State<ChatScreen> {
     setState(() => sending = true);
     try {
       for (final b in got.take(5)) {
+        if (!mounted) break;
         final pic = got.length == 1 ? await editPicked(context, b) : b;
         final m = await app.api.uploadPhoto(await photoPrep(pic));
         await _send(kind: 'image', media: {'url': m.url, if (m.sm != null) 'sm': m.sm, 'w': m.w, 'h': m.h});
@@ -687,7 +688,7 @@ class _ChatScreenState extends State<ChatScreen> {
     // the list is lazy: move towards it until it is built, then bring it to the middle
     for (var i = 0; i < 40 && mounted; i++) {
       final ctx = _keys[id]?.currentContext;
-      if (ctx != null) {
+      if (ctx != null && ctx.mounted) {
         await Scrollable.ensureVisible(ctx, alignment: .5, duration: const Duration(milliseconds: 300));
         break;
       }

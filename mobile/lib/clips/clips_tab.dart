@@ -118,6 +118,7 @@ class _ClipsTabState extends State<ClipsTab> {
         openPage<Post>(context, const ClipComposer(), full: true, bare: true));
     if (p == null || !mounted) return;
     await app.posts.load([p]);
+    if (!mounted) return;
     setState(() => posts.insert(0, p));
     toast(context, 'კლიპი გამოქვეყნდა');
   }

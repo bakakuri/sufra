@@ -1364,7 +1364,7 @@ class _GroupManageScreenState extends State<GroupManageScreen> {
                               key: ValueKey('gm-ok-$u'),
                               style: FilledButton.styleFrom(minimumSize: const Size(0, 38)),
                               onPressed: () async {
-                                if (await attempt(context, () => app.api.groupRespond(id, u, true)) && mounted) {
+                                if (await attempt(context, () => app.api.groupRespond(id, u, true)) && mounted && context.mounted) {
                                   toast(context, 'მიღებულია');
                                   setState(() => reqs = [for (final y in reqs!) if (y['user_id'] != u) y]);
                                 }
@@ -1376,7 +1376,7 @@ class _GroupManageScreenState extends State<GroupManageScreen> {
                               key: ValueKey('gm-no-$u'),
                               style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38)),
                               onPressed: () async {
-                                if (await attempt(context, () => app.api.groupRespond(id, u, false)) && mounted) {
+                                if (await attempt(context, () => app.api.groupRespond(id, u, false)) && mounted && context.mounted) {
                                   toast(context, 'უარყოფილია');
                                   setState(() => reqs = [for (final y in reqs!) if (y['user_id'] != u) y]);
                                 }
@@ -1407,7 +1407,7 @@ class _GroupManageScreenState extends State<GroupManageScreen> {
                           key: ValueKey('gp-ok-${x.id}'),
                           style: FilledButton.styleFrom(minimumSize: const Size(0, 38)),
                           onPressed: () async {
-                            if (await attempt(context, () => app.api.reviewGroupPost(x.id, true)) && mounted) {
+                            if (await attempt(context, () => app.api.reviewGroupPost(x.id, true)) && mounted && context.mounted) {
                               toast(context, 'დამტკიცდა');
                               setState(() => pending = [for (final y in pending!) if (y.id != x.id) y]);
                             }
@@ -1419,7 +1419,7 @@ class _GroupManageScreenState extends State<GroupManageScreen> {
                           key: ValueKey('gp-no-${x.id}'),
                           style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38), foregroundColor: c.nope),
                           onPressed: () async {
-                            if (await attempt(context, () => app.api.reviewGroupPost(x.id, false)) && mounted) {
+                            if (await attempt(context, () => app.api.reviewGroupPost(x.id, false)) && mounted && context.mounted) {
                               toast(context, 'უარყოფილია');
                               setState(() => pending = [for (final y in pending!) if (y.id != x.id) y]);
                             }
@@ -1463,7 +1463,7 @@ class _GroupManageScreenState extends State<GroupManageScreen> {
                           key: ValueKey('gm-role-$u'),
                           onPressed: () async {
                             final role = isAdm ? 'member' : 'admin';
-                            if (await attempt(context, () => app.api.setGroupRole(id, u, role)) && mounted) {
+                            if (await attempt(context, () => app.api.setGroupRole(id, u, role)) && mounted && context.mounted) {
                               toast(context, role == 'admin' ? 'ადმინი გახდა' : 'ადმინობა მოეხსნა');
                               _load();
                             }
@@ -1476,7 +1476,8 @@ class _GroupManageScreenState extends State<GroupManageScreen> {
                       if (!isOwner && u != me && (widget.owner || !isAdm))
                         IconBtn('x', key: ValueKey('gm-kick-$u'), label: 'ჯგუფიდან მოშორება', size: 18, color: c.muted, onTap: () async {
                           if (!await confirm(context, title: 'წევრის მოშორება', text: '${p.name} აღარ იქნება ჯგუფის წევრი.', yes: 'მოშორება', danger: true) || !mounted) return;
-                          if (await attempt(context, () => app.api.kickFromGroup(id, u)) && mounted) {
+                          if (!mounted || !context.mounted) return;
+                          if (await attempt(context, () => app.api.kickFromGroup(id, u)) && mounted && context.mounted) {
                             toast(context, 'მოშორდა');
                             setState(() => members = [for (final y in members!) if (y['user_id'] != u) y]);
                           }

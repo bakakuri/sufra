@@ -193,7 +193,7 @@ async function loadSuggest(){const el=$('#sugg');if(!el)return;try{const hid=sug
 /* trending tags are shown only in search (not on the feed) */
 
 /* friends' birthdays and name days */
-async function upcoming(days){const now=new Date();now.setHours(0,0,0,0);const out=[];let bd=[];try{bd=await rpc('friend_birthdays')}catch(e){}
+async function upcoming(days){const now=new Date();now.setHours(0,0,0,0);const out=[];let bd=[];try{bd=(await rpc('friend_birthdays'))||[]}catch(e){}
  const add=(p,m,d,kind,label)=>{let dt=new Date(now.getFullYear(),m-1,d);if(dt<now)dt=new Date(now.getFullYear()+1,m-1,d);const n=Math.round((dt-now)/864e5);if(n<=days)out.push({p,n,dt,kind,label})};
  bd.forEach(p=>{PC.set(p.id,Object.assign(PC.get(p.id)||{},{id:p.id,name:p.name,hue:p.hue,avatar_url:p.avatar_url}));add(p,p.month,p.day,'b','დაბადების დღე')});
  for(const id of FRIENDS){const p=prof(id);for(const[md,f]of nameDaysOf(p)){const[m,d]=md.split('-').map(Number);add(p,m,d,'n',f)}}

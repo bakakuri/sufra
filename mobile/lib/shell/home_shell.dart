@@ -192,7 +192,7 @@ class HomeShellState extends State<HomeShell> {
   Future<void> _takeOpen() async {
     final o = await locDevice.takeOpen();
     final ctx = _scaffold.currentContext;
-    if (o == 'map' && ctx != null && mounted) await openLiveMap(ctx);
+    if (o == 'map' && ctx != null && ctx.mounted) await openLiveMap(ctx);
   }
 
   /// a tapped notification: its conversation or post opens over the app, a friend request opens the friends tab

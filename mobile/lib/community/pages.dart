@@ -537,7 +537,7 @@ class _PageFormScreenState extends State<PageFormScreen> {
                       final u = await pickSquarePic(context, 'გვერდის სურათი');
                       if (u != null && mounted) setState(() => pic = u);
                     } catch (e) {
-                      if (mounted) toast(context, errText(e));
+                      if (context.mounted) toast(context, errText(e));
                     }
                   },
             child: BoxPic(name: name.text.trim(), hue: asInt(widget.p?['hue'], 200), url: pic, size: 64),

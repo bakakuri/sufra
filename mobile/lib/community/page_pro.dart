@@ -613,11 +613,11 @@ class _PageAdminsScreenState extends State<PageAdminsScreen> {
                     await showChoices(context, [
                       SheetItem('shield', 'როლის შეცვლა', () async {
                         final nr = await _role(role);
-                        if (nr == null || nr == role || !mounted) return;
-                        if (await attempt(context, () => app.api.setPageAdmin(widget.id, u, nr)) && mounted) _load();
+                        if (nr == null || nr == role || !mounted || !context.mounted) return;
+                        if (await attempt(context, () => app.api.setPageAdmin(widget.id, u, nr)) && mounted && context.mounted) _load();
                       }),
                       SheetItem('x', 'მოხსნა', () async {
-                        if (await attempt(context, () => app.api.removePageAdmin(widget.id, u)) && mounted) {
+                        if (await attempt(context, () => app.api.removePageAdmin(widget.id, u)) && mounted && context.mounted) {
                           toast(context, 'მოიხსნა');
                           _load();
                         }
@@ -628,8 +628,8 @@ class _PageAdminsScreenState extends State<PageAdminsScreen> {
                     ? TextButton(
                         key: const ValueKey('pa-leave'),
                         onPressed: () async {
-                          if (!await confirm(context, title: 'გვერდის მართვის დატოვება', text: 'ამ გვერდის სახელით ვეღარ დაწერ.', yes: 'დატოვება', danger: true) || !mounted) return;
-                          if (await attempt(context, () => app.api.removePageAdmin(widget.id, me)) && mounted) Navigator.of(context).pop(true);
+                          if (!await confirm(context, title: 'გვერდის მართვის დატოვება', text: 'ამ გვერდის სახელით ვეღარ დაწერ.', yes: 'დატოვება', danger: true) || !mounted || !context.mounted) return;
+                          if (await attempt(context, () => app.api.removePageAdmin(widget.id, me)) && mounted && context.mounted) Navigator.of(context).pop(true);
                         },
                         child: Text('დატოვება', style: TextStyle(color: c.nope)),
                       )
